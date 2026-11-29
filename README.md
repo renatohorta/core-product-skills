@@ -60,6 +60,12 @@ is made here and propagated to the agents with `scripts/install.sh`.
 | `cp-operation-pentest` | White-box security audit of our own code (and a map-only `--infra` surface map); one BUG per confirmed finding (ADR-0020, ADR-0021) |
 | `cp-ui` | Design system before code (`--design-system`: three directions, the operator chooses) and UI audit after code (`--audit`: static checks, optional visual audit, evidence checklist; `--verify` closes UI BUGs) (ADR-0022) |
 
+**Writing skill.** Not part of the RUP family; any agent and anyone at Jusfy can use it:
+
+| Skill | Use it to |
+|-------|-----------|
+| `escrita-jusfy` | Write any text in PT-BR (Slack, request, bug/incident report, decision, status, launch, e-mail, doc, Jira card) objectively: the point first (pyramid principle), owner and ask explicit, in the words Jusfy uses, without AI slop. Formats per message type, a company glossary (~400 terms from Slack), ambiguity traps, and `scripts/checar.py` (stdlib checker for slop, jargon, dates vs weekdays, gaps, requests without owner) |
+
 Full details are in [`skills/README.md`](skills/README.md) and in each skill's
 `SKILL.md`. Architecture and operation are in [`.context/docs/`](.context/docs/).
 

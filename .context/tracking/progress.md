@@ -1,6 +1,15 @@
 # Project Progress — Core Product Skills
 
-> Last update: 2026-11-16.
+> Last update: 2026-11-19.
+
+## cp-operation-pentest and cp-ui (ADR-0020, ADR-0021, ADR-0022, 2026-11-19)
+
+| Change | Status | Date |
+|--------|--------|------|
+| `cp-operation-pentest`: white-box audit, one BUG per confirmed finding, coverage ledger and closure gate, `--waive`, `--infra` surface map; `eval/` harness (EP-001, ST-001, TK-001..TK-006) | ✅ Done | 2026-11-19 |
+| `cp-ui`: design system (operator chooses), static/visual/checklist UI audit, `--verify`, hooks in build/debug/review/router, vendored UUPM data (EP-002, ST-002, TK-007..TK-016) | ✅ Done | 2026-11-19 |
+| Docs brought up to date: 17 skills, new skills in README, CLAUDE.md/AGENT.md, `.context/` docs | ✅ Done | 2026-11-19 |
+| Suite | ✅ 659 passed | 2026-11-19 |
 
 ## Skills learn from superpowers — ADR-0019 (2026-11-16)
 
@@ -159,15 +168,15 @@ ADR: `.context/tracking/decisions.md` (ADR-0007).
 
 | Area | State |
 |------|-------|
-| `cp-*` skills | ✅ 15 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 6 execution |
-| Authorization | ✅ Marker `.rup-standard` gates every write (exit 5); this repo's `.context/` not yet authorized |
+| `cp-*` skills | ✅ 17 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 8 execution (adds `cp-operation-pentest`, `cp-ui`) |
+| Authorization | ✅ Marker `.rup-standard` gates every write (exit 5); this repo's `.context/` is authorized |
 | Cards / roadmap | ✅ `EP/ST/TK/BUG-NNN`, `.context/roadmap/`, generated views |
 | Execution model | ✅ The host agent is the LLM: work packet → document → `--record` |
 | Orchestration | ✅ Front door `--route` (ADR-0017), governance packet, `--discipline`, `--auto` protocol, `--status` |
 | Sizing | ✅ UCP deterministic (`--estimate`); FPA/COCOMO II estimated by the agent |
 | Dependencies | ✅ None at runtime (stdlib only) |
 | Distribution | ✅ `install.sh` (Hermes + Claude), tested in both layouts |
-| Automated tests | ✅ 336 tests, ~10 s, end to end through `.context/` |
+| Automated tests | ✅ 659 tests, ~75 s, end to end through `.context/` |
 | Persistence | ✅ Every artifact written to `.context/` (ADR-0011) |
 | CI/CD | ✅ GitHub Actions on `main` + PRs: Linux 3.12/3.13 + Windows informative |
 

@@ -4,14 +4,14 @@
 
 ## Status
 
-- [x] Done — suite green: **426 passed**, ~11 s, no LLM, no third-party runtime
+- [x] Done — suite green: **659 passed**, ~75 s, no LLM, no third-party runtime
 
 ## Current state
 
 | Metric | Value |
 |--------|-------|
-| `cp-*` skills | 15: 9 document (orchestrator + 8 disciplines, 21 roles) + 6 execution |
-| Automated tests | 426 |
+| `cp-*` skills | 17: 9 document (orchestrator + 8 disciplines, 21 roles) + 8 execution |
+| Automated tests | 659 |
 | CI pipeline | ✅ GitHub Actions on `main` + PRs (Linux 3.12/3.13 blocking, Windows informative) |
 | Dependencies | runtime: none · dev: `pytest` |
 | Linter/formatter | ❌ None |
@@ -29,6 +29,10 @@
 | `tests/test_audit_closure.py` | Audit closure (ADR-0018): the declared surface (extensions, test code, ignored trees, `audit_exclude`), segment-aware globs, the four verdicts, `blocked` never closing, waivers requiring a reason, the generated caveats, and the CLI gate (fails while a module is silent, passes after a waiver) |
 | `tests/test_testcheck.py` | Python (`ast`) and JS/TS checks: missing test, no criterion link, uncovered criterion, no assertion, constant assertion, no project call, missing red evidence |
 | `tests/test_rup_{discover,build,debug,review}.py` | Discovery record; start/finish with good and bad deliveries (nothing written on rejection); bug flow (root cause before finish); review checklist and verdict moves |
+| `tests/test_pentest_*.py`, `tests/test_scope_shared.py`, `tests/test_memory_shared.py` | cp-operation-pentest (ADR-0020, ADR-0021): packet, `--record` to BUG cards, coverage ledger and closure gate, `--waive`, `--infra` surface map, memory |
+| `tests/test_eval_oracle.py`, `tests/test_eval_run_mock.py` | `eval/` oracle scoring and deterministic mock run (no model) |
+| `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui (ADR-0022): design directions and record (`--chosen-by`, `--force --reason`), static checks, visual audit (opt-in command), verify, hooks in build/debug/review/router, vendored UUPM data |
+| `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths, `.env` never tracked |
 
 The host's writing quality (the artifact content) is not tested — it is the

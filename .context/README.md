@@ -3,7 +3,7 @@
 **Project**: Core Product Skills — canonical repository of the `cp-*` skills
 (Rational Unified Process; the agent running a skill is the LLM — ADR-0012),
 propagated to the **Hermes Agent**
-and **Claude Code**: 9 document skills + 6 execution skills (ADR-0013). The
+and **Claude Code**: 9 document skills + 8 execution skills (ADR-0013, ADR-0020, ADR-0022). The
 legacy Software Factory family (removed in ADR-0010) also used the `cp-` prefix;
 the current `cp-*` skills are the RUP skills, renamed from `rup-*` (ADR-0014).
 
@@ -19,6 +19,7 @@ agents must read and write context here, **never** in `.hermes/` or `.claude/`.
 | Understand how it works internally | `docs/02-elaboration/architecture.md` |
 | See the API/CLI contracts | `docs/03-construction/api-contracts.md` |
 | Install/operate/debug | `docs/04-transition/devops-infra.md` |
+| Learn every document and template (team onboarding) | `docs/04-transition/team-handbook.md` |
 | See what is in the queue | `docs/06-board.md` (generated), `docs/06-kanban.md`, `kanban/` |
 | See the roadmap | `docs/06-roadmap.md` (generated), `roadmap/` |
 | Know why something is the way it is | `tracking/decisions.md` |
@@ -46,6 +47,7 @@ apart from the curated docs, which the skills never overwrite.
 | `03-construction/` | `data-dictionary.md` | Filesystem structures, kanban schema |
 | `04-transition/` | `test-strategy.md` | Test levels, coverage, commands |
 | `04-transition/` | `devops-infra.md` | Install, CI, runbook |
+| `04-transition/` | `team-handbook.md` | Team guide: every file and template, Jira equivalence, GitHub workflow |
 | `06-kanban.md` | — | Kanban state (curated, never touched by the skills) |
 | `06-roadmap.md` | — | Roadmap view, **generated** by `cp-backlog` (do not edit) |
 | `06-board.md` | — | Board by column, **generated** by `cp-backlog` (do not edit) |
@@ -62,7 +64,7 @@ One `.md` file per item.
 ### tracking/ — Tracking
 - `progress.md` — Overall progress and next steps
 - `rup-log.md` — One line per artifact written by the `cp-*` skills (created on first run)
-- `decisions.md` — Decision log (ADR-0001 … ADR-0017)
+- `decisions.md` — Decision log (ADR-0001 … ADR-0022)
 
 ### kanban/ — Execution pipeline (cards managed by `cp-backlog`)
 Source of truth for the task flow; Trello, when connected, is only a
@@ -82,8 +84,14 @@ show releases → iterations → epics → story progress.
 ### Authorization marker
 `.rup-standard` (version, who authorized, when). Without it no skill writes into
 `.context/` (exit 5); `cp-context --init` adds it after the user approves
-(ADR-0013). **This repository's own `.context/` has no marker yet** — run
-`cp-context --status` and, with the owner's approval, `--init`.
+(ADR-0013). This repository's own `.context/` is authorized.
+
+### Other state written by the execution skills
+- `tests/` — `profile.json` and mutation/audit reports (`cp-test`)
+- `operation/pentest/` — coverage ledger and closure report (`cp-operation-pentest`)
+- `ui/` — `profile.json`, audits, visual last result (`cp-ui`); the design system itself lives in the product's `design-system/`
+- `reviews/` — review packages (`cp-review --package`)
+These appear when the skill first runs against a project.
 
 ## Rules
 

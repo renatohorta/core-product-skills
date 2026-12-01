@@ -1,6 +1,6 @@
 # API Contracts — Core Product Skills
 
-> Updated 2026-11-03 (host-LLM model — ADR-0012; execution skills — ADR-0013).
+> Updated 2026-11-19 (host-LLM model — ADR-0012; execution skills — ADR-0013; pentest and cp-ui — ADR-0020/0021/0022).
 
 ## Status
 
@@ -45,9 +45,11 @@ All accept `--context-dir DIR`; all writing commands need the marker.
 | `cp-context` | `--status` · `--init --authorized-by "<who>"` · `--import` · `--record-import FILE\|-` |
 | `cp-discover` | `"<idea>"` packet (default phase Inception) · `--record FILE\|- ["<idea>"]` → `docs/01-inception/cp-discover.md` (sections Problem, Users, Goals, Non-goals, Anti-goals, Constraints, Open questions) |
 | `cp-backlog` | `--new {epic,story,task} --title T --doc FILE\|- [--parent ID] [--priority P] [--source S]` · `--show ID` · `--list [--column C] [--type T]` · `--move ID COLUMN --reason R` · `--derive [--phase P]` · `--release-new --title T [--milestone M] [--goal G] [--target-date D]` · `--iteration-new --release R --phase P --goal G [--start S] [--end E]` · `--plan EPIC --iteration I` · `--roadmap` |
-| `cp-build` | `--start ID` · `--finish ID --delivery FILE\|- [--project-root DIR]` |
+| `cp-build` | `--start ID` · `--status [ID]` · `--finish ID --delivery FILE\|- [--project-root DIR]` |
 | `cp-debug` | `--open --title T --doc FILE\|- [--parent ST-NNN] [--priority P]` · `--diagnose BUG-NNN --doc FILE\|-` |
-| `cp-review` | `ID [--project-root DIR]` (checklist packet) · `--record ID --doc FILE\|-` (verdict) |
+| `cp-review` | `ID [--project-root DIR]` (checklist packet) · `--record ID --doc FILE\|-` (verdict) · `--package ID` |
+| `cp-operation-pentest` | `[REQUEST] [--path SUB]` packet · `--infra SCOPE.json` surface map · `--record FILE\|-` (assessment → BUGs, coverage ledger) · `--waive PATH\|GLOB --reason R` (ADR-0020, ADR-0021) |
+| `cp-ui` | `--design-system ["<briefing>"] [--product N] [--out DIR]` · `--design-system --record FILE\|- --chosen-by NAME [--page P] [--force --reason R]` · `--audit ["<scope>"] [--path SUB] [--visual]` · `--audit --record FILE\|- [--by NAME]` · `--audit --verify BUG-NNN [--visual] [--evidence PATH]` (ADR-0022) |
 
 Delivery document (`cp-build --finish`): `## What was done`, `## Files changed`,
 `## Tests` (one line `- <path>::<test> — covers <ID>[, <ID>]`), `## Red evidence`

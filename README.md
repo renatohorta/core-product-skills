@@ -2,7 +2,7 @@
 
 ## What this is
 
-Core Product Skills is a set of **15 skills** for **Claude Code** and the
+Core Product Skills is a set of **17 skills** for **Claude Code** and the
 **Hermes Agent**. Together they bring the **Rational Unified Process (RUP)** into
 the agent. It covers the whole path of a piece of software, from the first idea
 to a reviewed delivery:
@@ -14,7 +14,8 @@ to a reviewed delivery:
 - debugging;
 - review;
 - the RUP documentation;
-- an audit that measures whether the tests actually catch bugs.
+- an audit that measures whether the tests actually catch bugs;
+- a white-box security audit and a design system plus UI audit.
 
 **The agent you already use does the work** (ADR-0012). The skills never call a
 model, need no API key and have no runtime dependency (Python standard library
@@ -78,8 +79,8 @@ Full details are in [`skills/README.md`](skills/README.md) and in each skill's
 ### Install
 
 ```bash
-git clone https://github.com/renatohorta/core-poroduct-skills.git
-cd core-poroduct-skills
+git clone https://github.com/renatohorta/core-product-skills.git
+cd core-product-skills
 bash scripts/install.sh --claude
 ```
 
@@ -101,7 +102,7 @@ Destinations, overrides and the runbook are in
 ### Update
 
 ```bash
-cd core-poroduct-skills && git pull && bash scripts/install.sh --claude
+cd core-product-skills && git pull && bash scripts/install.sh --claude
 ```
 
 Never edit the installed copy in `~/.claude/skills`, because every install wipes
@@ -222,7 +223,7 @@ agent ──► run.py --record doc.md --phase P     ─► validates every "## 
 ### Repository structure
 
 ```
-core-poroduct-skills/
+core-product-skills/
 ├── README.md                 # This file
 ├── LICENSE                   # MIT
 ├── CLAUDE.md / AGENT.md      # Context for coding agents working on this repo
@@ -230,7 +231,8 @@ core-poroduct-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, ~10 s)
+├── tests/                    # Suite (no LLM, 659 tests, ~75 s)
+├── eval/                     # Harness for cp-operation-pentest (outside skills/: its live path calls a model)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 └── skills/
     ├── README.md
@@ -246,7 +248,10 @@ core-poroduct-skills/
     │   ├── testcheck*.py     # test-value checks (Python ast, JS/TS patterns)
     │   ├── testaudit.py      # static audit of a whole suite
     │   ├── mutation.py       # mutation testing: mutants, runner, report, triage
-    │   └── auditclosure.py   # audit closure: which source modules owe a verdict
+    │   ├── auditclosure.py   # audit closure: which source modules owe a verdict
+    │   ├── pentest.py        # cp-operation-pentest: findings, surface, coverage ledger
+    │   ├── memory.py, scope.py   # pentest memory and infra scope
+    │   └── uikit.py, uicheck.py  # cp-ui: design directions, static UI checks
     ├── cp-orchestrator/      # front door (--route), governance, iteration protocol, UCP
     ├── cp-<discipline>/      # SKILL.md + scripts/run.py (roles as data) + references/
     └── cp-{context,discover,backlog,build,debug,review,operation-pentest,ui}/   # execution skills
@@ -274,6 +279,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | `tests/test_frontmatter.py`, `tests/test_cards.py`, `tests/test_roadmap.py` | Card parser/writer, IDs, criteria, moves, History, roll-up, derivation, roadmap files and generated views |
 | `tests/test_testcheck.py`, `tests/test_rup_{discover,build,debug,review}.py` | Test-value checks (trivial tests, criterion links, red evidence), start/finish with good and bad deliveries, bug flow, review verdicts |
 | `tests/test_rup_test_audit.py` | cp-test audit: mutant generator, runner (kill/survive/timeout/error, resume, changed-tree refusal, budget, lines), report, triage rules, static audit, CLI and consent; mutation steps in cp-build/cp-review/cp-debug/orchestrator |
+| `tests/test_skill_contract.py`, `tests/test_audit_closure.py` | Every `SKILL.md` (trigger-first description, size budget, exit codes); audit closure |
+| `tests/test_pentest_*.py`, `tests/test_scope_shared.py`, `tests/test_memory_shared.py`, `tests/test_eval_*.py` | cp-operation-pentest: packet, record to BUGs, closure gate, `--infra`, memory; eval oracle and mock run |
+| `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui: design system, directions, static audit, visual audit, verify, hooks, vendored data |
+| `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths in code |
 
 CI (`.github/workflows/ci.yml`) runs Python 3.12/3.13 on Linux (blocking) and

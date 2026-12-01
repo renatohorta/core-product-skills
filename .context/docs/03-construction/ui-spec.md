@@ -20,7 +20,7 @@ template used when documenting a target project's screens for a UI generator.
 | `scripts/install.sh` | Propagates `skills/` to Hermes and Claude |
 | `skills/cp-orchestrator/scripts/run.py` | Single entry point (RUP governance + dispatch) |
 | `skills/cp-<discipline>/scripts/run.py` | Each discipline's own CLI |
-| `skills/rup-{context,discover,backlog,build,debug,review}/scripts/run.py` | Execution skills (ADR-0013) |
+| `skills/cp-{context,discover,backlog,build,debug,review,operation-pentest,ui}/scripts/run.py` | Execution skills (ADR-0013) |
 
 ## Design System (CLI conventions)
 

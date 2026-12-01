@@ -9,7 +9,7 @@ Software).
 The user interacts with `cp-orchestrator`, the front door: `--route
 "<request>"` gives the agent the project state and every route, so the agent
 picks and runs the right skill itself (discover, requirements, backlog, build,
-debug, review, test audit) — the user never names a skill (ADR-0017). It also
+debug, review, test audit, security audit, UI design and audit) — the user never names a skill (ADR-0017). It also
 governs the lifecycle and drives the 8 discipline skills. Together they cover the **9 RUP disciplines**
 and **21 roles** (1 orchestrator + 20 specialists).
 
@@ -29,8 +29,8 @@ and **21 roles** (1 orchestrator + 20 specialists).
 
 ## Execution skills (ADR-0013)
 
-Six skills conduct the work (they replace the superpowers plugin) and keep its
-state in `.context/`: cards, roadmap, generated board. 15 skills in total.
+Eight skills conduct the work (they replace the superpowers plugin) and keep its
+state in `.context/`: cards, roadmap, generated board. 17 skills in total.
 
 | Skill | Purpose | Commands |
 |-------|---------|----------|
@@ -40,6 +40,7 @@ state in `.context/`: cards, roadmap, generated board. 15 skills in total.
 | `cp-build` | Task/bug execution with TDD and test-value checks | `--start`, `--finish --delivery` |
 | `cp-debug` | Bug card, root cause before fix | `--open`, `--diagnose` |
 | `cp-review` | Review checklist and verdict | `<ID>`, `--record <ID> --doc` |
+| `cp-operation-pentest` | White-box security audit of our own code; one BUG per confirmed finding, coverage ledger and closure gate (ADR-0020); `--infra` surface map (ADR-0021) | `[REQUEST] [--path]`, `--infra SCOPE.json`, `--record`, `--waive --reason` |
 | `cp-ui` | Design system (directions, record) and UI audit (static + optional visual + checklist; one BUG per finding group; re-check) | `--design-system [--record]`, `--audit [--visual]`, `--audit --verify`, `--audit --record` |
 
 Every writing command needs the marker `.context/.rup-standard` (exit 5 without
@@ -74,7 +75,10 @@ skills/
 │   ├── testaudit.py          # static audit of a whole suite
 │   ├── router.py             # front door: .context/ state + routes (--route)
 │   ├── mutation.py           # mutants, parallel resumable runner, report, triage
-│   └── auditclosure.py       # audit closure: a verdict per source module
+│   ├── auditclosure.py       # audit closure: a verdict per source module
+│   ├── pentest.py            # cp-operation-pentest: findings, surface, coverage ledger
+│   ├── memory.py, scope.py   # pentest memory, infra scope
+│   └── uikit.py, uicheck.py  # cp-ui: design directions, static UI checks
 ├── cp-orchestrator/         # front door (--route), governance, iteration protocol, UCP
 │   ├── SKILL.md
 │   ├── scripts/run.py
@@ -87,7 +91,7 @@ skills/
 ├── cp-test/                 # discipline 6
 ├── cp-ccm/                  # discipline 7
 ├── cp-deployment/           # discipline 8
-└── cp-{context,discover,backlog,build,debug,review}/   # execution skills
+└── cp-{context,discover,backlog,build,debug,review,operation-pentest,ui}/   # execution skills
 ```
 
 Each discipline skill: `SKILL.md` (how the agent runs it) + `scripts/run.py`

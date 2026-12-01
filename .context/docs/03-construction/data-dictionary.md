@@ -68,6 +68,15 @@ demoted one level), `## Review` (`cp-review`, earlier reviews kept) and
 | `R<n>.md` | `id, title, milestone` (empty or a RUP milestone), `goal, target_date` |
 | `R<n>-I<m>.md` | `id, release, phase` (a RUP phase), `goal, start, end` |
 
+### Execution-skill state (created on first use)
+
+| Path | Content | Written by |
+|------|---------|-----------|
+| `.context/tests/profile.json` | Suite command and audit surface | `cp-test` |
+| `.context/operation/pentest/closure.md` | Coverage ledger gaps and waivers | `cp-operation-pentest` |
+| `.context/ui/profile.json`, `.context/ui/audits/<date>.md`, `.context/ui/visual-last.json` | Optional visual command, audit reports, last visual result | `cp-ui` |
+| `.context/reviews/<ID>.md` | Review package | `cp-review --package` |
+
 ### Skill artifacts (mandatory in `.context/` — ADR-0011)
 
 | Path | Content | Written by |

@@ -1,6 +1,6 @@
 # Architecture — Core Product Skills
 
-> Updated 2026-11-03 (host-LLM model — ADR-0012; execution skills — ADR-0013).
+> Updated 2026-11-19 (host-LLM model — ADR-0012; execution skills — ADR-0013; pentest — ADR-0020/0021; cp-ui — ADR-0022).
 
 ## Status
 
@@ -107,6 +107,8 @@ cp-context (authorize) → cp-discover (cp-discover.md) → cp-requirements …
   → cp-build --start (3-doing) … --finish (checks tests, 4-review)
   → cp-review (5-testing | back to 3-doing) → --move … 7-done
 cp-debug --open/--diagnose → cp-build --finish for BUG cards
+cp-operation-pentest (audit → --record) → one BUG per confirmed finding → cp-debug/cp-build → cp-review
+cp-ui --design-system (operator picks) … cp-ui --audit → one BUG per finding → cp-build --start → cp-debug --diagnose → fix → cp-ui --audit --verify → cp-build --finish
 ```
 
 State: cards in `.context/kanban/<column>/`, `.context/roadmap/R<n>*.md`, views
@@ -134,5 +136,13 @@ computing UCP by hand; FPA and COCOMO II are the host's estimates.
 - **ADR-0012** — The host agent is the LLM; CrewAI, `llm.py`, proxy, chat removed.
 - **ADR-0013** — Execution skills, authorization gate (amends ADR-0011), cards,
   roadmap and generated views, test-value checks.
+- **ADR-0015** — Root `docs/` removed; `.context/` is the only documentation.
+- **ADR-0016** — `cp-test` measures test value (mutation in disposable copies).
+- **ADR-0017** — Front door: `cp-orchestrator --route`.
+- **ADR-0018** — Audit closure: a verdict for every discovered module.
+- **ADR-0019** — Trigger-first descriptions, task brief, verification gate, two review verdicts.
+- **ADR-0020** — `cp-operation-pentest`: white-box code security audit.
+- **ADR-0021** — `cp-operation-pentest --infra`: map-only surface map.
+- **ADR-0022** — `cp-ui`: design system before code, UI audit after code.
 
 Full record: `.context/tracking/decisions.md`.

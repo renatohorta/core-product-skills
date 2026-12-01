@@ -1,6 +1,6 @@
 # Requirements — Core Product Skills
 
-> Updated 2026-11-03 (RUP family — ADR-0008/0009/0010; execution skills — ADR-0013).
+> Updated 2026-11-19 (RUP family — ADR-0008/0009/0010; execution skills — ADR-0013, ADR-0020, ADR-0022).
 
 ## Status
 
@@ -37,6 +37,8 @@ New requirements must enter through `.context/inbox/initiatives/`.
 | RF-22 | Bug flow: root cause recorded before the fix, regression test referencing the bug ID | Must | ✅ Implemented (ADR-0013) |
 | RF-23 | Review checklist and verdict that moves the card | Should | ✅ Implemented (ADR-0013) |
 | RF-24 | Pointer note in the project's `CLAUDE.md`/`AGENT.md` listing which skill to use when | Should | ✅ Implemented (ADR-0013) |
+| RF-25 | White-box security audit of the project's own code; each confirmed finding becomes a BUG; coverage per module x class must close or be waived with a reason | Should | ✅ Implemented (ADR-0020, ADR-0021) |
+| RF-26 | Design system chosen by the operator before UI code, and a UI audit (static, optional visual, checklist) that opens one BUG per confirmed finding | Should | ✅ Implemented (ADR-0022) |
 | RF-14 | Compute FPA (IFPUG/NESMA) and COCOMO II deterministically | Could | ❌ Open — estimated by the agent today |
 
 ## Non-functional requirements

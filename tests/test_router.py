@@ -10,7 +10,7 @@ from _shared import consent, router
 
 ROUTE_KEYS = ["context", "discover", "requirements", "discipline", "governance", "iteration",
               "estimate", "backlog", "build", "debug", "review", "test-audit", "pentest", "ui-design", "ui-audit",
-              "status"]
+              "devreview", "status"]
 
 
 def test_route_includes_the_pentest_operation_route(ctx_env, python_cmd):
@@ -183,3 +183,12 @@ def test_router_routes_ui_requests():
     assert keys.index("ui-design") == keys.index("pentest") + 1
     assert any(n == "Product with a UI" and "cp-ui --audit --verify" in s
                for n, s in router.CHAINS)
+
+
+def test_router_routes_developer_evaluation_requests():
+    """ST-007/AC-4: 'evaluate the devs by their PRs' reaches cp-operation-devreview without naming it."""
+    cmd = lambda skill, *a: " ".join((skill,) + a)  # noqa: E731
+    rows = {r[0]: r for r in router.routes(cmd)}
+    assert rows["devreview"][3].startswith("cp-operation-devreview")
+    assert "PR" in rows["devreview"][1]
+    assert any(n.startswith("Developer evaluation") and "devreview --collect" in s for n, s in router.CHAINS)

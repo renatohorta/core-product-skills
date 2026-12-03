@@ -835,3 +835,54 @@ and vacuous passes, not a determined forger, so `cp-review` shows `Re-checked by
 reviewers read them. Static checks are heuristics; false positives are dismissed with a reason
 and remembered. Deferred: a screen x rule coverage ledger, refreshing the vendored data from
 upstream, native-app visual audit, measuring the effect in `eval/`.
+
+## ADR-0023 — cp-operation-devreview: evaluate developers from the PRs they open
+
+**Date**: 2026-12-03 · **Status**: Accepted (first skill that depends on a program outside Python: the GitHub CLI)
+
+**Context**: The team wants feedback on each developer's work that rests on evidence, not
+impression, across the organization's repositories (247 active). The signals exist in GitHub
+(reverts, rushed fixes, review threads, CI) and in the repositories that use `.context/kanban`
+(BUG cards whose root cause cites a PR), but nobody joins them to the author. Design:
+`~/Downloads/especificacao-skill-avaliacao-devs-por-prs.md` (v0.1).
+
+**Decision**: a new skill in the cp-operation family, `cp-operation-devreview`, delivered in two
+layers that follow ADR-0012 (the skill never calls a model).
+
+- **Scripts collect, count and write; the agent reads.** `--collect` (read-only GitHub via `gh`,
+  incremental cache), `--report` (automatic metrics, scores and reports), `--sample` (a stratified
+  sample without the author's name), `--record` (JSON verdicts of the deep read, validated),
+  `--contest`. The spec's sub-agents become the agent running the skill; the spec's dollar ceiling
+  becomes `--max-prs` and `--amostra`, because a script cannot see model cost.
+- **`gh` is a declared external prerequisite**, called by `subprocess` in `_shared/ghcli.py`
+  (override with `DEVREVIEW_GH`; the tests use a fake). The wrapper refuses anything that is not
+  a read: an allowlist of `repo list`, `auth status` and `api`; no non-GET method, no GraphQL
+  mutation, no `--input`. Nothing is ever written to GitHub. Python stays standard library only.
+- **Evidence over opinion.** A score needs 5 merged PRs; without data a dimension says "sem
+  evidência suficiente". Automatic scores cover Correção, Testes (capped at 4: a test being
+  present is not proof it works), Escopo and Revisão. Segurança de operação and Disciplina exist
+  only after the deep read. Only `confirmado` serious findings count; `plausivel` is listed as
+  "a confirmar"; a developer's accepted contestation removes the finding.
+- **Privacy.** Reports stay local (default `~/Downloads/avaliacao-devs-<date>/`); nothing is sent
+  anywhere; secret-like text is redacted in every output; no ranking unless `--ranking`, with a
+  warning; `--anonimizar` swaps names in the organization summary; the reviewer packet hides the
+  author. The note is feedback input, never the only criterion for promotion, dismissal or pay.
+
+Rulings made while implementing:
+
+- **Rushed fix by file overlap, not line overlap** (more than 50% of the original PR's files,
+  within 7 days, `fix`/`hotfix`/`BUG-` title). The collection has no per-line diff; the method
+  file says so.
+- **No `git blame` in the collection**: code that a PR only touched may be attributed to it; the
+  reviewer prompt asks the agent to check before confirming.
+- **A revert by title matches the latest merge with that title before the revert** (titles repeat).
+- The spec's open questions are answered by assumption, listed in the discovery: 90 days, leadership
+  sees the organization, weights 25/20/15/15/15/10, reviews done for others as context only, no Jira
+  in v1.
+
+**Consequences**: the team gets a repeatable, local, auditable evaluation. Limits are stated in
+every `metodo.md`: it does not see pair programming, mentoring, architecture work, incident support
+or anything outside GitHub; merges with branch-protection bypass are invisible to the API used; BUG
+attribution only works in repositories with `.context/kanban`. Deferred: Jira as a card source,
+per-line overlap, reading the repositories' protection rules and PR templates, a trend across
+several windows.

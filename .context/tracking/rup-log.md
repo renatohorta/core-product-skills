@@ -50,3 +50,43 @@
 | 2026-11-19T16:34:18 | — | `cp-backlog` | moved TK-016 1-backlog → 7-done: shipped on feat/cp-ui (merge pending operator) |
 | 2026-11-19T16:34:18 | — | `cp-backlog` | moved ST-002 3-doing → 7-done: roll-up: all children done |
 | 2026-11-19T16:34:18 | — | `cp-backlog` | moved EP-002 3-doing → 7-done: roll-up: all children done |
+| 2026-12-02T17:56:08 | Inception | `cp-discover` | `docs/01-inception/cp-discover.md` |
+| 2026-12-02T17:56:37 | Inception | `cp-requirements` | `docs/01-inception/cp-requirements.md` |
+| 2026-12-03T08:55:19 | — | `cp-backlog` | created EP-003 (epic) in 1-backlog |
+| 2026-12-03T08:55:19 | — | `cp-backlog` | created EP-004 (epic) in 1-backlog |
+| 2026-12-03T08:55:19 | — | `cp-backlog` | created EP-005 (epic) in 1-backlog |
+| 2026-12-03T08:55:30 | — | `cp-backlog` | created ST-003 (story) in 1-backlog |
+| 2026-12-03T08:55:30 | — | `cp-backlog` | created ST-004 (story) in 1-backlog |
+| 2026-12-03T08:55:30 | — | `cp-backlog` | created ST-005 (story) in 1-backlog |
+| 2026-12-03T08:55:31 | — | `cp-backlog` | created ST-006 (story) in 1-backlog |
+| 2026-12-03T08:55:31 | — | `cp-backlog` | created ST-007 (story) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-017 (task) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-018 (task) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-019 (task) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-020 (task) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-021 (task) in 1-backlog |
+| 2026-12-03T08:55:38 | — | `cp-backlog` | created TK-022 (task) in 1-backlog |
+| 2026-12-03T08:55:39 | — | `cp-backlog` | created TK-023 (task) in 1-backlog |
+| 2026-12-03T08:55:39 | — | `cp-backlog` | created TK-024 (task) in 1-backlog |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-017 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-003 1-backlog → 3-doing: roll-up: TK-017 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-003 1-backlog → 3-doing: roll-up: ST-003 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-018 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-003 3-doing → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-019 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-004 1-backlog → 3-doing: roll-up: TK-019 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-020 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-004 3-doing → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-003 3-doing → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-021 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-005 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-004 1-backlog → 3-doing: roll-up: ST-005 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-022 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-006 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-004 3-doing → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-023 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-007 1-backlog → 3-doing: roll-up: TK-023 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-005 1-backlog → 3-doing: roll-up: ST-007 started |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved TK-024 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved ST-007 3-doing → 7-done: roll-up: all children done |
+| 2026-12-03T09:06:19 | — | `cp-backlog` | moved EP-005 3-doing → 7-done: roll-up: all children done |

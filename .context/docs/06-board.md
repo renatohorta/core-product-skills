@@ -30,8 +30,16 @@ _Empty._
 
 - EP-001 [epic] cp-operation — operation/sustainment family
 - EP-002 [epic] cp-ui — design system before code, UI audit after code
+- EP-003 [epic] Coleta e métricas automáticas
+- EP-004 [epic] Relatórios e privacidade
+- EP-005 [epic] Leitura profunda
 - ST-001 [story] cp-operation-pentest v1 — code security audit
 - ST-002 [story] cp-ui v1 — design system, UI audit, verify
+- ST-003 [story] Coletar PRs de uma org ou repositório
+- ST-004 [story] Calcular métricas automáticas por autor
+- ST-005 [story] Gerar relatórios por dev e da organização
+- ST-006 [story] Registrar contestação do desenvolvedor
+- ST-007 [story] Registrar leitura profunda e verificação adversarial
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -48,6 +56,14 @@ _Empty._
 - TK-014 [task] --verify BUG-NNN and cp-build accepting it for cp-ui BUGs
 - TK-015 [task] Hooks — cp-build packet, cp-review, cp-analysis-design, router
 - TK-016 [task] Docs, ADR-0022, e2e, traceability
+- TK-017 [task] ghcli e cache de PRs (_shared)
+- TK-018 [task] run.py --collect e pacote de trabalho
+- TK-019 [task] sinais pós-merge (_shared/devreview.py)
+- TK-020 [task] métricas, normalização e notas automáticas
+- TK-021 [task] relatórios e checagem de segredo
+- TK-022 [task] contestação do desenvolvedor
+- TK-023 [task] amostra, --sample e --record
+- TK-024 [task] SKILL.md, references, router, ADR-0023 e docs
 
 ## blocked
 

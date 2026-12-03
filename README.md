@@ -2,7 +2,7 @@
 
 ## What this is
 
-Core Product Skills is a set of **17 skills** for **Claude Code** and the
+Core Product Skills is a set of **18 skills** for **Claude Code** and the
 **Hermes Agent**. Together they bring the **Rational Unified Process (RUP)** into
 the agent. It covers the whole path of a piece of software, from the first idea
 to a reviewed delivery:
@@ -15,7 +15,7 @@ to a reviewed delivery:
 - review;
 - the RUP documentation;
 - an audit that measures whether the tests actually catch bugs;
-- a white-box security audit and a design system plus UI audit.
+- a white-box security audit, a design system plus UI audit, and an evaluation of developers from their PRs.
 
 **The agent you already use does the work** (ADR-0012). The skills never call a
 model, need no API key and have no runtime dependency (Python standard library
@@ -59,6 +59,7 @@ is made here and propagated to the agents with `scripts/install.sh`.
 | `cp-debug` | Open a bug card, pin it with a regression test, record the root cause before the fix |
 | `cp-review` | Review a card in `4-review` and record `approved` / `changes requested` |
 | `cp-operation-pentest` | White-box security audit of our own code (and a map-only `--infra` surface map); one BUG per confirmed finding (ADR-0020, ADR-0021) |
+| `cp-operation-devreview` | Evaluation of every developer of a GitHub org or repo from the PRs they open: read-only collection, automatic metrics, deep read of a sample, per-dev reports and development plan; local output, no ranking by default (ADR-0023) |
 | `cp-ui` | Design system before code (`--design-system`: three directions, the operator chooses) and UI audit after code (`--audit`: static checks, optional visual audit, evidence checklist; `--verify` closes UI BUGs) (ADR-0022) |
 
 Full details are in [`skills/README.md`](skills/README.md) and in each skill's
@@ -73,6 +74,7 @@ Full details are in [`skills/README.md`](skills/README.md) and in each skill's
 ### Prerequisites
 
 - Claude Code (or the Hermes Agent)
+- GitHub CLI (`gh`), logged in, only for `cp-operation-devreview`
 - Python 3.10+ and git
 - bash (on Windows, use **Git Bash**)
 
@@ -139,6 +141,7 @@ flow on its own (ADR-0017):
 | "change the text of the pay button" | task straight into the backlog → build → review (no discovery) |
 | "review TK-012" | reviews the card and records the verdict |
 | "are our tests worth anything?" | static audit + mutation testing + cards for the gaps |
+| "evaluate the devs by their PRs in org X" | collects the PRs (read-only), computes metrics, the agent reads a sample, writes one report per developer |
 | "what now?" / "continue" | the next step the project state points to |
 | "document the whole project the RUP way" | governance + the 8 disciplines, in order |
 
@@ -231,7 +234,7 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 659 tests, ~75 s)
+├── tests/                    # Suite (no LLM, 728 tests, ~30 s)
 ├── eval/                     # Harness for cp-operation-pentest (outside skills/: its live path calls a model)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 └── skills/
@@ -251,7 +254,8 @@ core-product-skills/
     │   ├── auditclosure.py   # audit closure: which source modules owe a verdict
     │   ├── pentest.py        # cp-operation-pentest: findings, surface, coverage ledger
     │   ├── memory.py, scope.py   # pentest memory and infra scope
-    │   └── uikit.py, uicheck.py  # cp-ui: design directions, static UI checks
+    │   ├── uikit.py, uicheck.py  # cp-ui: design directions, static UI checks
+    │   └── devreview.py, ghcli.py  # cp-operation-devreview: PR signals, metrics, reports; read-only gh wrapper
     ├── cp-orchestrator/      # front door (--route), governance, iteration protocol, UCP
     ├── cp-<discipline>/      # SKILL.md + scripts/run.py (roles as data) + references/
     └── cp-{context,discover,backlog,build,debug,review,operation-pentest,ui}/   # execution skills
@@ -282,6 +286,7 @@ uv pip install --python .venv -r requirements-dev.txt
 | `tests/test_skill_contract.py`, `tests/test_audit_closure.py` | Every `SKILL.md` (trigger-first description, size budget, exit codes); audit closure |
 | `tests/test_pentest_*.py`, `tests/test_scope_shared.py`, `tests/test_memory_shared.py`, `tests/test_eval_*.py` | cp-operation-pentest: packet, record to BUGs, closure gate, `--infra`, memory; eval oracle and mock run |
 | `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui: design system, directions, static audit, visual audit, verify, hooks, vendored data |
+| `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview with a fake `gh`: collection (incremental, dry-run, rate limit, read-only guard), post-merge signals, metrics and scores, reports and secret redaction, sample, record, contest |
 | `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths in code |
 

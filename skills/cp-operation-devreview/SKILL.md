@@ -1,0 +1,47 @@
+---
+name: cp-operation-devreview
+description: "Use when you want developers evaluated from the PRs they open in a GitHub org or repo: quality, tests, review and operation safety per person, as feedback and a development plan. Read-only on GitHub, local reports."
+---
+
+# cp-operation-devreview — evaluate developers from their PRs
+
+Member of the **cp-operation-*** family. For an org or a repository it collects the PRs
+(merged, closed without merge, open) read-only through `gh`, computes automatic metrics and
+post-merge signals (revert, rushed fix, BUG that cites the PR), and writes one report per
+developer plus an organization summary. **You** (the agent) do the deep read of a sample and
+verify the serious findings; the skill never calls a model (ADR-0012). Output is for feedback and
+process, never the only input to promotion, dismissal or pay. Needs `gh` installed and logged in.
+
+## Steps
+
+1. **Collect**: `python scripts/run.py --collect --org ORG [--desde D --ate D] [--repos GLOB] --saida DIR`
+   (or `--repo OWNER/NAME`). Default window: the last 90 days. Run `--dry-run` first on a big org:
+   it only counts and writes nothing.
+2. **Report** (automatic metrics): `python scripts/run.py --report --saida DIR` writes
+   `<login>.md`, `organizacao.md`, `dados.json`, `metodo.md`. Authors with fewer than 5 merged PRs
+   get "amostra insuficiente"; bots are never listed; no ranking unless `--ranking`.
+3. **Sample**: `python scripts/run.py --sample --saida DIR` lists the PRs to read, author hidden,
+   flagged PRs always included (`--amostra`, `--max-prs`). Read each one with
+   `references/prompt-revisor.md`; check every `critico`/`alto` finding with
+   `references/prompt-verificador.md` and set `verificacao`.
+4. **Record** the verdicts (JSON list): `python scripts/run.py --record FILE|- --saida DIR`, then `--report` again.
+5. **Contest**: `python scripts/run.py --contest ORG/REPO#PR:N --reason "..." --saida DIR` (accepted by
+   default, `--rejeitada` keeps the finding). Run `--report` to apply.
+6. Show the user the organization summary and the list of files. Never paste individual reports in
+   the chat and never send them anywhere without the user's explicit OK.
+
+## Commands
+
+- `--collect (--org O | --repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]`
+- `--report [--anonimizar] [--ranking]` · `--sample [--amostra N] [--max-prs N]`
+- `--record FILE|-` · `--contest ID --reason R [--rejeitada]`
+- `--saida DIR` — default `~/Downloads/avaliacao-devs-<date>/`; the config of the collect is reused by the later steps.
+
+Exit codes: 0 ok · 1 usage / `gh` missing, not logged in or out of quota / invalid review document /
+no cache yet. The skill never writes to GitHub: it refuses anything but reads.
+
+## References
+
+`references/rubrica.md` — the six dimensions, weights and 1–5 anchors. `references/prompt-revisor.md`
+and `references/prompt-verificador.md` — the two reading passes. `references/sinais-pos-merge.md` — how
+revert, rushed fix and "bug apontado" are detected, and their limits.

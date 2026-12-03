@@ -151,6 +151,11 @@ def routes(cmd):
         ("ui-audit", "wants the UI checked: accessibility, responsive, UI bugs",
          "Static checks + optional visual audit + evidence checklist; one BUG per confirmed finding",
          cmd("cp-ui", "--audit")),
+        ("devreview", "wants developers evaluated from the PRs they open (an org or a repo): quality, tests, "
+         "review, per-dev feedback",
+         "Read-only GitHub collection, automatic metrics, deep read of a sample, per-dev reports "
+         "(cp-operation-* family)",
+         cmd("cp-operation-devreview", "<request>")),
         ("status", "asks where the project is, what is pending, what to do next",
          "Recorded artifacts + board",
          cmd(ORCHESTRATOR_SKILL, "--status", "--phase", "<phase>") + "` · `"
@@ -174,6 +179,10 @@ CHAINS = [
     ("Security audit of our own code",
      "pentest → [agent audits the source, confirms via the 7-Question Gate] → "
      "pentest --record → one BUG per confirmed finding → debug/build each → review"),
+    ("Developer evaluation by PRs",
+     "devreview --collect (org or repo, --dry-run first) → devreview --report → devreview --sample → "
+     "[agent reads the sample, verifies the serious findings] → devreview --record → devreview --report; "
+     "the user sees the org summary, never individual reports pasted in chat"),
     ("Product with a UI",
      "discover \u2192 ui-design [operator picks a direction] \u2192 requirements \u2192 backlog "
      "\u2192 build (UI section) \u2192 ui-audit \u2192 one BUG per confirmed finding "

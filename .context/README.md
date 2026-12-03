@@ -3,7 +3,7 @@
 **Project**: Core Product Skills — canonical repository of the `cp-*` skills
 (Rational Unified Process; the agent running a skill is the LLM — ADR-0012),
 propagated to the **Hermes Agent**
-and **Claude Code**: 9 document skills + 8 execution skills (ADR-0013, ADR-0020, ADR-0022). The
+and **Claude Code**: 9 document skills + 9 execution skills (ADR-0013, ADR-0020, ADR-0022, ADR-0023). The
 legacy Software Factory family (removed in ADR-0010) also used the `cp-` prefix;
 the current `cp-*` skills are the RUP skills, renamed from `rup-*` (ADR-0014).
 
@@ -64,7 +64,7 @@ One `.md` file per item.
 ### tracking/ — Tracking
 - `progress.md` — Overall progress and next steps
 - `rup-log.md` — One line per artifact written by the `cp-*` skills (created on first run)
-- `decisions.md` — Decision log (ADR-0001 … ADR-0022)
+- `decisions.md` — Decision log (ADR-0001 … ADR-0023)
 
 ### kanban/ — Execution pipeline (cards managed by `cp-backlog`)
 Source of truth for the task flow; Trello, when connected, is only a

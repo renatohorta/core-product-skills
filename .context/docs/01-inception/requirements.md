@@ -39,6 +39,7 @@ New requirements must enter through `.context/inbox/initiatives/`.
 | RF-24 | Pointer note in the project's `CLAUDE.md`/`AGENT.md` listing which skill to use when | Should | ✅ Implemented (ADR-0013) |
 | RF-25 | White-box security audit of the project's own code; each confirmed finding becomes a BUG; coverage per module x class must close or be waived with a reason | Should | ✅ Implemented (ADR-0020, ADR-0021) |
 | RF-26 | Design system chosen by the operator before UI code, and a UI audit (static, optional visual, checklist) that opens one BUG per confirmed finding | Should | ✅ Implemented (ADR-0022) |
+| RF-27 | Evaluate every developer of a GitHub org or repo from the PRs they open: read-only collection, post-merge signals, six scored dimensions with evidence, deep read of a sample, per-dev reports, contestation; no ranking by default, local output, secrets redacted | Should | ✅ Implemented (ADR-0023) |
 | RF-14 | Compute FPA (IFPUG/NESMA) and COCOMO II deterministically | Could | ❌ Open — estimated by the agent today |
 
 ## Non-functional requirements

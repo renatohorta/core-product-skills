@@ -108,6 +108,7 @@ cp-context (authorize) → cp-discover (cp-discover.md) → cp-requirements …
   → cp-review (5-testing | back to 3-doing) → --move … 7-done
 cp-debug --open/--diagnose → cp-build --finish for BUG cards
 cp-operation-pentest (audit → --record) → one BUG per confirmed finding → cp-debug/cp-build → cp-review
+cp-operation-devreview --collect (read-only gh) → --report → --sample → agent reads + verifies → --record → --report → feedback
 cp-ui --design-system (operator picks) … cp-ui --audit → one BUG per finding → cp-build --start → cp-debug --diagnose → fix → cp-ui --audit --verify → cp-build --finish
 ```
 
@@ -144,5 +145,6 @@ computing UCP by hand; FPA and COCOMO II are the host's estimates.
 - **ADR-0020** — `cp-operation-pentest`: white-box code security audit.
 - **ADR-0021** — `cp-operation-pentest --infra`: map-only surface map.
 - **ADR-0022** — `cp-ui`: design system before code, UI audit after code.
+- **ADR-0023** — `cp-operation-devreview`: developers evaluated from their PRs (read-only `gh`).
 
 Full record: `.context/tracking/decisions.md`.

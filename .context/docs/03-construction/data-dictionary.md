@@ -77,6 +77,10 @@ demoted one level), `## Review` (`cp-review`, earlier reviews kept) and
 | `.context/ui/profile.json`, `.context/ui/audits/<date>.md`, `.context/ui/visual-last.json` | Optional visual command, audit reports, last visual result | `cp-ui` |
 | `.context/reviews/<ID>.md` | Review package | `cp-review --package` |
 
+### cp-operation-devreview output (outside `.context/`, ADR-0023)
+
+`--saida` (default `~/Downloads/avaliacao-devs-<date>/`): `config.json`, `cache/<owner>__<repo>/<PR>.json` (+ `_meta.json`, `_bugcards.json`), `<login>.md`, `organizacao.md`, `dados.json`, `metodo.md`, `leituras.json` (deep-read verdicts), `contestacoes.json`. Local only; secrets redacted.
+
 ### Skill artifacts (mandatory in `.context/` — ADR-0011)
 
 | Path | Content | Written by |

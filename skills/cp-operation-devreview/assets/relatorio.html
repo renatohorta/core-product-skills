@@ -150,7 +150,7 @@ footer{max-width:1280px;margin:0 auto;padding:8px 24px 40px;color:var(--tinta-3)
     </div>
     <div class="grade dois">
       <div class="card"><h3>Qualidade por mês</h3><p class="sub">PRs de código com teste e CI verde na 1ª execução</p><div id="g-qual"></div></div>
-      <div class="card"><h3>Nota média dos devs por mês</h3><p class="sub">Média das notas automáticas de correção, testes e escopo (só devs com 5 ou mais PRs com merge no mês, ou acumulados até o mês)</p><div id="g-nota"></div></div>
+      <div class="card"><h3>Nota média dos devs por mês</h3><p class="sub">Média das notas dos devs com 5 ou mais PRs com merge no mês (ou acumulados até o mês); Testes, Operação e Disciplina vêm da leitura do período</p><div id="g-nota"></div></div>
     </div>
     <div class="grade dois">
       <div class="card"><h3>Distribuição das notas</h3><p class="sub">Número de devs por nota, por dimensão (período todo)</p><div id="dist"></div></div>
@@ -392,7 +392,7 @@ function tabelaNotasMes(d){
   const c = x => x.nota == null ? '<span class="sn" title="' + x.n + ' PR(s) com merge">– <small>(' + x.n + ')</small></span>' : pill(x.nota, 1) + ' <small class="sn">(' + x.n + ')</small>';
   return '<div class="tabela"><table style="min-width:0"><thead><tr><th scope="col">Mês</th><th scope="col">Nota do mês (PRs)</th><th scope="col">Nota acumulada (PRs)</th></tr></thead><tbody>' +
     D.meses.map(m => '<tr><td>' + mesRot(m) + '</td><td>' + c(d.nota_mes[m] || {n: 0, nota: null}) + '</td><td>' + c(d.nota_acum[m] || {n: 0, nota: null}) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<p class="sub">Notas automáticas (correção, testes e escopo) com as mesmas âncoras; abaixo de ' + D.meta.min_prs + ' PRs com merge não há nota. A leitura profunda não entra no mês.</p>';
+    '<p class="sub">Mesmas dimensões da nota geral: Correção e Escopo são do mês (com o desconto da leitura profunda); Testes, Operação e Disciplina são da leitura do período todo, porque um mês tem poucos PRs lidos. Abaixo de ' + D.meta.min_prs + ' PRs com merge não há nota.</p>';
 }
 function gavetaDev(d){
   const dimensoes = DIMS.map(k => {

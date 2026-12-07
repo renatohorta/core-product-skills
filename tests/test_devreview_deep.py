@@ -259,3 +259,39 @@ def test_validate_review_unit():
     errs = dr.validate_review({"repo": "o/r"})
     assert any("pr" in e for e in errs) and any("achados" in e for e in errs)
     assert dr.validate_review(review(1)) == []
+
+
+# ─── monthly scores must be comparable with the overall one ────────────────
+
+def test_monthly_score_matches_the_overall_when_one_month_holds_everything():
+    """A dev whose PRs are all in one month has the same score in that month as overall (deep read included)."""
+    from datetime import datetime
+    from test_devreview_metrics import build, clean_prs
+    prs = clean_prs("ana", 6)
+    reviews = []
+    for p in prs:
+        r = review(p["number"], operacao={"migracao_segura": "sim", "controle": "sim", "modo_de_teste": "sim", "plano_de_volta": "sim"})
+        reviews.append(r)
+    reviews[0]["achados"] = [finding("alto", verif="confirmado")]
+    records = build(prs)
+    out = dr.apply_deep(records, prs, reviews, [])
+    months = sorted({dr.month_of(p) for p in prs})
+    assert len(months) == 1
+    scores = dr.monthly_scores(prs, {}, months, datetime(2026, 12, 1), adjust={l: v["ajuste"] for l, v in out.items()})
+    cell = scores["ana"][months[0]]["mes"]
+    assert cell["nota"] is not None and abs(cell["nota"] - records["ana"]["overall"]["score"]) < 0.05
+    assert cell["cobertura"] == records["ana"]["overall"]["coverage"]
+    assert set(cell["notas"]) == {"correcao", "testes", "escopo", "operacao", "disciplina"}
+
+
+def test_monthly_score_can_pass_four_when_the_deep_read_is_strong():
+    """The old monthly series was automatic only (Testes capped at 4); with the deep read in it can reach the top."""
+    from datetime import datetime
+    from test_devreview_metrics import build, clean_prs
+    prs = clean_prs("ana", 6)
+    reviews = [review(p["number"], operacao={"migracao_segura": "sim", "controle": "sim", "modo_de_teste": "sim", "plano_de_volta": "sim"}) for p in prs]
+    records = build(prs)
+    out = dr.apply_deep(records, prs, reviews, [])
+    months = sorted({dr.month_of(p) for p in prs})
+    cell = dr.monthly_scores(prs, {}, months, datetime(2026, 12, 1), adjust={l: v["ajuste"] for l, v in out.items()})["ana"][months[0]]["mes"]
+    assert cell["nota"] > 4.0

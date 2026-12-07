@@ -197,6 +197,10 @@ def load_world(out: Path, cfg: dict):
     return window, signals
 
 
+def adjust_of(deep_by_author) -> dict:
+    return {l: v["ajuste"] for l, v in (deep_by_author or {}).items() if "ajuste" in v}
+
+
 # ─── --report ──────────────────────────────────────────────────────────────
 
 def cmd_report(args, out: Path) -> int:
@@ -214,7 +218,7 @@ def cmd_report(args, out: Path) -> int:
     deep_by_author = apply_deep_if_any(records, window, deep, contests)
     months = sorted({dr.month_of(p) for p in window if p["state"] != "open"
                      and cfg["desde"][:7] <= dr.month_of(p) <= cfg["ate"][:7]})
-    scores_m = dr.monthly_scores(window, signals, months, now)
+    scores_m = dr.monthly_scores(window, signals, months, now, adjust=adjust_of(deep_by_author))
     out.mkdir(parents=True, exist_ok=True)
     for login, rec in records.items():
         (out / f"{login}.md").write_text(
@@ -444,10 +448,10 @@ def cmd_views(args, out: Path) -> int:
     now = datetime.combine(date.fromisoformat(cfg["ate"]), datetime.min.time()) + timedelta(days=1)
     records = dr.author_metrics(window, signals, now)
     deep, contests = load_deep(out), load_contests(out)
-    apply_deep_if_any(records, window, deep, contests)
+    deep_by_author = apply_deep_if_any(records, window, deep, contests)
     months = sorted({dr.month_of(p) for p in window if p["state"] != "open"
                      and cfg["desde"][:7] <= dr.month_of(p) <= cfg["ate"][:7]})
-    scores_m = dr.monthly_scores(window, signals, months, now)
+    scores_m = dr.monthly_scores(window, signals, months, now, adjust=adjust_of(deep_by_author))
     tables = dr.view_tables(records, window, signals, teams, args.ranking, args.anonimizar,
                             window=(cfg["desde"], cfg["ate"]), scores_m=scores_m)
     target = out / "visoes"

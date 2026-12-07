@@ -140,4 +140,4 @@ def test_dev_report_has_the_month_by_month_score_table(collected, python_cmd):
     section = ana.split("## Nota mês a mês", 1)[1].split("\n## ", 1)[0]
     row = next(l for l in section.splitlines() if l.startswith("| 2026-11 |"))
     assert "| 6 |" in row and "n/d" not in row.split("|")[3]
-    assert "abaixo de 5 PRs" in section
+    assert "Abaixo de 5 PRs" in section and "leitura do período" in section

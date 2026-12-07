@@ -42,6 +42,10 @@ Quem foi lido deixa de ter teto. Cada dimensão passa a depender do que a leitur
 
 A confiança de cada nota é a média da confiança que o leitor declarou.
 
+## Nota mês a mês
+
+A nota do mês e a acumulada usam as mesmas dimensões e pesos da nota geral, para que as três sejam comparáveis. Correção e Escopo são calculados com os PRs do mês (ou acumulados) e levam o mesmo desconto da leitura profunda do período. Testes, Operação e Disciplina são os do período inteiro, porque um mês tem poucos PRs lidos. Sem leitura profunda, o mês só tem as dimensões automáticas (e Testes fica no teto 4). Abaixo de 5 PRs com merge não há nota. A nota acumulada do último mês é igual à nota geral.
+
 ## Contexto (sem nota)
 
 Volume, PRs sem incidente, confiança pelo volume, tempo até o merge, PRs abertos há mais de 14 dias, mistura de tipos, coautoria de IA, threads resolvidas, revisões feitas em PRs de outros, CI verde na 1ª execução. O autor humano responde pelo que entra; a coautoria de IA não muda a nota.

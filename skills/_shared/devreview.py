@@ -621,8 +621,8 @@ def render_dev(rec: dict, cfg: dict, deep: dict = None, monthly: dict = None) ->
         for m in sorted(monthly):
             c = monthly[m]
             L.append(f"| {m} | {c['mes']['n']} | {_fmt(c['mes']['nota'])} | {c['acum']['n']} | {_fmt(c['acum']['nota'])} |")
-        L += ["", f"Notas automáticas (correção, testes e escopo) com as mesmas âncoras; abaixo de {MIN_PRS} PRs "
-              "com merge não há nota (n/d). A leitura profunda não entra no mês."]
+        L += ["", f"Correção e Escopo são do mês (com o desconto da leitura profunda); Testes, Operação e Disciplina "
+              f"são da leitura do período, porque um mês tem poucos PRs lidos. Abaixo de {MIN_PRS} PRs com merge não há nota (n/d)."]
     L += ["", "## Plano de desenvolvimento", ""]
     L += [f"- [ ] {a}" for a in _plan(rec)]
     m, c = rec["metrics"], rec["context"]
@@ -1034,19 +1034,27 @@ def apply_deep(records, window, reviews, contests) -> dict:
         # read). The read can only lower the score: it does not measure what the automatic part measures (incident
         # rates, descriptions), so "no findings" must not lift it.
         reproved = sum(1 for rv, _ in items if rv["veredito_qualidade"] == "reprovado")
+        penalty = {}
         for dim, extra in (("correcao", float(reproved)), ("escopo", 0.0)):
             e = sc[dim]
             if e["score"] is None:
                 continue
             rate = deep_rate(dim, extra)
+            before = e["score"]
             e["score"] = round(max(1.0, e["score"] - DEEP_PENALTY * (5 - interp(rate, DEEP_POINTS))), 2)
+            penalty[dim] = round(before - e["score"], 4)
             e["basis"] += f"; leitura profunda de {n} PR(s): {rate:.2f} achado(s) ponderado(s) por PR lido"
             e["confidence"] = conf_label
         rate = deep_rate("disciplina")
         sc["disciplina"] = _entry(round(interp(rate, DEEP_POINTS), 2),
                                   f"leitura profunda de {n} PR(s): {rate:.2f} achado(s) ponderado(s) por PR lido", n, conf_label)
         rec["overall"] = overall(sc)
-        out[login] = {"findings": findings, "pending": pending, "reviewed": n}
+        # what the monthly scores reuse so they stay comparable with the overall one: the deep read is too thin per
+        # month (a few PRs), so Testes, Operação and Disciplina are the period's, and Correção/Escopo keep the penalty
+        fixed = {d: sc[d]["score"] for d in ("testes", "operacao", "disciplina")
+                 if sc[d]["score"] is not None and (d != "testes" or vals)}
+        out[login] = {"findings": findings, "pending": pending, "reviewed": n,
+                      "ajuste": {"penalidade": penalty, "periodo": fixed}}
     return out
 
 
@@ -1107,20 +1115,35 @@ def group(prs, key_fn) -> dict:
 
 
 AUTO_DIMS = ("correcao", "testes", "escopo")
+SCORED_DIMS = ("correcao", "testes", "escopo", "operacao", "disciplina")
 
 
-def _score_cell(rec, n) -> dict:
+def _score_cell(rec, n, adjust=None) -> dict:
+    """One month's (or cumulative) cell. With `adjust` (from the deep read) the month gets the same dimensions as
+    the overall score: Correção and Escopo are the month's own minus the deep-read penalty, and Testes, Operação and
+    Disciplina are the period's deep scores (a month rarely has more than a few PRs read)."""
     if rec is None or rec["insufficient"]:
-        return {"n": n, "nota": None, "cobertura": 0, "notas": {}}
-    ov = rec["overall"]
+        return {"n": n, "nota": None, "cobertura": 0, "notas": {}, "periodo": []}
+    scores = {d: {"score": rec["scores"][d]["score"]} for d in AUTO_DIMS}
+    scores["operacao"], scores["disciplina"] = {"score": None}, {"score": None}
+    fixed = []
+    if adjust:
+        for d, pen in adjust["penalidade"].items():
+            if scores[d]["score"] is not None:
+                scores[d]["score"] = round(max(1.0, scores[d]["score"] - pen), 2)
+        for d, s in adjust["periodo"].items():
+            scores[d]["score"] = s
+            fixed.append(d)
+    ov = overall(scores)
     return {"n": n, "nota": None if ov["score"] is None else round(ov["score"], 2), "cobertura": ov["coverage"],
-            "notas": {d: rec["scores"][d]["score"] for d in AUTO_DIMS}}
+            "notas": {d: scores[d]["score"] for d in SCORED_DIMS}, "periodo": fixed}
 
 
-def monthly_scores(prs, signals, months, now, min_prs=MIN_PRS) -> dict:
-    """login -> month -> {"mes": cell, "acum": cell}: the automatic score of the month's merged PRs and the
-    cumulative one up to the end of the month. Below `min_prs` merged PRs the score is None (the count stays).
-    The deep read is per PR and does not enter these scores."""
+def monthly_scores(prs, signals, months, now, min_prs=MIN_PRS, adjust=None) -> dict:
+    """login -> month -> {"mes": cell, "acum": cell}: the score of the month's merged PRs and the cumulative one up
+    to the end of the month. Below `min_prs` merged PRs the score is None (the count stays). `adjust` is the deep-read
+    adjustment per login (`apply_deep(...)[login]["ajuste"]`); without it the scores are automatic only."""
+    adjust = adjust or {}
     merged = [p for p in prs if p["state"] == "merged" and not p["author_is_bot"] and p.get("author")]
     logins = sorted({p["author"] for p in merged})
     out = {l: {} for l in logins}
@@ -1131,8 +1154,8 @@ def monthly_scores(prs, signals, months, now, min_prs=MIN_PRS) -> dict:
         recs_m = author_metrics(in_month, signals, now, min_prs, base)
         recs_a = author_metrics(upto, signals, now, min_prs, base)
         for l in logins:
-            out[l][m] = {"mes": _score_cell(recs_m.get(l), recs_m[l]["n_merged"] if l in recs_m else 0),
-                         "acum": _score_cell(recs_a.get(l), recs_a[l]["n_merged"] if l in recs_a else 0)}
+            out[l][m] = {"mes": _score_cell(recs_m.get(l), recs_m[l]["n_merged"] if l in recs_m else 0, adjust.get(l)),
+                         "acum": _score_cell(recs_a.get(l), recs_a[l]["n_merged"] if l in recs_a else 0, adjust.get(l))}
     return out
 
 
@@ -1211,9 +1234,9 @@ def view_tables(records, prs, signals, teams, ranking=False, anonymize=False, wi
             c = scores_m[login][m]
             cm, ca = c["mes"], c["acum"]
             score_rows.append([who(login), m, cm["n"], fmt(cm["nota"]), cm["cobertura"] or "",
-                               *[fmt(cm["notas"].get(d)) for d in AUTO_DIMS], ca["n"], fmt(ca["nota"])])
+                               *[fmt(cm["notas"].get(d)) for d in SCORED_DIMS], ca["n"], fmt(ca["nota"])])
     tables["nota_dev_mes"] = (["login", "mes", "prs_mes", "nota_mes", "cobertura_mes",
-                               *[f"{d}_mes" for d in AUTO_DIMS], "prs_acumulados", "nota_acumulada"], score_rows)
+                               *[f"{d}_mes" for d in SCORED_DIMS], "prs_acumulados", "nota_acumulada"], score_rows)
     return tables
 
 

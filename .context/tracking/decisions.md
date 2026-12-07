@@ -909,6 +909,11 @@ Rulings made while implementing:
   first deep scoring still capped everyone: any medium finding capped Correção at 4. The read now moves each
   dimension by a weighted findings-per-PR-read rate instead of a worst-finding cap, and `n/a` is allowed when a
   test does not apply (CI, Dockerfile). Accounts that look like automation are listed, not removed.
+- **Monthly score consistency (2026-12-07)**: the monthly series was automatic only (Testes capped at 4, no Operação
+  or Disciplina), so a dev with overall 4.33 never passed 4.02 in any month. Monthly cells now use the overall
+  score's dimensions and weights: Correção and Escopo of the month minus the period's deep-read penalty, and
+  Testes, Operação and Disciplina from the period's deep read (a month has too few PRs read). The cumulative score of
+  the last month equals the overall score (checked for all 47 fully read devs).
 - **Query cost**: the GraphQL query leaves out per-commit authors and per-thread comments (nested
   connections multiplied the cost about 40 times); co-authors come from the `Co-Authored-By` trailer.
 

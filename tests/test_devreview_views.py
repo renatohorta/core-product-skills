@@ -218,7 +218,9 @@ def test_monthly_scores_use_only_the_months_prs_and_the_five_pr_minimum():
     assert out["2026-10"]["mes"]["n"] == 5 and out["2026-10"]["mes"]["nota"] is not None
     assert out["2026-11"]["mes"]["n"] == 3 and out["2026-11"]["mes"]["nota"] is None
     assert out["2026-11"]["acum"]["n"] == 8 and out["2026-11"]["acum"]["nota"] is not None
-    assert set(out["2026-10"]["mes"]["notas"]) == {"correcao", "testes", "escopo"}
+    n = out["2026-10"]["mes"]["notas"]
+    assert set(n) == {"correcao", "testes", "escopo", "operacao", "disciplina"}
+    assert n["operacao"] is None and n["disciplina"] is None        # no deep read yet: automatic dimensions only
 
 
 def test_report_and_csv_carry_the_monthly_scores(views_world, python_cmd):

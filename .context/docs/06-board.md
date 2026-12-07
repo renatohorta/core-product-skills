@@ -43,6 +43,7 @@ _Empty._
 - ST-008 [story] Visões por dev, time, repositório e mês
 - ST-009 [story] Nota do dev mês a mês
 - ST-010 [story] Rubrica v2: taxa, volume e escala contínua
+- ST-011 [story] Leitura profunda enxuta: arquivos relevantes e amostra por volume
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -74,6 +75,8 @@ _Empty._
 - TK-029 [task] notas por mês no relatório HTML
 - TK-030 [task] funções de nota (correção, testes, escopo) com taxa e volume
 - TK-031 [task] relatórios, HTML, rubrica e ADR para a rubrica v2
+- TK-032 [task] amostra por volume, sinalizados limitados e exclusões
+- TK-033 [task] arquivos relevantes e --diff
 
 ## blocked
 

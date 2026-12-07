@@ -10,6 +10,7 @@ compute metrics and write reports; the agent running the skill does the deep rea
   run.py --report [--anonimizar] [--ranking]          metrics -> reports
   run.py --views [--times github|FILE]                dev / team / repo / month views (HTML + CSV)
   run.py --sample                   the PRs the agent must read (author hidden)
+  run.py --diff ORG/REPO#N          only the relevant files' patch of one PR
   run.py --record FILE|-            record the deep-read verdicts
   run.py --contest ID --reason R    record a developer's contestation
 """
@@ -79,7 +80,8 @@ def build_config(args, out: Path) -> dict:
         "repos": csv(args.repos) or cfg.get("repos", []),
         "autores": csv(args.autores) or cfg.get("autores", []),
         "excluir_autores": csv(args.excluir_autores) or cfg.get("excluir_autores", []),
-        "amostra": args.amostra or cfg.get("amostra", 8),
+        "excluir_leitura": csv(args.excluir_leitura) or cfg.get("excluir_leitura", []),
+        "amostra": args.amostra,     # None: 8, 12 or 20 PRs by volume
         "max_prs": args.max_prs or cfg.get("max_prs", 150),
         "profundidade": args.profundidade or cfg.get("profundidade", "media"),
         "version": dr.VERSION,
@@ -153,10 +155,10 @@ def cmd_collect(args, out: Path) -> int:
         if args.dry_run:
             with ThreadPoolExecutor(max_workers=PARALLEL_REPOS) as pool:
                 total = sum(pool.map(lambda r: sum(ghcli.search_count(q) for q in searches(r, cfg).values()), repos))
-            per_author = min(cfg["amostra"], 8)
+            per_author = f"{cfg['amostra']} PRs por autor" if cfg["amostra"] else "8, 12 ou 20 PRs por autor conforme o volume"
             print(f"dry-run: nada foi gravado.\nRepositórios selecionados: {len(repos)}")
             print(f"PRs (estimativa): {total}")
-            print(f"Leitura profunda: até {per_author} PRs por autor, no máximo {cfg['max_prs']} no total.")
+            print(f"Leitura profunda: {per_author}, no máximo {cfg['max_prs']} no total.")
             return EXIT_OK
         out.mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(max_workers=PARALLEL_REPOS) as pool:
@@ -256,19 +258,35 @@ def apply_deep_if_any(records, window, deep, contests) -> dict:
 def cmd_sample(args, out: Path) -> int:
     cfg = build_config(args, out)
     window, signals = load_world(out, cfg)
-    picks = dr.sample_prs(window, signals, cfg["amostra"], cfg["max_prs"])
+    picks, cut = dr.sample_prs(window, signals, cfg["amostra"], cfg["max_prs"], exclude=cfg.get("excluir_leitura") or (),
+                               with_cut=True)
+    now = datetime.combine(date.fromisoformat(cfg["ate"]), datetime.min.time()) + timedelta(days=1)
+    days = (date.fromisoformat(cfg["ate"]) - date.fromisoformat(cfg["desde"])).days + 1
+    suspects = dr.automation_suspects(dr.author_metrics(window, signals, now), days)
     me = Path(__file__).resolve()
+    size_rule = f"{cfg['amostra']} por dev" if cfg["amostra"] else "8, 12 ou 20 por dev conforme o volume"
     print("# Leitura profunda — amostra de PRs\n")
     print("Você é o revisor. Os PRs abaixo não trazem o nome do autor de propósito: avalie o código, não a pessoa. "
-          "Para cada PR leia o diff (`gh pr diff <N> -R <org/repo>`), a descrição, o card ligado, os achados de "
-          "revisão e as regras do repositório (`CLAUDE.md`, `CONTRIBUTING.md`, template de PR). Use "
-          "`references/prompt-revisor.md` e a rubrica em `references/rubrica.md`.\n")
-    print(f"## PRs a ler ({len(picks)}; limite --max-prs {cfg['max_prs']}, --amostra {cfg['amostra']} por autor)\n")
+          "Para cada PR leia só os arquivos indicados com "
+          f"`{cmdline([sys.executable, me, '--diff', '<org/repo#N>', '--saida', out])}` (documentos, lockfiles, "
+          "gerados, migrações e JSON ficam de fora), a descrição, o card ligado e as regras do repositório "
+          "(`CLAUDE.md`, `CONTRIBUTING.md`, template de PR). Use `references/prompt-revisor.md` e "
+          "`references/rubrica.md`.\n")
+    print(f"## PRs a ler ({len(picks)}; {size_rule}; limite --max-prs {cfg['max_prs']})\n")
     for pr, reasons in picks:
         why = f" — {', '.join(reasons)}" if reasons else ""
         print(f"- {pr['repo']}#{pr['number']} [{dr._kind(pr)}, {dr._size_class(pr)}] {dr.redact(pr['title'])}{why}")
+        sel = dr.relevant_files(pr)
+        print(f"  arquivos: {', '.join(sel['main']) or '(nenhum de código)'}"
+              + (f" | testes: {', '.join(sel['tests'])}" if sel["tests"] else ""))
     if not picks:
         print("- (nenhum autor com 5 ou mais PRs com merge na janela)")
+    if cut:
+        print(f"\nO limite --max-prs {cfg['max_prs']} cortou {cut} PR(s) da amostra; aumente-o para lê-los.")
+    if suspects:
+        print("\n## Contas com cara de automação (continuam nas métricas)\n")
+        print("Muitos PRs por dia ou merge em minutos. Ler PRs delas não diz nada sobre uma pessoa; "
+              "para tirá-las da leitura use `--excluir-leitura a,b`: " + ", ".join(suspects))
     print("\n## Formato (um objeto por PR, numa lista JSON)\n")
     print("```json\n" + dr.REVIEW_SCHEMA + "\n```\n")
     print("Todo achado `critico` ou `alto` passa por um segundo passe: tente refutá-lo com o código "
@@ -277,6 +295,51 @@ def cmd_sample(args, out: Path) -> int:
     print("## Quando terminar\n")
     print(f"- Registrar: `{cmdline([sys.executable, me, '--record', 'FILE|-', '--saida', out])}`")
     print(f"- Depois: `{cmdline([sys.executable, me, '--report', '--saida', out])}`")
+    return EXIT_OK
+
+
+# ─── --diff ────────────────────────────────────────────────────────────────
+
+def cmd_diff(args, out: Path) -> int:
+    import re
+    m = re.fullmatch(r"([\w.-]+/[\w.-]+)#(\d+)", args.diff or "")
+    if not m:
+        fail("--diff expects ORG/REPO#N, for example acme/app#123")
+    repo, number = m.group(1), int(m.group(2))
+    try:
+        entries = ghcli.pr_files(repo, number)
+    except ghcli.GhError as e:
+        fail(str(e))
+    fake = {"files": [{"path": e["filename"], "additions": e.get("additions", 0), "deletions": e.get("deletions", 0)}
+                      for e in entries]}
+    sel = dr.relevant_files(fake)
+    wanted = sel["main"] + sel["tests"]
+    budget = args.max_linhas or 400
+    print(f"# {repo}#{number}: arquivos relevantes ({len(wanted)} de {len(entries)})\n")
+    printed = 0
+    truncated = False
+    by_path = {e["filename"]: e for e in entries}
+    for path in wanted:
+        patch = by_path[path].get("patch")
+        print(f"## {path} (+{by_path[path].get('additions', 0)} -{by_path[path].get('deletions', 0)})")
+        if not patch:
+            print("(sem patch na API: arquivo grande demais ou binário; leia o arquivo no merge)\n")
+            continue
+        lines = patch.splitlines()
+        room = max(0, budget - printed)
+        shown = lines[:room]
+        print("```diff\n" + dr.redact("\n".join(shown)) + "\n```")
+        printed += len(shown)
+        if len(lines) > room:
+            truncated = True
+            print(f"(truncado: {len(lines) - room} linha(s) a mais neste arquivo)\n")
+            break
+        print()
+    if sel["skipped"]:
+        print(f"Omitidos ({len(sel['skipped'])}): {', '.join(sel['skipped'][:30])}"
+              + (" …" if len(sel["skipped"]) > 30 else "") + " (documentos, lockfiles, gerados, migrações, JSON ou fora da seleção)")
+    if truncated:
+        print(f"O limite de --max-linhas {budget} foi atingido; aumente-o se precisar ler mais.")
     return EXIT_OK
 
 
@@ -445,6 +508,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--collect", action="store_true"); ap.add_argument("--report", action="store_true")
     ap.add_argument("--sample", action="store_true"); ap.add_argument("--views", action="store_true")
+    ap.add_argument("--diff", metavar="ORG/REPO#N"); ap.add_argument("--max-linhas", type=int)
+    ap.add_argument("--excluir-leitura")
     ap.add_argument("--times", metavar="github|FILE")
     ap.add_argument("--record", metavar="FILE|-")
     ap.add_argument("--contest", metavar="ID"); ap.add_argument("--reason")
@@ -457,6 +522,8 @@ def main() -> int:
         return cmd_report(args, out)
     if args.views:
         return cmd_views(args, out)
+    if args.diff:
+        return cmd_diff(args, out)
     if args.sample:
         return cmd_sample(args, out)
     if args.record:

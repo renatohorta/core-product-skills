@@ -14,4 +14,4 @@ Procure, nesta ordem:
 
 Se o achado está em linha que o PR não alterou, confira com `git blame` antes de atribuir; código antigo apenas tocado não é do PR.
 
-Devolva um objeto JSON no formato impresso por `--sample`. Cada achado cita arquivo, linha e a evidência (trecho ou fluxo), com segredos e dados pessoais censurados. `confianca`: `alta` se você leu o diff inteiro e o contexto, `baixa` se faltou card, arquivo ou histórico.
+Devolva um objeto JSON no formato impresso por `--sample`. Cada achado cita arquivo, linha e a evidência (trecho ou fluxo), com segredos e dados pessoais censurados. Em `testes.falharia_sem_a_mudanca` use `n/a` quando o PR não é código testável (CI, Dockerfile, manifests, documentos). Leia só os arquivos que `--diff` entrega; o que ele omite (documentos, lockfiles, gerados, migrações, JSON) não conta. `confianca`: `alta` se você leu o diff inteiro e o contexto, `baixa` se faltou card, arquivo ou histórico.

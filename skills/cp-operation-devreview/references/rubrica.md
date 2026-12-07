@@ -27,9 +27,20 @@ A nota geral é a média ponderada das dimensões que têm nota (pesos renormali
 - **Mediana de linhas (sem lockfiles nem migrações):** 150 → 5 · 300 → 4 · 600 → 3 · 1200 → 2 · 2500 ou mais → 1.
 - **Descrição:** 1 + 4 × parcela de PRs com 80 caracteres ou mais e card ligado.
 
-## Leitura profunda
+## Leitura profunda (sem tetos)
 
-Os vereditos substituem Testes pela parcela de testes que falhariam sem a mudança (90% 5, 70% 4, 50% 3, 25% 2, abaixo 1), dão nota a Segurança de operação (parcela de proteções presentes) e a Disciplina (base 5, ou 4 com menos de 3 PRs lidos, limitada pelo pior achado), e limitam Correção, Testes e Escopo pelo pior achado confirmado (crítico 2, alto 3, médio 4). Veredito `reprovado` limita Correção a 3.
+Quem foi lido deixa de ter teto. Cada dimensão passa a depender do que a leitura encontrou, como taxa por PR lido, nunca como "pior achado":
+
+- **Peso do achado confirmado:** crítico 2, alto 1, médio 0,25, baixo 0,05. Achado alto ou crítico só conta se o segundo passe o confirmou; refutado sai e plausível aparece como "a confirmar" sem custo. Contestação aceita remove o achado.
+- **Achados por PR lido** (soma dos pesos ÷ PRs lidos) viram nota por interpolação: 0 → 5 · 0,1 → 4,3 · 0,25 → 3,5 · 0,5 → 2,5 · 1 → 1,5 · 2 ou mais → 1. O mesmo achado pesa menos numa amostra maior.
+- **Correção e Escopo:** a nota automática menos 80% da distância entre 5 e a nota da leitura. A leitura só desconta: "nenhum achado" não sobe a nota, porque ela não mede o que a parte automática mede (taxas de incidente, descrições). Veredito `reprovado` soma 1 aos achados de Correção.
+- **Disciplina:** só a nota da leitura (achados de disciplina por PR lido).
+- **Testes:** substitui a automática pela parcela dos PRs com teste aplicável cujo teste falharia sem a mudança (`sim` 1, `incerto` 0,5, `nao` 0; sem teste ou regressão de bug `nao` conta 0): 0 → 1 · 25% → 2 · 50% → 3 · 70% → 4 · 90% ou mais → 5. PR em que teste não se aplica (CI, Dockerfile, documentos) responde `n/a` e fica fora da conta.
+- **Segurança de operação:** parcela de proteções presentes entre os itens aplicáveis, com a mesma escala. Nenhum item aplicável: sem evidência.
+- **Amostra:** 8 PRs por dev com menos de 100 PRs com merge, 12 até 299, 20 a partir de 300. PRs com revert ou bug vêm primeiro, depois os com correção às pressas, no máximo o tamanho da amostra. De cada PR se leem os arquivos de produção com mais linhas alteradas até cobrir 60% delas (no máximo 5) mais até 3 testes tocados; documentos, lockfiles, gerados, migrações e JSON ficam de fora (`--diff`).
+- **Contas com cara de automação** (4 ou mais PRs por dia, ou merge em minutos com 100 ou mais PRs) são listadas no pacote e podem sair da leitura com `--excluir-leitura`; continuam nas métricas.
+
+A confiança de cada nota é a média da confiança que o leitor declarou.
 
 ## Contexto (sem nota)
 

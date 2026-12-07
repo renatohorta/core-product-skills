@@ -902,6 +902,13 @@ Rulings made while implementing:
   average is flat across volume bands (4.54, 4.55, 4.54, 4.33). The two reference cases: 3 incidents and 57
   rushed fixes in 679 PRs now scores 4.0 (was 1), 16 rushed fixes in 114 PRs scores 4.3 (was 5), and Escopo
   separates 10% from 72% described PRs by about one point. `references/rubrica.md` holds the formulas.
+- **Lean deep read (2026-12-07)**: the sample is 8, 12 or 20 PRs by volume with flagged PRs capped at the sample
+  size (reverts and bugs first), and a reader sees only the main production files of each PR (60% of the lines, at
+  most 5, plus up to 3 tests; no documents, lockfiles, generated files, migrations or JSON) through `--diff`.
+  A pilot with 5 devs (40 PRs, 4 serious findings, 3 confirmed by an independent second pass) showed that the
+  first deep scoring still capped everyone: any medium finding capped Correção at 4. The read now moves each
+  dimension by a weighted findings-per-PR-read rate instead of a worst-finding cap, and `n/a` is allowed when a
+  test does not apply (CI, Dockerfile). Accounts that look like automation are listed, not removed.
 - **Query cost**: the GraphQL query leaves out per-commit authors and per-thread comments (nested
   connections multiplied the cost about 40 times); co-authors come from the `Co-Authored-By` trailer.
 

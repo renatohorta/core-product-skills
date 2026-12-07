@@ -67,7 +67,7 @@ def test_sample_hides_the_author_and_gives_the_schema(world, python_cmd):
     assert "zelda" not in r.stdout and "ximena" not in r.stdout
     for key in ("veredito_spec", "veredito_qualidade", "achados", "falharia_sem_a_mudanca", "verificacao", "confianca"):
         assert key in r.stdout
-    assert "gh pr diff" in r.stdout
+    assert "--diff" in r.stdout and "gh pr diff" not in r.stdout
 
 
 def test_sample_respects_per_author_cap_and_always_includes_flagged_prs(world, python_cmd):
@@ -141,6 +141,11 @@ def report_text(world, python_cmd, who="zelda", *extra):
     return (world[1] / f"{who}.md").read_text(encoding="utf-8")
 
 
+def score_value(text, label):
+    cell = score_row(text, label).split('|')[2].strip()
+    return float(cell)
+
+
 def score_row(text, label):
     return next(l for l in text.splitlines() if l.startswith(f"| {label} |"))
 
@@ -158,18 +163,51 @@ def test_deep_read_fills_the_dimensions_that_need_a_reader(world, python_cmd):
     assert "| 5.0 |" in score_row(after, "Testes que valem")
 
 
-def test_only_confirmed_serious_findings_count_and_limit_the_score(world, python_cmd):
-    """ST-007/AC-2/AC-3: a confirmed critical caps Correção; a refuted one is dropped; a plausible one is 'a confirmar'."""
+def test_only_confirmed_serious_findings_count_and_lower_the_score_by_rate(world, python_cmd):
+    """ST-007/AC-2/AC-3 + rubric v2: no cap; a confirmed critical lowers Correção in proportion to the PRs read;
+    a refuted one is dropped; a plausible one is 'a confirmar' and costs nothing."""
+    base = [review(i) for i in (1, 2, 3)]
+    record(world, python_cmd, base)
+    clean = score_value(report_text(world, python_cmd), "Correção")
     record(world, python_cmd, [
         review(1, achados=[finding("critico", verif="confirmado", descricao="apaga linhas sem filtro")]),
         review(2, achados=[finding("alto", verif="refutado", descricao="falso alarme refutado")]),
         review(3, achados=[finding("alto", verif="plausivel", descricao="possível corrida")])])
     text = report_text(world, python_cmd)
-    assert "| 2.0 |" in score_row(text, "Correção")
+    assert score_value(text, "Correção") < clean - 0.5
     assert "apaga linhas sem filtro" in text
     assert "falso alarme refutado" not in text
     assert "A confirmar" in text and "possível corrida" in text
     assert "org/app#1:1" in text
+
+
+def test_one_finding_in_many_reads_costs_less_than_in_few(world, python_cmd):
+    """Rubric v2: the penalty is a rate per PR read, so the same finding weighs less with a bigger sample."""
+    f = finding("alto", verif="confirmado")
+    record(world, python_cmd, [review(1, achados=[f]), review(2), review(3)])
+    few = score_value(report_text(world, python_cmd), "Correção")
+    record(world, python_cmd, [review(i) for i in (4, 5, 6, 7)])
+    many = score_value(report_text(world, python_cmd), "Correção")
+    assert many > few
+
+
+def test_a_medium_finding_does_not_cap_the_score_at_four():
+    """Rubric v2: the old rule capped a dev at 4 for any medium finding; now a clean sample can stay near the top."""
+    from datetime import datetime
+    from test_devreview_metrics import build, clean_prs
+    prs = clean_prs("ana", 5)
+    records = build(prs)
+    reviews = [review(p["number"]) for p in prs]
+    reviews[0]["achados"] = [finding("medio", verif=None)]
+    dr.apply_deep(records, prs, reviews, [])
+    assert records["ana"]["scores"]["correcao"]["score"] > 4.5
+
+
+def test_tests_that_do_not_apply_are_left_out_of_the_tests_score(world, python_cmd):
+    """Rubric v2: CI, Dockerfile and docs PRs answer n/a and do not count as 'no test'."""
+    na = {"tem_teste": False, "falharia_sem_a_mudanca": "n/a", "regressao_do_bug": "n/a"}
+    record(world, python_cmd, [review(1), review(2), review(3), review(4, testes=na), review(5, testes=na)])
+    assert score_value(report_text(world, python_cmd), "Testes que valem") == 5.0
 
 
 def test_tests_that_would_not_fail_without_the_change_lower_the_tests_score(world, python_cmd):
@@ -189,13 +227,15 @@ def test_confidence_is_reported(world, python_cmd):
 
 def test_accepted_contestation_removes_the_finding_and_is_logged(world, python_cmd):
     """ST-006/AC-1: an accepted contestation drops the finding next report and shows in metodo.md."""
-    record(world, python_cmd, [review(1, achados=[finding("critico", verif="confirmado", descricao="achado contestado")])])
-    assert "achado contestado" in report_text(world, python_cmd)
+    record(world, python_cmd, [review(1, achados=[finding("critico", verif="confirmado", descricao="achado contestado")]),
+                               review(2), review(3)])
+    with_finding = report_text(world, python_cmd)
+    assert "achado contestado" in with_finding
     r = run(world, python_cmd, "--contest", "org/app#1:1", "--reason", "o filtro existe na camada de cima")
     assert r.returncode == EXIT_OK, r.stdout
     text = report_text(world, python_cmd)
     assert "achado contestado" not in text
-    assert "| 2.0 |" not in score_row(text, "Correção")
+    assert score_value(text, "Correção") > score_value(with_finding, "Correção")
     metodo = (world[1] / "metodo.md").read_text(encoding="utf-8")
     assert "org/app#1:1" in metodo and "o filtro existe na camada de cima" in metodo
 

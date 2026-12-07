@@ -20,8 +20,9 @@ process, never the only input to promotion, dismissal or pay. Needs `gh` install
 2. **Report** (automatic metrics): `python scripts/run.py --report --saida DIR` writes
    `<login>.md`, `organizacao.md`, `dados.json`, `metodo.md`. Authors with fewer than 5 merged PRs
    get "amostra insuficiente"; bots are never listed; no ranking unless `--ranking`.
-3. **Sample**: `python scripts/run.py --sample --saida DIR` lists the PRs to read, author hidden,
-   flagged PRs always included (`--amostra`, `--max-prs`). Read each one with
+3. **Sample**: `python scripts/run.py --sample --saida DIR` lists the PRs to read, author hidden, with the files
+   worth reading (8, 12 or 20 PRs per dev by volume; `--amostra`, `--max-prs`, `--excluir-leitura a,b`; accounts that
+   look like automation are listed). `--diff ORG/REPO#N` prints only those files' patch. Read each one with
    `references/prompt-revisor.md`; check every `critico`/`alto` finding with
    `references/prompt-verificador.md` and set `verificacao`.
 4. **Record** the verdicts (JSON list): `python scripts/run.py --record FILE|- --saida DIR`, then `--report` again.
@@ -38,7 +39,7 @@ process, never the only input to promotion, dismissal or pay. Needs `gh` install
 ## Commands
 
 - `--collect (--org O | --repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]`
-- `--report [--anonimizar] [--ranking]` · `--views [--times github|FILE]` · `--sample [--amostra N] [--max-prs N]`
+- `--report [--anonimizar] [--ranking]` · `--views [--times github|FILE]` · `--sample [--amostra N] [--max-prs N] [--excluir-leitura a,b]` · `--diff ORG/REPO#N [--max-linhas N]`
 - `--record FILE|-` · `--contest ID --reason R [--rejeitada]`
 - `--saida DIR` — default `~/Downloads/avaliacao-devs-<date>/`; the config of the collect is reused by the later steps.
 

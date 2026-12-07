@@ -68,6 +68,10 @@ elif args[0] == "api" and re.match(r"orgs/[^/]+/teams/[^/]+/members\?", args[1])
     slug = re.search(r"teams/([^/]+)/members", args[1]).group(1)
     page = int(re.search(r"[?&]page=(\d+)", args[1]).group(1))
     print(json.dumps([{"login": l} for l in data.get("team_members", {}).get(slug, [])] if page == 1 else []))
+elif args[0] == "api" and re.match(r"repos/[^/]+/[^/]+/pulls/\d+/files\?", args[1]):
+    m = re.match(r"repos/([^/]+/[^/]+)/pulls/(\d+)/files", args[1])
+    page = int(re.search(r"[?&]page=(\d+)", args[1]).group(1))
+    print(json.dumps(data.get("pr_files", {}).get(f"{m.group(1)}#{m.group(2)}", []) if page == 1 else []))
 elif args[0] == "api" and "/git/trees/" in args[1]:
     repo = re.match(r"repos/(.+?)/git/trees", args[1]).group(1)
     files = data.get("kanban", {}).get(repo, {})

@@ -234,7 +234,7 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 751 tests, ~30 s)
+├── tests/                    # Suite (no LLM, 766 tests, ~45 s)
 ├── eval/                     # Harness for cp-operation-pentest (outside skills/: its live path calls a model)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 └── skills/

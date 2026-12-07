@@ -21,6 +21,10 @@ WEIGHTS = {"correcao": 25, "testes": 20, "escopo": 15, "revisao": 0, "operacao":
 INC_POINTS = [(0.002, 5), (0.005, 4), (0.01, 3), (0.02, 2), (0.04, 1)]      # incidents per merged PR -> score
 HOT_POINTS = [(0.03, 5), (0.06, 4), (0.10, 3), (0.15, 2), (0.25, 1)]        # rushed fixes per merged PR
 SIZE_POINTS = [(150, 5), (300, 4), (600, 3), (1200, 2), (2500, 1)]          # median changed lines
+SEV_W = {"critico": 2.0, "alto": 1.0, "medio": 0.25, "baixo": 0.05}   # weight of a confirmed finding
+DEEP_POINTS = [(0, 5), (0.1, 4.3), (0.25, 3.5), (0.5, 2.5), (1.0, 1.5), (2.0, 1)]   # weighted findings per PR read
+TEST_POINTS = [(0, 1), (0.25, 2), (0.5, 3), (0.7, 4), (0.9, 5)]                       # share -> score (deep read)
+DEEP_PENALTY = 0.8      # share of the distance to 5 that the read's findings take off Correção and Escopo
 K_INCIDENT, K_HOTFIX, K_CODE, K_DESC = 100, 50, 10, 10                      # credibility: PRs worth of org average
 MIN_PRS = 5
 HOTFIX_DAYS = 7
@@ -798,36 +802,89 @@ def flag_reasons(p, signals) -> list:
     return out
 
 
-def sample_prs(window, signals, per_author=8, max_total=150, min_prs=MIN_PRS) -> list:
-    """[(pr, reasons)] — flagged PRs first, then strata (kind x size) round-robin, stable order."""
+DEEP_TIERS = ((300, 20), (100, 12), (0, 8))
+
+
+def default_sample_size(n_merged) -> int:
+    """PRs to read per dev by volume: more PRs, a bigger sample (8 under 100, 12 under 300, 20 above)."""
+    return next(size for floor, size in DEEP_TIERS if n_merged >= floor)
+
+
+def sample_prs(window, signals, per_author=None, max_total=150, min_prs=MIN_PRS, exclude=(), with_cut=False):
+    """[(pr, reasons)] — flagged PRs first (reverts and bugs before rushed fixes), capped at the dev's sample size,
+    then strata (kind x size) round-robin, stable order. `exclude` logins are not read (their metrics stay).
+    With `with_cut=True` returns (picks, how many PRs --max-prs cut)."""
+    skip = {x.lower() for x in exclude}
     by_author = {}
     for p in window:
-        if p["state"] == "merged" and not p["author_is_bot"] and p.get("author"):
+        if p["state"] == "merged" and not p["author_is_bot"] and p.get("author") and p["author"].lower() not in skip:
             by_author.setdefault(p["author"], []).append(p)
     lists = []
     for login in sorted(by_author):
         mine = by_author[login]
         if len(mine) < min_prs:
             continue
-        flagged = sorted((p for p in mine if flag_reasons(p, signals)), key=_stable)
-        rest = [p for p in mine if p not in flagged]
+        size = per_author or default_sample_size(len(mine))
+        serious = sorted((p for p in mine if _serious(p, signals)), key=_stable)
+        rushed = sorted((p for p in mine if flag_reasons(p, signals) and not _serious(p, signals)), key=_stable)
+        picked = (serious + rushed)[:size]
+        rest = [p for p in mine if p not in picked]
         strata = {}
         for p in sorted(rest, key=_stable):
             strata.setdefault((_kind(p), _size_class(p)), []).append(p)
-        picked = list(flagged)
         keys = sorted(strata)
-        while len(picked) < per_author and any(strata.values()):
+        while len(picked) < size and any(strata.values()):
             for k in keys:
-                if strata[k] and len(picked) < per_author:
+                if strata[k] and len(picked) < size:
                     picked.append(strata[k].pop(0))
         lists.append(picked)
+    full = sum(len(l) for l in lists)
     out, i = [], 0
     while len(out) < max_total and any(i < len(l) for l in lists):
         for l in lists:
             if i < len(l) and len(out) < max_total:
                 out.append((l[i], flag_reasons(l[i], signals)))
         i += 1
-    return out
+    return (out, full - len(out)) if with_cut else out
+
+
+def _serious(p, signals) -> bool:
+    s = signals.get(pr_key(p), {})
+    return bool(s.get("reverted_by") or s.get("bugs"))
+
+
+DOC_RE = re.compile(r"(\.(md|mdx|txt|rst|json|csv|svg|png|jpe?g|gif|ico|snap|lock)$|(^|/)docs?/|package-lock|yarn\.lock"
+                    r"|poetry\.lock|pnpm-lock|go\.sum|\.min\.\w+|(^|/)(generated|__generated__|migrations)/)", re.I)
+
+
+def relevant_files(p, coverage=0.6, max_files=5, max_tests=3) -> dict:
+    """What to read of a PR: the production files with the most changed lines until `coverage` of the production
+    lines (at most `max_files`), plus up to `max_tests` touched tests. Documents, lockfiles, generated files,
+    migrations and JSON are never read."""
+    fs = [f for f in p.get("files") or [] if not DOC_RE.search(f["path"])]
+    size = lambda f: f["additions"] + f["deletions"]
+    tests = sorted((f for f in fs if is_test_path(f["path"])), key=lambda f: (-size(f), f["path"]))[:max_tests]
+    prod = sorted((f for f in fs if not is_test_path(f["path"])), key=lambda f: (-size(f), f["path"]))
+    total = sum(size(f) for f in prod)
+    main, acc = [], 0
+    for f in prod:
+        if acc >= coverage * total or len(main) >= max_files:
+            break
+        main.append(f)
+        acc += size(f)
+    chosen = {f["path"] for f in main} | {f["path"] for f in tests}
+    return {"main": [f["path"] for f in main], "tests": [f["path"] for f in tests],
+            "skipped": [f["path"] for f in p.get("files") or [] if f["path"] not in chosen]}
+
+
+def automation_suspects(records, days) -> list:
+    """Logins that look like automation (shown to the reader packet, never removed from the metrics)."""
+    out = []
+    for login, r in records.items():
+        n, ttm = r["n_merged"], r["context"].get("ttm_median_h")
+        if (days and n / days >= 4) or (ttm is not None and ttm < 0.1 and n >= 100):
+            out.append(login)
+    return sorted(out)
 
 
 # ─── deep review (record) ──────────────────────────────────────────────────
@@ -845,7 +902,7 @@ REVIEW_SCHEMA = """{
   "achados": [{"severidade": "critico|alto|medio|baixo", "dimensao": "correcao|testes|escopo|revisao|operacao|disciplina",
                "arquivo": "path", "linha": 10, "descricao": "...", "evidencia": "...",
                "verificacao": "confirmado|refutado|plausivel   (obrigatório em critico e alto)"}],
-  "testes": {"tem_teste": true, "falharia_sem_a_mudanca": "sim|nao|incerto", "regressao_do_bug": "sim|nao|n/a"},
+  "testes": {"tem_teste": true, "falharia_sem_a_mudanca": "sim|nao|incerto|n/a", "regressao_do_bug": "sim|nao|n/a"},
   "operacao": {"migracao_segura": "sim|nao|n/a", "controle": "sim|nao|n/a", "modo_de_teste": "sim|nao|n/a", "plano_de_volta": "sim|nao|n/a"},
   "confianca": "alta|media|baixa"
 }"""
@@ -872,8 +929,8 @@ def validate_review(r) -> list:
     else:
         if not isinstance(t.get("tem_teste"), bool):
             e.append("testes.tem_teste: true ou false")
-        if t.get("falharia_sem_a_mudanca") not in ("sim", "nao", "incerto"):
-            e.append("testes.falharia_sem_a_mudanca: sim, nao ou incerto")
+        if t.get("falharia_sem_a_mudanca") not in ("sim", "nao", "incerto", "n/a"):
+            e.append("testes.falharia_sem_a_mudanca: sim, nao, incerto ou n/a (CI, Dockerfile, docs: teste não se aplica)")
         if t.get("regressao_do_bug") not in TRI:
             e.append("testes.regressao_do_bug: sim, nao ou n/a")
     o = r.get("operacao")
@@ -944,42 +1001,50 @@ def apply_deep(records, window, reviews, contests) -> dict:
         conf_label = "alta" if conf >= 2.5 else "media" if conf >= 1.5 else "baixa"
         sc = rec["scores"]
 
+        # Testes: share of the applicable PRs whose test would fail without the change (n/a PRs are left out)
         vals = []
         for rv, _ in items:
             t = rv["testes"]
+            if t["falharia_sem_a_mudanca"] == "n/a":
+                continue
             v = 0.0 if not t["tem_teste"] else {"sim": 1.0, "incerto": 0.5, "nao": 0.0}[t["falharia_sem_a_mudanca"]]
             if t["regressao_do_bug"] == "nao":
                 v = 0.0
             vals.append(v)
-        ratio = sum(vals) / n
-        sc["testes"] = _entry(_grade(ratio), f"leitura profunda de {n} PR(s): {ratio:.0%} dos testes falhariam sem a mudança",
-                              n, conf_label)
+        if vals:
+            ratio = sum(vals) / len(vals)
+            sc["testes"] = _entry(round(interp(ratio, TEST_POINTS), 2),
+                                  f"leitura profunda de {len(vals)} PR(s) com teste aplicável: {ratio:.0%} dos testes "
+                                  "falhariam sem a mudança", len(vals), conf_label)
 
         applicable = [rv["operacao"][k] for rv, _ in items for k in OP_FIELDS if rv["operacao"][k] != "n/a"]
         if applicable:
             share = sum(1 for v in applicable if v == "sim") / len(applicable)
-            sc["operacao"] = _entry(_grade(share), f"leitura profunda: {share:.0%} das proteções presentes "
-                                                   f"({len(applicable)} itens aplicáveis)", n, conf_label)
+            sc["operacao"] = _entry(round(interp(share, TEST_POINTS), 2),
+                                    f"leitura profunda: {share:.0%} das proteções presentes "
+                                    f"({len(applicable)} itens aplicáveis)", n, conf_label)
         else:
             sc["operacao"] = _entry(None, "sem evidência suficiente: nenhum PR da amostra mexe em banco, fila, "
                                           "infraestrutura ou integração", n)
 
-        disc_cap = {"critico": 1, "alto": 2, "medio": 3, "baixo": 4}
-        worst = [disc_cap[f["severidade"]] for f in findings if f["dimensao"] == "disciplina"]
-        base = 5 if n >= 3 else 4
-        sc["disciplina"] = _entry(min([base] + worst), f"leitura profunda de {n} PR(s); "
-                                                      f"{len(worst)} achado(s) de disciplina", n, conf_label)
+        def deep_rate(dim, extra=0.0):
+            return (sum(SEV_W[f["severidade"]] for f in findings if f["dimensao"] == dim) + extra) / n
 
-        cap = {"critico": 2, "alto": 3, "medio": 4}
-        for d in ("correcao", "testes", "escopo", "revisao"):
-            sevs = [cap[f["severidade"]] for f in findings if f["dimensao"] == d and f["severidade"] in cap]
-            if d == "correcao" and any(rv["veredito_qualidade"] == "reprovado" for rv, _ in items):
-                sevs.append(3)
-            e = sc[d]
-            if sevs and e["score"] is not None and min(sevs) < e["score"]:
-                e["score"] = min(sevs)
-                e["basis"] += f"; limitada pela leitura profunda ({len(sevs)} achado(s)/veredito)"
-                e["confidence"] = conf_label
+        # Correção and Escopo: the automatic score minus a penalty for what the read found (a weighted rate per PR
+        # read). The read can only lower the score: it does not measure what the automatic part measures (incident
+        # rates, descriptions), so "no findings" must not lift it.
+        reproved = sum(1 for rv, _ in items if rv["veredito_qualidade"] == "reprovado")
+        for dim, extra in (("correcao", float(reproved)), ("escopo", 0.0)):
+            e = sc[dim]
+            if e["score"] is None:
+                continue
+            rate = deep_rate(dim, extra)
+            e["score"] = round(max(1.0, e["score"] - DEEP_PENALTY * (5 - interp(rate, DEEP_POINTS))), 2)
+            e["basis"] += f"; leitura profunda de {n} PR(s): {rate:.2f} achado(s) ponderado(s) por PR lido"
+            e["confidence"] = conf_label
+        rate = deep_rate("disciplina")
+        sc["disciplina"] = _entry(round(interp(rate, DEEP_POINTS), 2),
+                                  f"leitura profunda de {n} PR(s): {rate:.2f} achado(s) ponderado(s) por PR lido", n, conf_label)
         rec["overall"] = overall(sc)
         out[login] = {"findings": findings, "pending": pending, "reviewed": n}
     return out

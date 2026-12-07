@@ -195,3 +195,14 @@ def org_teams(org: str) -> dict:
                 break
             page += 1
     return teams
+
+
+def pr_files(repo: str, number: int) -> list:
+    """Changed files of a PR with their patches: [{filename, additions, deletions, patch?}] (read-only)."""
+    out, page = [], 1
+    while True:
+        rows = run_json(["api", f"repos/{repo}/pulls/{number}/files?per_page=100&page={page}"])
+        out += rows or []
+        if not rows or len(rows) < 100 or page >= 30:
+            return out
+        page += 1

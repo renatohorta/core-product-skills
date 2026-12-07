@@ -79,7 +79,7 @@ demoted one level), `## Review` (`cp-review`, earlier reviews kept) and
 
 ### cp-operation-devreview output (outside `.context/`, ADR-0023)
 
-`--saida` (default `~/Downloads/avaliacao-devs-<date>/`): `config.json`, `cache/<owner>__<repo>/<PR>.json` (+ `_meta.json`, `_bugcards.json`), `<login>.md`, `organizacao.md`, `dados.json`, `metodo.md`, `leituras.json` (deep-read verdicts), `contestacoes.json`. Local only; secrets redacted.
+`--saida` (default `~/Downloads/avaliacao-devs-<date>/`): `config.json`, `cache/<owner>__<repo>/<PR>.json` (+ `_meta.json`, `_bugcards.json`), `<login>.md`, `organizacao.md`, `dados.json`, `metodo.md`, `leituras.json` (deep-read verdicts), `contestacoes.json`, `times.json` (org teams), `visoes/` (`index.html` and one CSV per cut: por_mes, por_repo, por_dev, por_time, dev_mes, repo_mes, time_mes, nota_dev_mes). Local only; secrets redacted.
 
 ### Skill artifacts (mandatory in `.context/` — ADR-0011)
 

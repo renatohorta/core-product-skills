@@ -7,5 +7,5 @@
 - EP-001 cp-operation — operation/sustainment family — 1/1 stories done (7-done)
 - EP-002 cp-ui — design system before code, UI audit after code — 1/1 stories done (7-done)
 - EP-003 Coleta e métricas automáticas — 2/2 stories done (7-done)
-- EP-004 Relatórios e privacidade — 2/2 stories done (7-done)
+- EP-004 Relatórios e privacidade — 5/5 stories done (7-done)
 - EP-005 Leitura profunda — 1/1 stories done (7-done)

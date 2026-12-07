@@ -41,7 +41,7 @@ state in `.context/`: cards, roadmap, generated board. 18 skills in total.
 | `cp-debug` | Bug card, root cause before fix | `--open`, `--diagnose` |
 | `cp-review` | Review checklist and verdict | `<ID>`, `--record <ID> --doc` |
 | `cp-operation-pentest` | White-box security audit of our own code; one BUG per confirmed finding, coverage ledger and closure gate (ADR-0020); `--infra` surface map (ADR-0021) | `[REQUEST] [--path]`, `--infra SCOPE.json`, `--record`, `--waive --reason` |
-| `cp-operation-devreview` | Evaluate developers from the PRs they open in an org or repo (read-only `gh`); per-dev reports, local, no ranking by default (ADR-0023) | `--collect`, `--report`, `--sample`, `--record`, `--contest` |
+| `cp-operation-devreview` | Evaluate developers from the PRs they open in an org or repo (read-only `gh`); per-dev reports, local, no ranking by default (ADR-0023) | `--collect`, `--report`, `--views`, `--sample`, `--record`, `--contest` |
 | `cp-ui` | Design system (directions, record) and UI audit (static + optional visual + checklist; one BUG per finding group; re-check) | `--design-system [--record]`, `--audit [--visual]`, `--audit --verify`, `--audit --record` |
 
 Every writing command needs the marker `.context/.rup-standard` (exit 5 without

@@ -8,6 +8,7 @@ compute metrics and write reports; the agent running the skill does the deep rea
   run.py [REQUEST]                  print the work packet (steps and commands)
   run.py --collect --org O|--repo O/R [--desde D] [--ate D] [--repos G] [--saida DIR] [--dry-run]
   run.py --report [--anonimizar] [--ranking]          metrics -> reports
+  run.py --views [--times github|FILE]                dev / team / repo / month views (HTML + CSV)
   run.py --sample                   the PRs the agent must read (author hidden)
   run.py --record FILE|-            record the deep-read verdicts
   run.py --contest ID --reason R    record a developer's contestation
@@ -35,6 +36,7 @@ from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 SKILL_NAME = "cp-operation-devreview"
 DEFAULT_DAYS = 90
 PARALLEL_REPOS = 4
+SEARCH_CAP = 1000
 
 
 def today() -> date:
@@ -128,9 +130,14 @@ def collect_repo(repo, cfg, out: Path) -> int:
             since = (date.fromisoformat(meta["collected_at"]) - timedelta(days=1)).isoformat()
     n = 0
     for query in searches(repo, cfg, since).values():
+        got = 0
         for node in ghcli.search_prs(query):
             dr.write_pr(out, dr.normalize_pr(node))
             n += 1
+            got += 1
+        if got >= SEARCH_CAP:
+            print(f"AVISO: {repo}: a busca do GitHub devolve no máximo {SEARCH_CAP} PRs; reduza a janela "
+                  f"(--desde/--ate) para ver todos ({query.split(' ', 2)[1:]}).", file=sys.stderr)
     (d / "_bugcards.json").write_text(json.dumps(ghcli.kanban_bug_cards(repo), ensure_ascii=False),
                                       encoding="utf-8")
     meta_file.write_text(json.dumps({"collected_at": today().isoformat(), "desde": cfg["desde"]}),
@@ -144,9 +151,8 @@ def cmd_collect(args, out: Path) -> int:
         ghcli.check_auth()
         repos = selected_repos(cfg)
         if args.dry_run:
-            total = 0
-            for repo in repos:
-                total += sum(ghcli.search_count(q) for q in searches(repo, cfg).values())
+            with ThreadPoolExecutor(max_workers=PARALLEL_REPOS) as pool:
+                total = sum(pool.map(lambda r: sum(ghcli.search_count(q) for q in searches(r, cfg).values()), repos))
             per_author = min(cfg["amostra"], 8)
             print(f"dry-run: nada foi gravado.\nRepositórios selecionados: {len(repos)}")
             print(f"PRs (estimativa): {total}")
@@ -204,10 +210,13 @@ def cmd_report(args, out: Path) -> int:
         rec["trend"] = dr.trend(merged, signals, cfg["desde"], cfg["ate"])
     deep, contests = load_deep(out), load_contests(out)
     deep_by_author = apply_deep_if_any(records, window, deep, contests)
+    months = sorted({dr.month_of(p) for p in window if p["state"] != "open"
+                     and cfg["desde"][:7] <= dr.month_of(p) <= cfg["ate"][:7]})
+    scores_m = dr.monthly_scores(window, signals, months, now)
     out.mkdir(parents=True, exist_ok=True)
     for login, rec in records.items():
-        (out / f"{login}.md").write_text(dr.redact(dr.render_dev(rec, cfg, deep_by_author.get(login))),
-                                         encoding="utf-8")
+        (out / f"{login}.md").write_text(
+            dr.redact(dr.render_dev(rec, cfg, deep_by_author.get(login), scores_m.get(login))), encoding="utf-8")
     stats = dr.repo_stats(window, signals)
     (out / "organizacao.md").write_text(dr.redact(dr.render_org(records, cfg, stats, args.ranking, args.anonimizar)),
                                         encoding="utf-8")
@@ -215,7 +224,8 @@ def cmd_report(args, out: Path) -> int:
     counts = {"prs": len(window), "authors": len(records),
               "insufficient": sum(1 for r in records.values() if r["insufficient"])}
     (out / "metodo.md").write_text(dr.redact(dr.render_method(cfg, repos, counts, contests,
-                                                              datetime.now().strftime("%Y-%m-%d %H:%M"))),
+                                                              datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                                              dr.org_baseline(window, signals))),
                                    encoding="utf-8")
     dump = {"janela": {"desde": cfg["desde"], "ate": cfg["ate"]}, "versao": dr.VERSION, "autores": records}
     (out / "dados.json").write_text(dr.redact(json.dumps(dump, ensure_ascii=False, indent=2, default=list)),
@@ -339,6 +349,64 @@ def cmd_contest(args, out: Path) -> int:
     return EXIT_OK
 
 
+# ─── --views ───────────────────────────────────────────────────────────────
+
+def resolve_teams(args, cfg, out: Path) -> dict:
+    f = out / "times.json"
+    if args.times == "github":
+        if not cfg.get("org"):
+            fail("--times github needs --org (collect with --org first)")
+        try:
+            teams = ghcli.org_teams(cfg["org"])
+        except ghcli.GhError as e:
+            fail(f"cannot read the organization teams: {e}")
+        f.write_text(json.dumps(teams, ensure_ascii=False, indent=2), encoding="utf-8")
+        return teams
+    if args.times:
+        try:
+            teams = json.loads(Path(args.times).expanduser().read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            fail(f"cannot read --times file: {e}")
+        f.write_text(json.dumps(teams, ensure_ascii=False, indent=2), encoding="utf-8")
+        return teams
+    if f.is_file():
+        return json.loads(f.read_text(encoding="utf-8"))
+    return {}
+
+
+def cmd_views(args, out: Path) -> int:
+    cfg = build_config(args, out)
+    window, signals = load_world(out, cfg)
+    teams = resolve_teams(args, cfg, out)
+    now = datetime.combine(date.fromisoformat(cfg["ate"]), datetime.min.time()) + timedelta(days=1)
+    records = dr.author_metrics(window, signals, now)
+    deep, contests = load_deep(out), load_contests(out)
+    apply_deep_if_any(records, window, deep, contests)
+    months = sorted({dr.month_of(p) for p in window if p["state"] != "open"
+                     and cfg["desde"][:7] <= dr.month_of(p) <= cfg["ate"][:7]})
+    scores_m = dr.monthly_scores(window, signals, months, now)
+    tables = dr.view_tables(records, window, signals, teams, args.ranking, args.anonimizar,
+                            window=(cfg["desde"], cfg["ate"]), scores_m=scores_m)
+    target = out / "visoes"
+    target.mkdir(parents=True, exist_ok=True)
+    for name, (cols, rows) in tables.items():
+        (target / f"{name}.csv").write_text(dr.redact(dr.to_csv(cols, rows)), encoding="utf-8")
+    template = _SKILL_DIR / "assets" / "relatorio.html"
+    if not template.is_file():
+        fail(f"report template missing: {template}")
+    data = dr.report_data(records, window, signals, teams, cfg, datetime.now().strftime("%Y-%m-%d %H:%M"),
+                          args.ranking, args.anonimizar, scores_m)
+    (target / "index.html").write_text(dr.render_report(template.read_text(encoding="utf-8"), data),
+                                       encoding="utf-8")
+    print(f"Visões em {target}")
+    print(f"- index.html (abrir no navegador)")
+    for name in sorted(tables):
+        print(f"- {name}.csv ({len(tables[name][1])} linhas)")
+    if not teams:
+        print("Times não definidos: todos aparecem como 'sem time'. Use --times github ou --times ARQUIVO.json.")
+    return EXIT_OK
+
+
 # ─── the work packet ───────────────────────────────────────────────────────
 
 def print_packet(args, out: Path) -> int:
@@ -376,7 +444,8 @@ def main() -> int:
     ap.add_argument("--anonimizar", action="store_true"); ap.add_argument("--ranking", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--collect", action="store_true"); ap.add_argument("--report", action="store_true")
-    ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--sample", action="store_true"); ap.add_argument("--views", action="store_true")
+    ap.add_argument("--times", metavar="github|FILE")
     ap.add_argument("--record", metavar="FILE|-")
     ap.add_argument("--contest", metavar="ID"); ap.add_argument("--reason")
     ap.add_argument("--rejeitada", action="store_true")
@@ -386,6 +455,8 @@ def main() -> int:
         return cmd_collect(args, out)
     if args.report:
         return cmd_report(args, out)
+    if args.views:
+        return cmd_views(args, out)
     if args.sample:
         return cmd_sample(args, out)
     if args.record:

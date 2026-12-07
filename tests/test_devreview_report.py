@@ -131,3 +131,13 @@ def test_redact_and_has_secret():
         assert "[REDACTED]" in dr.redact(f"antes {s} depois")
     assert not dr.has_secret("feat: nova tela de login")
     assert dr.redact("feat: nova tela de login") == "feat: nova tela de login"
+
+
+def test_dev_report_has_the_month_by_month_score_table(collected, python_cmd):
+    """ST-009/AC-3: ana's six PRs are all from November, so that month carries a score and says how many PRs."""
+    r, out = report(collected, python_cmd)
+    ana = (out / "ana.md").read_text(encoding="utf-8")
+    section = ana.split("## Nota mês a mês", 1)[1].split("\n## ", 1)[0]
+    row = next(l for l in section.splitlines() if l.startswith("| 2026-11 |"))
+    assert "| 6 |" in row and "n/d" not in row.split("|")[3]
+    assert "abaixo de 5 PRs" in section

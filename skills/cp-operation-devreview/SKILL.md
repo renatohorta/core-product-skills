@@ -25,15 +25,20 @@ process, never the only input to promotion, dismissal or pay. Needs `gh` install
    `references/prompt-revisor.md`; check every `critico`/`alto` finding with
    `references/prompt-verificador.md` and set `verificacao`.
 4. **Record** the verdicts (JSON list): `python scripts/run.py --record FILE|- --saida DIR`, then `--report` again.
-5. **Contest**: `python scripts/run.py --contest ORG/REPO#PR:N --reason "..." --saida DIR` (accepted by
+5. **Views**: `python scripts/run.py --views [--times github|FILE.json] --saida DIR` writes `visoes/index.html`
+   (one self-contained page with filters, sorting, pagination and cards in the Acme look: overview, per dev,
+   per team, per repository, month by month, including each dev's score of the month and cumulative) and CSVs for each cut and
+   the dev x month, repo x month and team x month crosses. `--times github` reads the org's teams (needs
+   `read:org`); each dev counts in the smallest team that has them; the rest is "sem time".
+6. **Contest**: `python scripts/run.py --contest ORG/REPO#PR:N --reason "..." --saida DIR` (accepted by
    default, `--rejeitada` keeps the finding). Run `--report` to apply.
-6. Show the user the organization summary and the list of files. Never paste individual reports in
+7. Show the user the organization summary and the list of files. Never paste individual reports in
    the chat and never send them anywhere without the user's explicit OK.
 
 ## Commands
 
 - `--collect (--org O | --repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]`
-- `--report [--anonimizar] [--ranking]` · `--sample [--amostra N] [--max-prs N]`
+- `--report [--anonimizar] [--ranking]` · `--views [--times github|FILE]` · `--sample [--amostra N] [--max-prs N]`
 - `--record FILE|-` · `--contest ID --reason R [--rejeitada]`
 - `--saida DIR` — default `~/Downloads/avaliacao-devs-<date>/`; the config of the collect is reused by the later steps.
 

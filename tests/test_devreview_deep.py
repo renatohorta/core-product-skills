@@ -153,9 +153,9 @@ def test_deep_read_fills_the_dimensions_that_need_a_reader(world, python_cmd):
                                    "plano_de_volta": "sim"}) for i in (1, 2, 3)]
     record(world, python_cmd, reviews)
     after = report_text(world, python_cmd)
-    assert "| 5 |" in score_row(after, "Segurança de operação")
-    assert "| 5 |" in score_row(after, "Disciplina e regras")
-    assert "| 5 |" in score_row(after, "Testes que valem")
+    assert "| 5.0 |" in score_row(after, "Segurança de operação")
+    assert "| 5.0 |" in score_row(after, "Disciplina e regras")
+    assert "| 5.0 |" in score_row(after, "Testes que valem")
 
 
 def test_only_confirmed_serious_findings_count_and_limit_the_score(world, python_cmd):
@@ -165,7 +165,7 @@ def test_only_confirmed_serious_findings_count_and_limit_the_score(world, python
         review(2, achados=[finding("alto", verif="refutado", descricao="falso alarme refutado")]),
         review(3, achados=[finding("alto", verif="plausivel", descricao="possível corrida")])])
     text = report_text(world, python_cmd)
-    assert "| 2 |" in score_row(text, "Correção")
+    assert "| 2.0 |" in score_row(text, "Correção")
     assert "apaga linhas sem filtro" in text
     assert "falso alarme refutado" not in text
     assert "A confirmar" in text and "possível corrida" in text
@@ -176,7 +176,7 @@ def test_tests_that_would_not_fail_without_the_change_lower_the_tests_score(worl
     """ST-007/AC-3: the deep read replaces the presence-only estimate."""
     weak = {"tem_teste": True, "falharia_sem_a_mudanca": "nao", "regressao_do_bug": "nao"}
     record(world, python_cmd, [review(i, testes=weak) for i in (1, 2, 3)])
-    assert "| 1 |" in score_row(report_text(world, python_cmd), "Testes que valem")
+    assert "| 1.0 |" in score_row(report_text(world, python_cmd), "Testes que valem")
 
 
 def test_confidence_is_reported(world, python_cmd):
@@ -195,7 +195,7 @@ def test_accepted_contestation_removes_the_finding_and_is_logged(world, python_c
     assert r.returncode == EXIT_OK, r.stdout
     text = report_text(world, python_cmd)
     assert "achado contestado" not in text
-    assert "| 2 |" not in score_row(text, "Correção")
+    assert "| 2.0 |" not in score_row(text, "Correção")
     metodo = (world[1] / "metodo.md").read_text(encoding="utf-8")
     assert "org/app#1:1" in metodo and "o filtro existe na camada de cima" in metodo
 

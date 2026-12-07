@@ -61,6 +61,13 @@ elif args[0] == "api" and args[1] == "graphql":
         print(json.dumps({"data": {"search": {"issueCount": len(nodes),
                                               "pageInfo": {"hasNextPage": more, "endCursor": str(start + size)},
                                               "nodes": chunk}}}))
+elif args[0] == "api" and re.match(r"orgs/[^/]+/teams\?", args[1]):
+    page = int(re.search(r"[?&]page=(\d+)", args[1]).group(1))
+    print(json.dumps(data.get("teams", []) if page == 1 else []))
+elif args[0] == "api" and re.match(r"orgs/[^/]+/teams/[^/]+/members\?", args[1]):
+    slug = re.search(r"teams/([^/]+)/members", args[1]).group(1)
+    page = int(re.search(r"[?&]page=(\d+)", args[1]).group(1))
+    print(json.dumps([{"login": l} for l in data.get("team_members", {}).get(slug, [])] if page == 1 else []))
 elif args[0] == "api" and "/git/trees/" in args[1]:
     repo = re.match(r"repos/(.+?)/git/trees", args[1]).group(1)
     files = data.get("kanban", {}).get(repo, {})

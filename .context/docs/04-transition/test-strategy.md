@@ -4,14 +4,14 @@
 
 ## Status
 
-- [x] Done — suite green: **728 passed**, ~75 s, no LLM, no third-party runtime
+- [x] Done — suite green: **751 passed**, ~75 s, no LLM, no third-party runtime
 
 ## Current state
 
 | Metric | Value |
 |--------|-------|
 | `cp-*` skills | 18: 9 document (orchestrator + 8 disciplines, 21 roles) + 9 execution |
-| Automated tests | 728 |
+| Automated tests | 751 |
 | CI pipeline | ✅ GitHub Actions on `main` + PRs (Linux 3.12/3.13 blocking, Windows informative) |
 | Dependencies | runtime: none · dev: `pytest` |
 | Linter/formatter | ❌ None |
@@ -30,7 +30,7 @@
 | `tests/test_testcheck.py` | Python (`ast`) and JS/TS checks: missing test, no criterion link, uncovered criterion, no assertion, constant assertion, no project call, missing red evidence |
 | `tests/test_rup_{discover,build,debug,review}.py` | Discovery record; start/finish with good and bad deliveries (nothing written on rejection); bug flow (root cause before finish); review checklist and verdict moves |
 | `tests/test_pentest_*.py`, `tests/test_scope_shared.py`, `tests/test_memory_shared.py` | cp-operation-pentest (ADR-0020, ADR-0021): packet, `--record` to BUG cards, coverage ledger and closure gate, `--waive`, `--infra` surface map, memory |
-| `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview (ADR-0023) against a fake `gh` (`DEVREVIEW_GH`): incremental collection, `--dry-run`, retry on rate limit, refusal of any write, revert/rushed-fix/bug signals, metrics and anchored scores, reports, secret redaction, anonymisation, sample, `--record` validation, contestation |
+| `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview (ADR-0023) against a fake `gh` (`DEVREVIEW_GH`): incremental collection, `--dry-run`, retry on rate limit, refusal of any write, revert/rushed-fix/bug signals, metrics and anchored scores, reports, secret redaction, anonymisation, sample, `--record` validation, contestation, views (month, repository, dev, team, anonymisation) |
 | `tests/test_eval_oracle.py`, `tests/test_eval_run_mock.py` | `eval/` oracle scoring and deterministic mock run (no model) |
 | `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui (ADR-0022): design directions and record (`--chosen-by`, `--force --reason`), static checks, visual audit (opt-in command), verify, hooks in build/debug/review/router, vendored UUPM data |
 | `tests/test_e2e_flow.py` | The whole pipeline end to end |

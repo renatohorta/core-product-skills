@@ -16,7 +16,12 @@ DIMENSIONS = ("correcao", "testes", "escopo", "revisao", "operacao", "disciplina
 DIM_LABEL = {"correcao": "Correção", "testes": "Testes que valem", "escopo": "Escopo e clareza",
              "revisao": "Revisão e colaboração", "operacao": "Segurança de operação",
              "disciplina": "Disciplina e regras"}
-WEIGHTS = {"correcao": 25, "testes": 20, "escopo": 15, "revisao": 15, "operacao": 15, "disciplina": 10}
+WEIGHTS = {"correcao": 25, "testes": 20, "escopo": 15, "revisao": 0, "operacao": 15, "disciplina": 10}
+# Revisão has no weight: review is mostly automatic (bots), so it is shown as context, not graded (rubric v2).
+INC_POINTS = [(0.002, 5), (0.005, 4), (0.01, 3), (0.02, 2), (0.04, 1)]      # incidents per merged PR -> score
+HOT_POINTS = [(0.03, 5), (0.06, 4), (0.10, 3), (0.15, 2), (0.25, 1)]        # rushed fixes per merged PR
+SIZE_POINTS = [(150, 5), (300, 4), (600, 3), (1200, 2), (2500, 1)]          # median changed lines
+K_INCIDENT, K_HOTFIX, K_CODE, K_DESC = 100, 50, 10, 10                      # credibility: PRs worth of org average
 MIN_PRS = 5
 HOTFIX_DAYS = 7
 REVERT_DAYS = 30
@@ -235,9 +240,10 @@ def _has_test(p) -> bool:
     return any(is_test_path(f["path"]) for f in p.get("files") or [])
 
 
-def author_metrics(prs, signals, now, min_prs=MIN_PRS) -> dict:
+def author_metrics(prs, signals, now, min_prs=MIN_PRS, baseline=None) -> dict:
     """login -> record with counts, context, automatic scores and the PR evidence."""
     humans = [p for p in prs if not p["author_is_bot"] and p.get("author")]
+    base = baseline or org_baseline(prs, signals)
     repo_lines, repo_ttm = {}, {}
     for p in humans:
         if p["state"] == "merged":
@@ -301,6 +307,8 @@ def author_metrics(prs, signals, now, min_prs=MIN_PRS) -> dict:
                 "open_gt14": sum(1 for p in opened if _age_days(p, now) > 14),
                 "ai_share": _ratio(sum(1 for p in merged if p["ai_coauthored"]), len(merged)),
                 "types": _types(merged),
+                "clean_prs": len(merged) - len({pr_key(p) for p in reverted + hotfixed + bugged}),
+                "confianca_volume": volume_confidence(len(merged)),
                 "reviews_given": reviews_by.get(login, [0, 0])[0],
                 "reviews_substantive": reviews_by.get(login, [0, 0])[1],
             },
@@ -309,7 +317,7 @@ def author_metrics(prs, signals, now, min_prs=MIN_PRS) -> dict:
         rec["problem_prs"] = _problem_prs(merged, signals)
         rec["exemplary_prs"] = _exemplary_prs(merged, signals)
         if not rec["insufficient"]:
-            rec["scores"] = _auto_scores(rec)
+            rec["scores"] = _auto_scores(rec, base)
             rec["overall"] = overall(rec["scores"])
         out[login] = rec
     return out
@@ -366,40 +374,79 @@ def _exemplary_prs(merged, signals):
              "reasons": ["descrição com card, teste junto, tamanho contido"]} for p in good[:3]]
 
 
-def _auto_scores(rec) -> dict:
+def interp(x, points) -> float:
+    """Piecewise-linear score: `points` = [(value, score)] ascending in value, scores falling."""
+    if x <= points[0][0]:
+        return float(points[0][1])
+    for (a, sa), (b, sb) in zip(points, points[1:]):
+        if x <= b:
+            return sa + (sb - sa) * (x - a) / (b - a)
+    return float(points[-1][1])
+
+
+def _credible(count, n, base_rate, k) -> float:
+    """Rate of `count` in `n`, pulled toward the org's rate with the weight of `k` PRs (few PRs -> the average)."""
+    return (count + k * base_rate) / (n + k)
+
+
+def score_correcao(n, incidents, hotfix, base) -> float:
+    """70% incidents (reverts + BUGs that cite the PR) and 30% rushed fixes, as rates with credibility weight."""
+    inc = _credible(incidents, n, base["incident"], K_INCIDENT)
+    hot = _credible(hotfix, n, base["hotfix"], K_HOTFIX)
+    return 0.7 * interp(inc, INC_POINTS) + 0.3 * interp(hot, HOT_POINTS)
+
+
+def score_testes(code_prs, with_test, base) -> float:
+    """Share of code PRs with a test, 1..4 (a test being present does not prove it works: 5 needs the deep read)."""
+    return 1 + 3 * _credible(with_test, code_prs, base["tests"], K_CODE)
+
+
+def score_escopo(n, size_median, desc_count, base) -> float:
+    """40% PR size, 60% description with card link; no rounding, so a weak description is not hidden by small PRs."""
+    desc = _credible(desc_count, n, base["desc"], K_DESC)
+    return 0.4 * interp(size_median or 0, SIZE_POINTS) + 0.6 * (1 + 4 * desc)
+
+
+def org_baseline(prs, signals) -> dict:
+    """The organization's rates over the human merged PRs: the point small samples are pulled toward."""
+    merged = [p for p in prs if p["state"] == "merged" and not p["author_is_bot"] and p.get("author")]
+    n = len(merged) or 1
+    sig = lambda p: signals.get(pr_key(p), {})
+    code = [p for p in merged if _has_code(p)]
+    return {"incident": sum(1 for p in merged if sig(p).get("reverted_by") or sig(p).get("bugs")) / n,
+            "hotfix": sum(1 for p in merged if sig(p).get("hotfix_by")) / n,
+            "tests": (sum(1 for p in code if _has_test(p)) / len(code)) if code else 0.5,
+            "desc": sum(1 for p in merged if _desc_ok(p)) / n}
+
+
+def volume_confidence(n) -> str:
+    return "baixa" if n < 15 else "media" if n < 100 else "alta"
+
+
+def _auto_scores(rec, base) -> dict:
     m = rec["metrics"]
     n = rec["n_merged"]
+    conf = volume_confidence(n)
     scores = {}
-    inc = m["incidents"]
-    if inc == 0:
-        s = 5 if (m["hotfix_rate"] or 0) <= 0.15 else 4
-    else:
-        s = {1: 3, 2: 2}.get(inc, 1)
     scores["correcao"] = _entry(
-        s, f"{m['reverted']} revert(s), {m['bugs_pointed']} bug(s) apontado(s), "
-           f"{m['hotfix']} correção(ões) às pressas em {n} PRs", n, "media")
-
+        round(score_correcao(n, m["incidents"], m["hotfix"], base), 2),
+        f"{m['reverted']} revert(s), {m['bugs_pointed']} bug(s) apontado(s) e {m['hotfix']} correção(ões) às pressas "
+        f"em {n} PRs ({100 * m['incidents'] / n:.2f}% de incidentes, {100 * m['hotfix'] / n:.1f}% às pressas)", n, conf)
     if m["code_prs"] >= 3 and m["tests_with_code"] is not None:
-        st = _score_by(m["tests_with_code"], [(0.9, 4), (0.7, 3), (0.5, 2)])
+        with_test = round(m["tests_with_code"] * m["code_prs"])
         scores["testes"] = _entry(
-            st, f"{m['tests_with_code']:.0%} dos PRs de código trazem teste (teto 4 sem leitura profunda)",
-            m["code_prs"], "baixa")
+            round(score_testes(m["code_prs"], with_test, base), 2),
+            f"{m['tests_with_code']:.0%} dos {m['code_prs']} PRs de código trazem teste (teto 4 sem leitura profunda)",
+            m["code_prs"], "baixa" if conf == "baixa" else "media")
     else:
         scores["testes"] = _entry(None, "sem evidência suficiente: menos de 3 PRs de código", m["code_prs"])
-
-    size = m["size_median"] or 0
-    size_score = 5 if size <= 200 else 4 if size <= 400 else 3 if size <= 800 else 2 if size <= 1500 else 1
-    desc_score = _score_by(m["desc_ok"] or 0, [(0.9, 5), (0.7, 4), (0.5, 3), (0.3, 2)])
+    desc_count = round((m["desc_ok"] or 0) * n)
     scores["escopo"] = _entry(
-        int((size_score + desc_score) / 2 + 0.5),
-        f"mediana de {int(size)} linhas; {(m['desc_ok'] or 0):.0%} com descrição e card", n, "media")
-
-    if m["threads"] >= 3:
-        scores["revisao"] = _entry(
-            _score_by(m["threads_resolved"], [(0.9, 5), (0.75, 4), (0.5, 3), (0.25, 2)]),
-            f"{m['threads_resolved']:.0%} das {m['threads']} threads resolvidas", m["threads"], "media")
-    else:
-        scores["revisao"] = _entry(None, "sem evidência suficiente: menos de 3 threads de revisão", m["threads"])
+        round(score_escopo(n, m["size_median"], desc_count, base), 2),
+        f"mediana de {int(m['size_median'] or 0)} linhas; {(m['desc_ok'] or 0):.0%} com descrição e card", n, conf)
+    resolved = "n/d" if m["threads_resolved"] is None else f"{m['threads_resolved']:.0%}"
+    scores["revisao"] = _entry(None, f"fora da nota geral (peso 0: a revisão é cada vez mais automática); "
+                                     f"{resolved} das {m['threads']} threads resolvidas", m["threads"])
     scores["operacao"] = _entry(None, NEEDS_READER)
     scores["disciplina"] = _entry(None, NEEDS_READER)
     return scores
@@ -407,10 +454,12 @@ def _auto_scores(rec) -> dict:
 
 def overall(scores) -> dict:
     scored = {d: e["score"] for d, e in scores.items() if e.get("score") is not None}
+    scored = {d: v for d, v in scored.items() if WEIGHTS.get(d, 0) > 0}
     total = sum(WEIGHTS[d] for d in scored)
     if not total:
         return {"score": None, "coverage": 0}
-    return {"score": sum(WEIGHTS[d] * s for d, s in scored.items()) / total, "coverage": total}
+    return {"score": sum(WEIGHTS[d] * s for d, s in scored.items()) / total,
+            "coverage": round(100 * total / sum(WEIGHTS.values()))}
 
 
 # ─── cache and window ──────────────────────────────────────────────────────
@@ -522,7 +571,7 @@ def _link(item) -> str:
     return f"[{item['repo']}#{item['number']}]({item['url']}) — {redact(item['title'])}"
 
 
-def render_dev(rec: dict, cfg: dict, deep: dict = None) -> str:
+def render_dev(rec: dict, cfg: dict, deep: dict = None, monthly: dict = None) -> str:
     """Markdown report of one developer. `deep` = {'findings': [...], 'pending': [...], 'reviewed': n}."""
     login = rec["login"]
     L = [f"# {login} — avaliação de PRs ({cfg['desde']} a {cfg['ate']})", "",
@@ -539,13 +588,13 @@ def render_dev(rec: dict, cfg: dict, deep: dict = None) -> str:
         best = max(scored, key=lambda d: (scored[d], -DIMENSIONS.index(d)))
         worst = min(scored, key=lambda d: (scored[d], DIMENSIONS.index(d)))
         L += ["## Resumo", "",
-              f"- Ponto mais forte: {DIM_LABEL[best]} (nota {scored[best]}).",
-              f"- Ponto a desenvolver: {DIM_LABEL[worst]} (nota {scored[worst]}).",
+              f"- Ponto mais forte: {DIM_LABEL[best]} (nota {scored[best]:.1f}).",
+              f"- Ponto a desenvolver: {DIM_LABEL[worst]} (nota {scored[worst]:.1f}).",
               f"- Tendência: {rec.get('trend', 'estável')}.", "",
               "## Notas", "", "| Dimensão | Nota | PRs | Confiança | Base |", "|---|---|---|---|---|"]
         for d in DIMENSIONS:
             e = scores[d]
-            L.append(f"| {DIM_LABEL[d]} | {'sem evidência suficiente' if e['score'] is None else e['score']} "
+            L.append(f"| {DIM_LABEL[d]} | {'sem evidência suficiente' if e['score'] is None else format(float(e['score']), '.1f')} "
                      f"| {e.get('n', 0)} | {e.get('confidence', '')} | {redact(e['basis'])} |")
         ov = rec["overall"]
         L += ["", f"Nota geral: {_fmt(ov['score'])} (cobre {ov['coverage']}% dos pesos).", ""]
@@ -562,6 +611,14 @@ def render_dev(rec: dict, cfg: dict, deep: dict = None) -> str:
         L += ["", "### A confirmar", ""]
         L += [f"- [{f['repo']}#{f['pr']}]({f['url']}) ({f['id']}): {f['severidade']}: {redact(f['descricao'])}"
               for f in pend]
+    if monthly:
+        L += ["", "## Nota mês a mês", "", "| Mês | PRs no mês | Nota do mês | PRs acumulados | Nota acumulada |",
+              "|---|---|---|---|---|"]
+        for m in sorted(monthly):
+            c = monthly[m]
+            L.append(f"| {m} | {c['mes']['n']} | {_fmt(c['mes']['nota'])} | {c['acum']['n']} | {_fmt(c['acum']['nota'])} |")
+        L += ["", f"Notas automáticas (correção, testes e escopo) com as mesmas âncoras; abaixo de {MIN_PRS} PRs "
+              "com merge não há nota (n/d). A leitura profunda não entra no mês."]
     L += ["", "## Plano de desenvolvimento", ""]
     L += [f"- [ ] {a}" for a in _plan(rec)]
     m, c = rec["metrics"], rec["context"]
@@ -571,6 +628,8 @@ def render_dev(rec: dict, cfg: dict, deep: dict = None) -> str:
           f"- Tempo até o merge (mediana): {_fmt(c['ttm_median_h'], 1)} h; tamanho vs mediana do repositório: "
           f"{_fmt(c['size_vs_repo'])}x.",
           f"- Tipos: {', '.join(f'{k} {v}' for k, v in sorted(c['types'].items())) or 'n/d'}.",
+          f"- PRs sem incidente (sem revert, bug apontado nem correção às pressas): {c['clean_prs']} de {rec['n_merged']}; "
+          f"confiança pelo volume: {c['confianca_volume']}.",
           f"- PRs com coautoria de IA: {_pct(c['ai_share'])}.",
           f"- Revisões feitas em PRs de outros: {c['reviews_given']} ({c['reviews_substantive']} com substância).",
           f"- CI verde na 1ª execução: {_pct(m['ci_first_pass'])}.", ""]
@@ -604,7 +663,7 @@ def render_org(records: dict, cfg: dict, repo_stats: dict, ranking=False, anonym
         cells = [0] * 6
         for r in scored.values():
             s = r["scores"][d]["score"]
-            cells[5 if s is None else s - 1] += 1
+            cells[5 if s is None else min(5, max(1, round(s))) - 1] += 1
         L.append(f"| {DIM_LABEL[d]} | " + " | ".join(str(c) for c in cells) + " |")
     L += ["", "## Por repositório", "", "| Repositório | PRs com merge | Reverts | Correções às pressas | CI visível |",
           "|---|---|---|---|---|"]
@@ -641,7 +700,7 @@ def _patterns(scored, repo_stats) -> list:
     return out
 
 
-def render_method(cfg: dict, repos: list, counts: dict, contests: list, now: str) -> str:
+def render_method(cfg: dict, repos: list, counts: dict, contests: list, now: str, baseline: dict = None) -> str:
     L = ["# Método", "", f"Skill cp-operation-devreview {VERSION}, gerado em {now}.", "",
          "## Escopo", "",
          f"- Janela: {cfg['desde']} a {cfg['ate']} (PRs com merge pela data de merge; fechados sem merge pela data de "
@@ -651,14 +710,22 @@ def render_method(cfg: dict, repos: list, counts: dict, contests: list, now: str
          f"- PRs lidos: {counts['prs']}; autores avaliados: {counts['authors']}; "
          f"com amostra insuficiente: {counts['insufficient']}.", "",
          "## Critérios", "",
-         "- Seis dimensões, notas de 1 a 5 com âncoras em `references/rubrica.md`; pesos "
-         + ", ".join(f"{DIM_LABEL[d]} {WEIGHTS[d]}%" for d in DIMENSIONS) + ".",
+         "- Rubrica v2 (`references/rubrica.md`): notas de 1 a 5 em escala contínua; pesos "
+         + ", ".join(f"{DIM_LABEL[d]} {WEIGHTS[d]}" for d in DIMENSIONS) + " (renormalizados sobre as dimensões com nota).",
+         "- Correção, Testes e Escopo usam taxas por PR puxadas para a média da organização quando há poucos PRs "
+         "(peso pelo volume): mais PRs com a mesma taxa não pioram a nota, e poucos PRs não garantem nota máxima.",
+         "- Revisão não entra na nota geral (peso 0): a revisão é cada vez mais automática (bots); as threads "
+         "resolvidas aparecem só como contexto, e as revisões feitas em PRs de outros não são premiadas.",
          f"- Nota só com {MIN_PRS} ou mais PRs com merge. Sem dado, \"sem evidência suficiente\".",
          "- Métricas comparadas com a mediana do repositório (tamanho e tempo até o merge).",
          "- Aproximações: correção às pressas usa sobreposição de arquivos (mais de 50%), não de linhas; "
          "não há `git blame`, então código antigo apenas tocado pode ser atribuído ao PR; merges com bypass "
-         "de proteção não são vistos; bug apontado só existe em repositórios com `.context/kanban`.", "",
-         "## O que a ferramenta não vê", ""]
+         "de proteção não são vistos; bug apontado só existe em repositórios com `.context/kanban`."]
+    if baseline:
+        L += [f"- Média da organização usada como referência: {100 * baseline['incident']:.2f}% de incidentes, "
+              f"{100 * baseline['hotfix']:.1f}% de correções às pressas, {100 * baseline['tests']:.0f}% dos PRs de código "
+              f"com teste, {100 * baseline['desc']:.0f}% com descrição e card."]
+    L += ["", "## O que a ferramenta não vê", ""]
     L += [f"- {x}" for x in WHAT_IT_DOES_NOT_SEE]
     L += ["", "## Contestações", ""]
     L += [f"- {c['finding']}: {c['status']} — {redact(c['reason'])}" for c in contests] or ["- nenhuma"]
@@ -916,3 +983,294 @@ def apply_deep(records, window, reviews, contests) -> dict:
         rec["overall"] = overall(sc)
         out[login] = {"findings": findings, "pending": pending, "reviewed": n}
     return out
+
+
+# ─── views: dev, team, repository, month ───────────────────────────────────
+
+NO_TEAM = "sem time"
+
+
+def month_of(p) -> str:
+    return (p.get("merged") or p.get("closed") or p.get("created") or "")[:7]
+
+
+def bucket_metrics(prs, signals) -> dict:
+    """Counts and medians of a set of PRs (bots must already be out)."""
+    merged = [p for p in prs if p["state"] == "merged"]
+    sig = lambda p: signals.get(pr_key(p), {})
+    incident = [p for p in merged if sig(p).get("reverted_by") or sig(p).get("bugs")]
+    code = [p for p in merged if _has_code(p)]
+    ci = [sig(p).get("ci_first") for p in merged if sig(p).get("ci_first") is not None]
+    return {
+        "prs_merged": len(merged),
+        "prs_fechados": sum(1 for p in prs if p["state"] == "closed"),
+        "prs_abertos": sum(1 for p in prs if p["state"] == "open"),
+        "autores": len({p["author"] for p in prs if p.get("author")}),
+        "reverts": sum(1 for p in merged if sig(p).get("reverted_by")),
+        "hotfix": sum(1 for p in merged if sig(p).get("hotfix_by")),
+        "incidentes": len(incident),
+        "codigo_com_teste": _ratio(sum(1 for p in code if _has_test(p)), len(code)),
+        "ci_verde": _ratio(sum(1 for v in ci if v), len(ci)),
+        "ci_visivel": bool(ci),
+        "ttm_mediana_h": _median([_ttm_hours(p) for p in merged]),
+        "tamanho_mediana": _median([lines_changed(p) for p in merged]),
+    }
+
+
+def primary_teams(teams: dict) -> dict:
+    """login -> (primary team, [all teams]). The primary one is the smallest team that has the person."""
+    mine = {}
+    for slug, members in teams.items():
+        for login in members:
+            mine.setdefault(login, []).append(slug)
+    out = {}
+    for login, slugs in mine.items():
+        ordered = sorted(slugs, key=lambda s: (len(teams[s]), s))
+        out[login] = (ordered[0], sorted(slugs))
+    return out
+
+
+def team_of(login, primary) -> str:
+    return primary.get(login, (NO_TEAM, []))[0]
+
+
+def group(prs, key_fn) -> dict:
+    out = {}
+    for p in prs:
+        out.setdefault(key_fn(p), []).append(p)
+    return out
+
+
+AUTO_DIMS = ("correcao", "testes", "escopo")
+
+
+def _score_cell(rec, n) -> dict:
+    if rec is None or rec["insufficient"]:
+        return {"n": n, "nota": None, "cobertura": 0, "notas": {}}
+    ov = rec["overall"]
+    return {"n": n, "nota": None if ov["score"] is None else round(ov["score"], 2), "cobertura": ov["coverage"],
+            "notas": {d: rec["scores"][d]["score"] for d in AUTO_DIMS}}
+
+
+def monthly_scores(prs, signals, months, now, min_prs=MIN_PRS) -> dict:
+    """login -> month -> {"mes": cell, "acum": cell}: the automatic score of the month's merged PRs and the
+    cumulative one up to the end of the month. Below `min_prs` merged PRs the score is None (the count stays).
+    The deep read is per PR and does not enter these scores."""
+    merged = [p for p in prs if p["state"] == "merged" and not p["author_is_bot"] and p.get("author")]
+    logins = sorted({p["author"] for p in merged})
+    out = {l: {} for l in logins}
+    base = org_baseline(prs, signals)
+    for i, m in enumerate(months):
+        in_month = [p for p in merged if month_of(p) == m]
+        upto = [p for p in merged if month_of(p) in months[:i + 1]]
+        recs_m = author_metrics(in_month, signals, now, min_prs, base)
+        recs_a = author_metrics(upto, signals, now, min_prs, base)
+        for l in logins:
+            out[l][m] = {"mes": _score_cell(recs_m.get(l), recs_m[l]["n_merged"] if l in recs_m else 0),
+                         "acum": _score_cell(recs_a.get(l), recs_a[l]["n_merged"] if l in recs_a else 0)}
+    return out
+
+
+def view_tables(records, prs, signals, teams, ranking=False, anonymize=False, window=None,
+                scores_m=None, now=None) -> dict:
+    """name -> (columns, rows) for every CSV / HTML table."""
+    people = [p for p in prs if not p["author_is_bot"] and p.get("author")]
+    primary = primary_teams(teams or {})
+    alias = {}
+    if anonymize:
+        alias = {l: f"dev-{i:02d}" for i, l in enumerate(sorted({p["author"] for p in people}), 1)}
+    who = lambda login: alias.get(login, login)
+    fmt = lambda v: "" if v is None else (f"{v:.2f}" if isinstance(v, float) else v)
+    mcols = ["prs_merged", "prs_fechados", "prs_abertos", "autores", "reverts", "hotfix", "incidentes",
+             "codigo_com_teste", "ci_verde", "ttm_mediana_h", "tamanho_mediana"]
+    row = lambda m: [fmt(m[c]) for c in mcols]
+    tables = {}
+
+    in_months = people
+    if window:
+        lo, hi = window[0][:7], window[1][:7]
+        in_months = [p for p in people if lo <= month_of(p) <= hi]
+    by_month = group(in_months, month_of)
+    tables["por_mes"] = (["mes"] + mcols, [[mo] + row(bucket_metrics(by_month[mo], signals))
+                                           for mo in sorted(by_month) if mo])
+    by_repo = group(people, lambda p: p["repo"])
+    tables["por_repo"] = (["repositorio"] + mcols + ["ci_visivel"],
+                          [[r] + row(m) + ["sim" if m["ci_visivel"] else "nao"]
+                           for r, m in ((r, bucket_metrics(by_repo[r], signals)) for r in sorted(by_repo))])
+    people_all, people = people, in_months
+    for name, key_fn, label in (("repo_mes", lambda p: (p["repo"], month_of(p)), "repositorio"),
+                                ("dev_mes", lambda p: (who(p["author"]), month_of(p)), "login"),
+                                ("time_mes", lambda p: (team_of(p["author"], primary), month_of(p)), "time")):
+        g = group(people, key_fn)
+        tables[name] = ([label, "mes"] + mcols, [[k[0], k[1]] + row(bucket_metrics(g[k], signals))
+                                                 for k in sorted(g) if k[1]])
+
+    people = people_all
+    dev_rows = []
+    for login, rec in records.items():
+        s = rec["scores"]
+        mine = [p for p in people if p["author"] == login]
+        m = bucket_metrics(mine, signals)
+        dev_rows.append((login, rec, m, [
+            who(login), team_of(login, primary), ";".join(primary.get(login, (NO_TEAM, []))[1]),
+            m["prs_merged"], m["prs_fechados"], m["prs_abertos"], m["incidentes"], m["hotfix"],
+            fmt(rec["overall"]["score"]) if rec.get("overall") and rec["overall"]["score"] is not None else "",
+            rec["overall"]["coverage"] if rec.get("overall") else "",
+            *[fmt(s[d]["score"]) if s.get(d) and s[d]["score"] is not None else "" for d in DIMENSIONS],
+            "sim" if rec["insufficient"] else "nao"]))
+    if ranking:
+        dev_rows.sort(key=lambda t: (t[1]["overall"]["score"] is None if t[1].get("overall") else True,
+                                     -(t[1]["overall"]["score"] or 0) if t[1].get("overall") else 0))
+    else:
+        dev_rows.sort(key=lambda t: t[0])
+    tables["por_dev"] = (["login", "time", "todos_os_times", "prs_merged", "prs_fechados", "prs_abertos",
+                          "incidentes", "hotfix", "nota_geral", "cobertura_pesos", *DIMENSIONS,
+                          "amostra_insuficiente"], [t[3] for t in dev_rows])
+
+    by_team = group(people, lambda p: team_of(p["author"], primary))
+    team_rows = []
+    for team in sorted(by_team):
+        members = {p["author"] for p in by_team[team]}
+        notes = [records[l]["overall"]["score"] for l in members
+                 if l in records and records[l].get("overall") and records[l]["overall"]["score"] is not None]
+        m = bucket_metrics(by_team[team], signals)
+        team_rows.append([team, len(members)] + row(m) + [fmt(sum(notes) / len(notes)) if notes else "", len(notes)])
+    tables["por_time"] = (["time", "devs"] + mcols + ["nota_media", "devs_avaliados"], team_rows)
+
+    months = sorted({month_of(p) for p in in_months if month_of(p)})
+    if scores_m is None:
+        scores_m = monthly_scores(people, signals, months, now or datetime.now())
+    score_rows = []
+    for login in sorted(scores_m, key=who):
+        for m in months:
+            c = scores_m[login][m]
+            cm, ca = c["mes"], c["acum"]
+            score_rows.append([who(login), m, cm["n"], fmt(cm["nota"]), cm["cobertura"] or "",
+                               *[fmt(cm["notas"].get(d)) for d in AUTO_DIMS], ca["n"], fmt(ca["nota"])])
+    tables["nota_dev_mes"] = (["login", "mes", "prs_mes", "nota_mes", "cobertura_mes",
+                               *[f"{d}_mes" for d in AUTO_DIMS], "prs_acumulados", "nota_acumulada"], score_rows)
+    return tables
+
+
+def to_csv(cols, rows) -> str:
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(cols)
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+def _month_pairs(prs, signals, key_fn) -> dict:
+    """{key: {month: [prs_merged, incidentes]}} over the merged PRs."""
+    out = {}
+    for p in prs:
+        if p["state"] != "merged":
+            continue
+        s = signals.get(pr_key(p), {})
+        cell = out.setdefault(key_fn(p), {}).setdefault(month_of(p), [0, 0])
+        cell[0] += 1
+        cell[1] += 1 if (s.get("reverted_by") or s.get("bugs")) else 0
+    return out
+
+
+def report_data(records, prs, signals, teams, cfg, now, ranking=False, anonymize=False, scores_m=None) -> dict:
+    """Everything the HTML report needs, as plain JSON-able data."""
+    people = [p for p in prs if not p["author_is_bot"] and p.get("author")]
+    lo, hi = cfg["desde"][:7], cfg["ate"][:7]
+    in_months = [p for p in people if lo <= month_of(p) <= hi]
+    primary = primary_teams(teams or {})
+    alias = ({l: f"dev-{i:02d}" for i, l in enumerate(sorted({p["author"] for p in people}), 1)}
+             if anonymize else {})
+    who = lambda login: alias.get(login, login)
+    clean = lambda m: {k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}
+    months = sorted({month_of(p) for p in in_months if month_of(p)})
+
+    dev_months = _month_pairs(people, signals, lambda p: p["author"])
+    repo_months = _month_pairs(people, signals, lambda p: p["repo"])
+    team_months = _month_pairs(people, signals, lambda p: team_of(p["author"], primary))
+    if scores_m is None:
+        scores_m = monthly_scores(people, signals, months, datetime.now())
+
+    devs = []
+    for login, rec in records.items():
+        mine = [p for p in people if p["author"] == login]
+        m = bucket_metrics(mine, signals)
+        ov = rec.get("overall") or {"score": None, "coverage": 0}
+        c = rec["context"]
+        devs.append({
+            "login": who(login), "time": team_of(login, primary),
+            "times": primary.get(login, (NO_TEAM, []))[1],
+            "prs_merged": m["prs_merged"], "prs_fechados": m["prs_fechados"], "prs_abertos": m["prs_abertos"],
+            "incidentes": m["incidentes"], "hotfix": m["hotfix"],
+            "nota": None if ov["score"] is None else round(ov["score"], 2), "cobertura": ov["coverage"],
+            "insuficiente": rec["insufficient"],
+            "notas": {d: (rec["scores"].get(d) or {}).get("score") for d in DIMENSIONS},
+            "base": {d: redact((rec["scores"].get(d) or {}).get("basis", "")) for d in DIMENSIONS},
+            "ttm_h": c["ttm_median_h"], "tamanho_vs_repo": c["size_vs_repo"], "ia": c["ai_share"],
+            "revisoes_feitas": c["reviews_given"], "revisoes_substantivas": c["reviews_substantive"],
+            "abertos_14d": c["open_gt14"], "repos": rec["repos"],
+            "limpos": c["clean_prs"], "confianca": c["confianca_volume"],
+            "threads": rec["metrics"]["threads"], "threads_resolvidas": rec["metrics"]["threads_resolved"],
+            "meses": dev_months.get(login, {}),
+            "nota_mes": {m: scores_m.get(login, {}).get(m, {}).get("mes", {"n": 0, "nota": None}) for m in months},
+            "nota_acum": {m: scores_m.get(login, {}).get(m, {}).get("acum", {"n": 0, "nota": None}) for m in months},
+            "problemas": [{"repo": x["repo"], "number": x["number"], "url": x["url"], "title": redact(x["title"]),
+                           "motivos": x["reasons"]} for x in rec["problem_prs"][:5]],
+        })
+    if ranking:
+        devs.sort(key=lambda d: (d["nota"] is None, -(d["nota"] or 0)))
+    else:
+        devs.sort(key=lambda d: d["login"])
+
+    by_repo = group(people, lambda p: p["repo"])
+    repos = []
+    for r in sorted(by_repo):
+        m = bucket_metrics(by_repo[r], signals)
+        repos.append(dict(clean(m), nome=r, meses=repo_months.get(r, {})))
+
+    by_team = group(people, lambda p: team_of(p["author"], primary))
+    times = []
+    for name in sorted(by_team):
+        members = {p["author"] for p in by_team[name]}
+        notes = [records[l]["overall"]["score"] for l in members
+                 if l in records and records[l].get("overall") and records[l]["overall"]["score"] is not None]
+        m = bucket_metrics(by_team[name], signals)
+        times.append(dict(clean(m), nome=name, devs=len(members), devs_avaliados=len(notes),
+                          nota_media=round(sum(notes) / len(notes), 2) if notes else None,
+                          meses=team_months.get(name, {}),
+                          nota_mes=_avg_by_month([scores_m.get(l, {}) for l in members], months, "mes")))
+
+    org = clean(bucket_metrics(in_months, signals))
+    org["devs_avaliados"] = sum(1 for r in records.values() if not r["insufficient"])
+    by_month = group(in_months, month_of)
+    nota_media_mes = [dict(mes=m, **_avg_by_month([scores_m.get(l, {}) for l in records], [m], "mes")[m],
+                           acum=_avg_by_month([scores_m.get(l, {}) for l in records], [m], "acum")[m]["nota"])
+                      for m in months]
+    return {
+        "meta": {"desde": cfg["desde"], "ate": cfg["ate"], "origem": cfg.get("org") or cfg.get("repo") or "",
+                 "gerado": now, "versao": VERSION, "anonimizado": anonymize, "ranking": ranking, "min_prs": MIN_PRS},
+        "meses": months, "org": org,
+        "mes": [dict(clean(bucket_metrics(by_month[mo], signals)), mes=mo) for mo in months if mo in by_month],
+        "devs": devs, "times": times, "repos": repos, "nota_media_mes": nota_media_mes,
+    }
+
+
+def _avg_by_month(score_maps, months, kind) -> dict:
+    """{month: {"nota": mean of the scored devs | None, "devs": how many were scored}}."""
+    out = {}
+    for m in months:
+        vals = [s[m][kind]["nota"] for s in score_maps if m in s and s[m][kind]["nota"] is not None]
+        out[m] = {"nota": round(sum(vals) / len(vals), 2) if vals else None, "devs": len(vals)}
+    return out
+
+
+def render_report(template: str, data: dict) -> str:
+    """Put the data into the HTML template. `</` is escaped so the JSON cannot close its <script>."""
+    import json
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    marker = "/*__DADOS__*/"
+    if marker not in template:
+        raise ValueError("the report template has no data marker")
+    return template.replace(marker, redact(blob), 1)

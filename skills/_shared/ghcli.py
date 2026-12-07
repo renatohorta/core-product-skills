@@ -24,10 +24,9 @@ mergedBy { login }
 labels(first: 20) { nodes { name } }
 repository { nameWithOwner }
 files(first: 100) { nodes { path additions deletions } }
-commits(first: 100) { nodes { commit { oid message authoredDate
-  statusCheckRollup { state } authors(first: 5) { nodes { user { login } } } } } }
+commits(first: 100) { nodes { commit { oid message authoredDate statusCheckRollup { state } } } }
 reviews(first: 50) { nodes { state submittedAt body author { login } } }
-reviewThreads(first: 50) { nodes { isResolved comments(first: 1) { nodes { author { login } body } } } }
+reviewThreads(first: 50) { nodes { isResolved } }
 """
 
 SEARCH_QUERY = """
@@ -172,3 +171,27 @@ def kanban_bug_cards(repo: str) -> list:
                 bug_id = re.search(r"(BUG-\d+)", path).group(1)
                 out.append({"repo": repo, "id": bug_id, "root_cause": m.group(1).strip()})
     return out
+
+
+def org_teams(org: str) -> dict:
+    """{team slug: [member logins]} of an organization (read-only; needs read:org)."""
+    teams = {}
+    page = 1
+    while True:
+        rows = run_json(["api", f"orgs/{org}/teams?per_page=100&page={page}"])
+        if not rows:
+            break
+        for t in rows:
+            teams[t["slug"]] = []
+        if len(rows) < 100:
+            break
+        page += 1
+    for slug in list(teams):
+        page = 1
+        while True:
+            rows = run_json(["api", f"orgs/{org}/teams/{slug}/members?per_page=100&page={page}"])
+            teams[slug] += [m["login"] for m in rows or []]
+            if not rows or len(rows) < 100:
+                break
+            page += 1
+    return teams

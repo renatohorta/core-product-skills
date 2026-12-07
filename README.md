@@ -59,7 +59,7 @@ is made here and propagated to the agents with `scripts/install.sh`.
 | `cp-debug` | Open a bug card, pin it with a regression test, record the root cause before the fix |
 | `cp-review` | Review a card in `4-review` and record `approved` / `changes requested` |
 | `cp-operation-pentest` | White-box security audit of our own code (and a map-only `--infra` surface map); one BUG per confirmed finding (ADR-0020, ADR-0021) |
-| `cp-operation-devreview` | Evaluation of every developer of a GitHub org or repo from the PRs they open: read-only collection, automatic metrics, deep read of a sample, per-dev reports and development plan; local output, no ranking by default (ADR-0023) |
+| `cp-operation-devreview` | Evaluation of every developer of a GitHub org or repo from the PRs they open: read-only collection, automatic metrics, deep read of a sample, per-dev reports and development plan, views per dev, team, repository and month (HTML + CSV); local output, no ranking by default (ADR-0023) |
 | `cp-ui` | Design system before code (`--design-system`: three directions, the operator chooses) and UI audit after code (`--audit`: static checks, optional visual audit, evidence checklist; `--verify` closes UI BUGs) (ADR-0022) |
 
 Full details are in [`skills/README.md`](skills/README.md) and in each skill's
@@ -234,7 +234,7 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 728 tests, ~30 s)
+├── tests/                    # Suite (no LLM, 751 tests, ~30 s)
 ├── eval/                     # Harness for cp-operation-pentest (outside skills/: its live path calls a model)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 └── skills/

@@ -880,6 +880,31 @@ Rulings made while implementing:
   sees the organization, weights 25/20/15/15/15/10, reviews done for others as context only, no Jira
   in v1.
 
+- **Views (added 2026-12-04)**: `--views` writes one self-contained HTML page and CSVs per dev, team,
+  repository and month (and their crosses). Teams come from the org's GitHub teams (`--times github`,
+  read-only) or a JSON file; a person counts once, in the smallest team that has them. The month of a
+  PR is its merge month, and monthly cells show counts, not scores (a month rarely has 5 PRs per dev).
+- **Report page (added 2026-12-04)**: `visoes/index.html` is a template (`assets/relatorio.html`) filled with
+  embedded JSON and plain inline JavaScript (no external resource): tabs, filters, sorting, pagination, CSV
+  export, a detail drawer and shareable state in the URL hash. Colors and font come from the Acme design system
+  (`colors.designSystem`, Noto Sans).
+- **Monthly scores**: each dev gets the automatic score of the month's merged PRs and a cumulative score up to
+  the month, both with the 5-PR minimum (below it the score is empty and the PR count is shown); only the
+  three automatic dimensions (Correção, Testes, Escopo), since the deep read is per PR. Also in `nota_dev_mes.csv` and in each dev report.
+- **Rubric v2 (2026-12-04)**: the first rubric scored Correção by counts (3 incidents gave 1 whether the dev
+  made 30 or 700 PRs) and averaged size with description in Escopo (small PRs hid missing descriptions). On
+  the first real run Correção fell with volume (4.78 for 5-30 PRs, 3.67 for 300+) while the incident rate also
+  fell (0.68 to 0.13 per 100 PRs). Now: scores use per-PR rates pulled toward the organization average with
+  the weight of K PRs (volume is evidence, never a penalty and never a dimension); continuous scales; Escopo
+  is 40% size and 60% description; Revisão has weight 0 because review is increasingly done by bots (the
+  thread-resolution rate mostly measured bot threads, and rewarding manual review was not wanted), and stays as
+  context. Context also shows PRs without incident and a volume confidence label. After the change the Correção
+  average is flat across volume bands (4.54, 4.55, 4.54, 4.33). The two reference cases: 3 incidents and 57
+  rushed fixes in 679 PRs now scores 4.0 (was 1), 16 rushed fixes in 114 PRs scores 4.3 (was 5), and Escopo
+  separates 10% from 72% described PRs by about one point. `references/rubrica.md` holds the formulas.
+- **Query cost**: the GraphQL query leaves out per-commit authors and per-thread comments (nested
+  connections multiplied the cost about 40 times); co-authors come from the `Co-Authored-By` trailer.
+
 **Consequences**: the team gets a repeatable, local, auditable evaluation. Limits are stated in
 every `metodo.md`: it does not see pair programming, mentoring, architecture work, incident support
 or anything outside GitHub; merges with branch-protection bypass are invisible to the API used; BUG

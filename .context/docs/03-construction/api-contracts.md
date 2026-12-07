@@ -49,7 +49,7 @@ All accept `--context-dir DIR`; all writing commands need the marker.
 | `cp-debug` | `--open --title T --doc FILE\|- [--parent ST-NNN] [--priority P]` · `--diagnose BUG-NNN --doc FILE\|-` |
 | `cp-review` | `ID [--project-root DIR]` (checklist packet) · `--record ID --doc FILE\|-` (verdict) · `--package ID` |
 | `cp-operation-pentest` | `[REQUEST] [--path SUB]` packet · `--infra SCOPE.json` surface map · `--record FILE\|-` (assessment → BUGs, coverage ledger) · `--waive PATH\|GLOB --reason R` (ADR-0020, ADR-0021) |
-| `cp-operation-devreview` | `--collect (--org O\|--repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]` · `--report [--anonimizar] [--ranking]` · `--sample [--amostra N] [--max-prs N]` · `--record FILE\|-` (JSON list of reviews) · `--contest ID --reason R [--rejeitada]` (ADR-0023; needs `gh`, no `.context/` consent) |
+| `cp-operation-devreview` | `--collect (--org O\|--repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]` · `--report [--anonimizar] [--ranking]` · `--views [--times github\|FILE]` · `--sample [--amostra N] [--max-prs N]` · `--record FILE\|-` (JSON list of reviews) · `--contest ID --reason R [--rejeitada]` (ADR-0023; needs `gh`, no `.context/` consent) |
 | `cp-ui` | `--design-system ["<briefing>"] [--product N] [--out DIR]` · `--design-system --record FILE\|- --chosen-by NAME [--page P] [--force --reason R]` · `--audit ["<scope>"] [--path SUB] [--visual]` · `--audit --record FILE\|- [--by NAME]` · `--audit --verify BUG-NNN [--visual] [--evidence PATH]` (ADR-0022) |
 
 Delivery document (`cp-build --finish`): `## What was done`, `## Files changed`,

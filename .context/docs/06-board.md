@@ -40,6 +40,9 @@ _Empty._
 - ST-005 [story] Gerar relatórios por dev e da organização
 - ST-006 [story] Registrar contestação do desenvolvedor
 - ST-007 [story] Registrar leitura profunda e verificação adversarial
+- ST-008 [story] Visões por dev, time, repositório e mês
+- ST-009 [story] Nota do dev mês a mês
+- ST-010 [story] Rubrica v2: taxa, volume e escala contínua
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -64,6 +67,13 @@ _Empty._
 - TK-022 [task] contestação do desenvolvedor
 - TK-023 [task] amostra, --sample e --record
 - TK-024 [task] SKILL.md, references, router, ADR-0023 e docs
+- TK-025 [task] agregação por mês, repositório, dev e time
+- TK-026 [task] times da org via gh
+- TK-027 [task] --views: dashboard HTML e CSVs
+- TK-028 [task] notas por mês e acumuladas (devreview.py)
+- TK-029 [task] notas por mês no relatório HTML
+- TK-030 [task] funções de nota (correção, testes, escopo) com taxa e volume
+- TK-031 [task] relatórios, HTML, rubrica e ADR para a rubrica v2
 
 ## blocked
 

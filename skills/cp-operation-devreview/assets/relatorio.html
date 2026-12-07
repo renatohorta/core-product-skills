@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação de PRs · Acme</title>
+<style>
+:root{
+  --verde:#01ab7d;--verde-forte:#019970;--verde-tinta:#01563f;--menta:#e6f7f2;--menta-2:#f3fbf8;--menta-3:#d6f1e7;
+  --tinta:#131313;--tinta-2:#5e5e60;--tinta-3:#838486;--fio:#e7e8ec;--fio-forte:#ceced2;--sup:#f4f5f9;--branco:#fff;
+  --vermelho:#d83143;--laranja:#f35b08;--amarelo:#ffc700;--amarelo-texto:#8a5a00;--azul:#0182ab;--foco:#0182ab;
+  --s1:#f8d3d6;--s2:#fbdcc8;--s3:#fff0b3;--s4:#c9ecd9;--s5:#a9e3cc;
+  --sombra:0 18px 40px -28px rgba(1,86,63,.45);--sombra-forte:0 24px 56px -24px rgba(19,19,19,.32);
+  --fonte:'Noto Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 var(--fonte);color:var(--tinta);background:var(--sup)}
+a{color:var(--verde-forte)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* casca */
+.topo{background:var(--verde-tinta);color:#fff}
+.topo .in{max-width:1280px;margin:0 auto;padding:18px 24px 0}
+.marca{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.marca b{font-size:22px;letter-spacing:-.02em}
+.marca span{opacity:.8}
+.topo h1{margin:6px 0 2px;font-size:24px;font-weight:700}
+.topo p{margin:0 0 14px;opacity:.85}
+nav.abas{display:flex;gap:4px;overflow-x:auto}
+nav.abas button{background:transparent;border:0;color:#cfeee3;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav.abas button:hover{background:rgba(255,255,255,.1)}
+nav.abas button[aria-selected=true]{background:var(--sup);color:var(--verde-tinta);font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:24px}
+.aviso{background:var(--menta-2);border:1px solid var(--menta-3);border-radius:12px;padding:10px 14px;color:var(--verde-tinta);margin-bottom:20px}
+section[hidden]{display:none}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+
+/* cartões */
+.grade{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:16px}
+.dois{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));margin-bottom:16px}
+.card{background:var(--branco);border:1px solid var(--fio);border-radius:16px;padding:16px 18px;box-shadow:var(--sombra)}
+.kpi .rot{color:var(--tinta-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font-size:28px;font-weight:700;color:var(--verde-tinta);line-height:1.2;margin-top:4px}
+.kpi .sub{color:var(--tinta-3);font-size:12px}
+.kpi.alerta .val{color:var(--vermelho)}
+.card .sub{color:var(--tinta-3);font-size:12px}
+.vazio{color:var(--tinta-3);padding:16px;text-align:center}
+.card table{min-width:0}
+.card th,.card td{white-space:normal}
+.card .tabela{box-shadow:none}
+
+/* controles */
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.campo{display:flex;flex-direction:column;gap:2px;min-width:140px}
+.campo label{font-size:12px;color:var(--tinta-2)}
+.campo input,.campo select{border:1px solid var(--fio-forte);border-radius:10px;padding:7px 10px;background:#fff;min-height:36px}
+.campo input[type=search]{min-width:220px}
+.btn{border:1px solid var(--fio-forte);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;min-height:36px}
+.btn:hover{background:var(--menta-2);border-color:var(--verde)}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.pri:hover{background:var(--verde-forte)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* tabelas */
+.tabela{overflow-x:auto;border:1px solid var(--fio);border-radius:16px;background:#fff;box-shadow:var(--sombra)}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--fio);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.txt,th.txt{text-align:left}
+thead th{background:var(--menta-2);color:var(--verde-tinta);font-weight:600;position:sticky;top:0}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+th button:focus-visible{outline:3px solid var(--foco);border-radius:4px}
+th .seta{opacity:.35;font-size:10px}
+th[aria-sort=ascending] .seta,th[aria-sort=descending] .seta{opacity:1}
+tbody tr:hover{background:var(--menta-2)}
+tbody tr.clic{cursor:pointer}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;min-width:34px;text-align:center;border-radius:999px;padding:1px 9px;font-weight:600}
+.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}
+.sn{color:var(--tinta-3)}
+.tag{display:inline-block;background:var(--sup);border:1px solid var(--fio);border-radius:999px;padding:0 8px;font-size:12px;color:var(--tinta-2)}
+.tag.alerta{background:#fdede7;border-color:#f8dcd0;color:#ce4d07}
+.tag.ok{background:var(--menta);border-color:var(--menta-3);color:var(--verde-tinta)}
+.pag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;color:var(--tinta-2)}
+.pag .nums{display:flex;gap:4px;flex-wrap:wrap}
+.pag .btn{min-width:36px;padding:5px 8px}
+.pag .btn[aria-current=page]{background:var(--verde);border-color:var(--verde);color:#fff}
+
+/* cartões de time */
+.times{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.time{cursor:pointer;transition:transform .12s,border-color .12s}
+.time:hover{transform:translateY(-2px);border-color:var(--verde)}
+.time h3{display:flex;justify-content:space-between;gap:8px}
+.metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.metricas div{background:var(--sup);border-radius:10px;padding:6px 8px}
+.metricas b{display:block;font-size:16px;color:var(--verde-tinta)}
+.metricas span{font-size:11px;color:var(--tinta-2)}
+
+/* gráficos */
+svg text{font:11px var(--fonte);fill:var(--tinta-2)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--tinta-2)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.dist{display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;margin:6px 0}
+.dist .fita{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--sup)}
+.dist .fita span{display:block;height:100%}
+.barra-nota{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;margin:8px 0}
+.barra-nota .tr{height:10px;background:var(--sup);border-radius:6px;overflow:hidden}
+.barra-nota .tr span{display:block;height:100%;background:var(--verde)}
+.calor{padding:3px 10px}
+
+/* gaveta */
+#veu{position:fixed;inset:0;background:rgba(19,19,19,.4);z-index:20}
+#gaveta{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:21;box-shadow:var(--sombra-forte);overflow:auto;padding:20px 24px}
+#gaveta[hidden],#veu[hidden]{display:none}
+#gaveta header{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:10px}
+#gaveta h2{margin:0}
+#gaveta ul{padding-left:18px;margin:6px 0}
+#gaveta .sec{margin:18px 0}
+dl.dados{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:0}
+dl.dados dt{color:var(--tinta-2);font-size:12px}
+dl.dados dd{margin:0 0 6px;font-weight:600}
+footer{max-width:1280px;margin:0 auto;padding:8px 24px 40px;color:var(--tinta-3);font-size:12px}
+@media (max-width:640px){main{padding:16px}.dist,.barra-nota{grid-template-columns:100px 1fr 40px}.dois{grid-template-columns:1fr}}
+@media print{.topo nav,.barra,.pag,#veu,#gaveta{display:none}section[hidden]{display:block}.card,.tabela{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="in">
+    <div class="marca"><b>acme</b><span>Engenharia · avaliação por PRs</span></div>
+    <h1 id="titulo">Avaliação de PRs</h1>
+    <p id="subtitulo"></p>
+    <nav class="abas" role="tablist" aria-label="Seções do relatório" id="abas"></nav>
+  </div>
+</header>
+<main id="conteudo">
+  <noscript><p class="aviso">Este relatório precisa de JavaScript para filtros, ordenação e paginação. Os mesmos dados estão nos arquivos CSV da pasta.</p></noscript>
+  <p class="aviso" id="aviso"></p>
+
+  <section id="visao" role="tabpanel" aria-label="Visão geral" hidden>
+    <div class="grade kpis" id="kpis"></div>
+    <div class="grade dois">
+      <div class="card"><h3>PRs com merge por mês</h3><div id="g-prs"></div></div>
+      <div class="card"><h3>Incidentes e correções às pressas por mês</h3><div id="g-inc"></div></div>
+    </div>
+    <div class="grade dois">
+      <div class="card"><h3>Qualidade por mês</h3><p class="sub">PRs de código com teste e CI verde na 1ª execução</p><div id="g-qual"></div></div>
+      <div class="card"><h3>Nota média dos devs por mês</h3><p class="sub">Média das notas automáticas de correção, testes e escopo (só devs com 5 ou mais PRs com merge no mês, ou acumulados até o mês)</p><div id="g-nota"></div></div>
+    </div>
+    <div class="grade dois">
+      <div class="card"><h3>Distribuição das notas</h3><p class="sub">Número de devs por nota, por dimensão (período todo)</p><div id="dist"></div></div>
+      <div class="card"><h3>Repositórios com mais incidentes</h3><div id="atencao"></div></div>
+    </div>
+    <div class="grade dois">
+      <div class="card" style="grid-column:1/-1"><h3>Pontos de atenção do processo</h3><div id="padroes"></div></div>
+    </div>
+  </section>
+
+  <section id="devs" role="tabpanel" aria-label="Por dev" hidden>
+    <h2>Por dev</h2>
+    <div id="t-devs"></div>
+  </section>
+
+  <section id="times" role="tabpanel" aria-label="Por time" hidden>
+    <h2>Por time</h2>
+    <div class="barra" id="b-times"></div>
+    <div class="grade times" id="c-times"></div>
+    <div class="pag" id="p-times"></div>
+  </section>
+
+  <section id="repos" role="tabpanel" aria-label="Por repositório" hidden>
+    <h2>Por repositório</h2>
+    <div id="t-repos"></div>
+  </section>
+
+  <section id="meses" role="tabpanel" aria-label="Mês a mês" hidden>
+    <h2>Mês a mês</h2>
+    <div class="barra" id="b-meses"></div>
+    <div id="t-meses"></div>
+  </section>
+</main>
+<footer id="rodape"></footer>
+
+<div id="veu" hidden></div>
+<aside id="gaveta" role="dialog" aria-modal="true" aria-labelledby="g-titulo" hidden></aside>
+
+<script type="application/json" id="dados">/*__DADOS__*/</script>
+<script>
+(function(){
+'use strict';
+const D = JSON.parse(document.getElementById('dados').textContent);
+const DIMS = ['correcao','testes','escopo','operacao','disciplina'];   // Revisão tem peso 0: só contexto
+const ROT = {correcao:'Correção',testes:'Testes que valem',escopo:'Escopo e clareza',revisao:'Revisão e colaboração',operacao:'Segurança de operação',disciplina:'Disciplina e regras'};
+const CURTO = {correcao:'Correção',testes:'Testes',escopo:'Escopo',revisao:'Revisão',operacao:'Operação',disciplina:'Disciplina'};
+const COR_NOTA = {1:'#d83143',2:'#f35b08',3:'#ffc700',4:'#56c189',5:'#01ab7d'};
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => n == null ? '–' : Number(n).toLocaleString('pt-BR');
+const pct = n => n == null ? '–' : Math.round(n * 100) + '%';
+const dec = (n, d) => n == null ? '–' : Number(n).toLocaleString('pt-BR', {minimumFractionDigits: d == null ? 1 : d, maximumFractionDigits: d == null ? 1 : d});
+const horas = n => n == null ? '–' : (n < 1 ? Math.round(n * 60) + ' min' : dec(n, 1) + ' h');
+const mesRot = m => { const [a, b] = m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+b - 1] + '/' + a.slice(2); };
+const pill = (n, casas) => n == null ? '<span class="sn">–</span>' : '<span class="pill s' + Math.min(5, Math.max(1, Math.round(n))) + '">' + dec(n, casas == null ? 1 : casas) + '</span>';
+const cmp = (a, b) => (a == null) - (b == null) || (typeof a === 'string' ? a.localeCompare(b, 'pt-BR') : a - b);
+
+/* ── estado compartilhável no hash: #aba?q=..&ord=chave:dir&pg=2 ── */
+function lerHash(){
+  const [aba, qs] = location.hash.slice(1).split('?');
+  return {aba: aba || 'visao', p: new URLSearchParams(qs || '')};
+}
+function gravarHash(aba, p){
+  const qs = p.toString();
+  history.replaceState(null, '', '#' + aba + (qs ? '?' + qs : ''));
+}
+let abaAtual = 'visao';
+
+/* ── tabela genérica: busca, filtros, ordenação, paginação, exportação ── */
+function criarTabela(o){
+  const raiz = $(o.mount);
+  const est = {q:'', filtros:{}, ord:o.ordem || null, pg:1, tam:o.tamanho || 25};
+  (o.filtros || []).forEach(f => est.filtros[f.id] = f.padrao || '');
+  const salvo = lerHash();
+  if (salvo.aba === o.aba){
+    const p = salvo.p;
+    if (p.has('q')) est.q = p.get('q');
+    (o.filtros || []).forEach(f => { if (p.has(f.id)) est.filtros[f.id] = p.get(f.id); });
+    if (p.has('ord')){ const [k, d] = p.get('ord').split(':'); if (o.colunas.some(c => c.k === k)) est.ord = {k, d: d === 'desc' ? 'desc' : 'asc'}; }
+    if (p.has('pg')) est.pg = Math.max(1, +p.get('pg') || 1);
+    if (p.has('tam') && [10,25,50,100].includes(+p.get('tam'))) est.tam = +p.get('tam');
+  }
+  raiz.innerHTML =
+    '<div class="barra">' +
+    '<div class="campo"><label for="' + o.id + '-q">Buscar</label><input type="search" id="' + o.id + '-q" placeholder="' + esc(o.busca || 'Buscar') + '"></div>' +
+    (o.filtros || []).map(f => '<div class="campo"><label for="' + o.id + '-' + f.id + '">' + esc(f.rot) + '</label><select id="' + o.id + '-' + f.id + '">' +
+      f.opcoes.map(x => '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>').join('') + '</select></div>').join('') +
+    '<button class="btn" type="button" data-acao="limpar">Limpar filtros</button>' +
+    '<button class="btn" type="button" data-acao="csv">Exportar CSV</button></div>' +
+    '<div class="tabela"><table><caption class="sr">' + esc(o.legenda) + '</caption><thead></thead><tbody></tbody></table></div>' +
+    '<div class="pag"></div>';
+  const q = $('#' + o.id + '-q', raiz);
+  q.value = est.q;
+  (o.filtros || []).forEach(f => $('#' + o.id + '-' + f.id, raiz).value = est.filtros[f.id]);
+
+  function filtradas(){
+    const termo = est.q.trim().toLowerCase();
+    let r = o.linhas.filter(l => (!termo || o.chavesBusca.some(k => String(l[k] == null ? '' : l[k]).toLowerCase().includes(termo))) &&
+      (o.filtros || []).every(f => !est.filtros[f.id] || f.testa(l, est.filtros[f.id])));
+    if (est.ord){
+      const c = o.colunas.find(x => x.k === est.ord.k), s = est.ord.d === 'desc' ? -1 : 1;
+      const v = c.v || (x => x[c.k]);
+      r = r.slice().sort((a, b) => {
+        const va = v(a), vb = v(b);
+        if (va == null || vb == null) return (va == null) - (vb == null);
+        return s * cmp(va, vb);
+      });
+    }
+    return r;
+  }
+  function desenhar(salvar){
+    const rows = filtradas();
+    const total = rows.length, paginas = Math.max(1, Math.ceil(total / est.tam));
+    est.pg = Math.min(est.pg, paginas);
+    const ini = (est.pg - 1) * est.tam, fatia = rows.slice(ini, ini + est.tam);
+    $('thead', raiz).innerHTML = '<tr>' + o.colunas.map(c => {
+      const ativo = est.ord && est.ord.k === c.k;
+      const aria = ativo ? (est.ord.d === 'asc' ? 'ascending' : 'descending') : 'none';
+      return '<th scope="col" class="' + (c.txt ? 'txt' : '') + '" aria-sort="' + aria + '"><button type="button" data-ord="' + c.k + '">' + esc(c.rot) +
+        '<span class="seta" aria-hidden="true">' + (ativo ? (est.ord.d === 'asc' ? '▲' : '▼') : '↕') + '</span></button></th>';
+    }).join('') + '</tr>';
+    $('tbody', raiz).innerHTML = fatia.length ? fatia.map((l, i) => '<tr' + (o.aoClicar ? ' class="clic" tabindex="0" data-i="' + (ini + i) + '"' : '') + '>' +
+      o.colunas.map(c => '<td class="' + (c.txt ? 'txt' : '') + '">' + (c.h ? c.h(l) : esc(num(l[c.k]))) + '</td>').join('') + '</tr>').join('')
+      : '<tr><td class="vazio" colspan="' + o.colunas.length + '">Nenhum resultado para os filtros escolhidos.</td></tr>';
+    const nums = [];
+    for (let p = Math.max(1, est.pg - 2); p <= Math.min(paginas, est.pg + 2); p++) nums.push(p);
+    $('.pag', raiz).innerHTML =
+      '<span>' + (total ? (ini + 1) + '–' + (ini + fatia.length) + ' de ' + num(total) : '0 resultados') + '</span>' +
+      '<span class="nums"><button class="btn" data-pg="1" ' + (est.pg === 1 ? 'disabled' : '') + ' aria-label="Primeira página">«</button>' +
+      '<button class="btn" data-pg="' + (est.pg - 1) + '" ' + (est.pg === 1 ? 'disabled' : '') + ' aria-label="Página anterior">‹</button>' +
+      nums.map(p => '<button class="btn" data-pg="' + p + '"' + (p === est.pg ? ' aria-current="page"' : '') + '>' + p + '</button>').join('') +
+      '<button class="btn" data-pg="' + (est.pg + 1) + '" ' + (est.pg === paginas ? 'disabled' : '') + ' aria-label="Próxima página">›</button>' +
+      '<button class="btn" data-pg="' + paginas + '" ' + (est.pg === paginas ? 'disabled' : '') + ' aria-label="Última página">»</button></span>' +
+      '<span class="campo" style="flex-direction:row;align-items:center;gap:6px"><label for="' + o.id + '-tam">Por página</label><select id="' + o.id + '-tam">' +
+      [10,25,50,100].map(n => '<option' + (n === est.tam ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></span>';
+    raiz._linhas = rows;
+    if (salvar && abaAtual === o.aba){
+      const p = new URLSearchParams();
+      if (est.q) p.set('q', est.q);
+      Object.keys(est.filtros).forEach(k => { if (est.filtros[k]) p.set(k, est.filtros[k]); });
+      if (est.ord) p.set('ord', est.ord.k + ':' + est.ord.d);
+      if (est.pg > 1) p.set('pg', est.pg);
+      if (est.tam !== (o.tamanho || 25)) p.set('tam', est.tam);
+      gravarHash(o.aba, p);
+    }
+  }
+  raiz.addEventListener('input', e => { if (e.target === q){ est.q = q.value; est.pg = 1; desenhar(true); } });
+  raiz.addEventListener('change', e => {
+    const f = (o.filtros || []).find(x => e.target.id === o.id + '-' + x.id);
+    if (f){ est.filtros[f.id] = e.target.value; est.pg = 1; desenhar(true); }
+    if (e.target.id === o.id + '-tam'){ est.tam = +e.target.value; est.pg = 1; desenhar(true); }
+  });
+  raiz.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.ord){ const k = b.dataset.ord; est.ord = est.ord && est.ord.k === k ? {k, d: est.ord.d === 'asc' ? 'desc' : 'asc'} : {k, d: 'asc'}; est.pg = 1; desenhar(true); return; }
+    if (b && b.dataset.pg){ est.pg = +b.dataset.pg; desenhar(true); return; }
+    if (b && b.dataset.acao === 'limpar'){ est.q = ''; q.value = ''; (o.filtros || []).forEach(f => { est.filtros[f.id] = f.padrao || ''; $('#' + o.id + '-' + f.id, raiz).value = f.padrao || ''; }); est.pg = 1; desenhar(true); return; }
+    if (b && b.dataset.acao === 'csv'){ exportar(o, raiz._linhas); return; }
+    const tr = e.target.closest('tr[data-i]');
+    if (tr && o.aoClicar) o.aoClicar(raiz._linhas[+tr.dataset.i - 0] || filtradas()[+tr.dataset.i]);
+  });
+  raiz.addEventListener('keydown', e => { if (e.key === 'Enter'){ const tr = e.target.closest('tr[data-i]'); if (tr && o.aoClicar) o.aoClicar(filtradas()[+tr.dataset.i]); } });
+  desenhar(false);
+  return {definir(id, valor){ est.filtros[id] = valor; $('#' + o.id + '-' + id, raiz).value = valor; est.pg = 1; desenhar(true); }, redesenhar: () => desenhar(false)};
+}
+function exportar(o, linhas){
+  const cols = o.colunas;
+  const cel = v => { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = [cols.map(c => cel(c.rot)).join(',')].concat(linhas.map(l => cols.map(c => cel((c.v || (x => x[c.k]))(l))).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = (o.arquivo || o.id) + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ── gráficos em SVG ── */
+function barras(el, rotulos, series, opc){
+  opc = opc || {};
+  const W = 560, H = 190, mx = 36, mb = 26, mt = 14;
+  const maxV = Math.max(1, ...series.flatMap(s => s.valores.map(v => v || 0)));
+  const bw = (W - mx) / rotulos.length, n = series.length, g = Math.min(26, (bw - 8) / n);
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opc.titulo || '') + '">';
+  [0, .5, 1].forEach(t => { const y = H - mb - (H - mb - mt) * t; svg += '<line x1="' + mx + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e7e8ec"/><text x="' + (mx - 4) + '" y="' + (y + 4) + '" text-anchor="end">' + num(Math.round(maxV * t)) + '</text>'; });
+  rotulos.forEach((r, i) => {
+    series.forEach((s, j) => {
+      const v = s.valores[i] || 0, h = (H - mb - mt) * v / maxV, x = mx + i * bw + (bw - n * g) / 2 + j * g;
+      svg += '<rect x="' + x + '" y="' + (H - mb - h) + '" width="' + (g - 2) + '" height="' + h + '" rx="3" fill="' + s.cor + '"><title>' + esc(mesRot(r) + ' · ' + s.nome + ': ' + num(v)) + '</title></rect>';
+    });
+    svg += '<text x="' + (mx + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + mesRot(r) + '</text>';
+  });
+  el.innerHTML = svg + '</svg>' + '<div class="leg">' + series.map(s => '<span><i style="background:' + s.cor + '"></i>' + esc(s.nome) + '</span>').join('') + '</div>';
+}
+function linhas(el, rotulos, series, opc){
+  opc = opc || {};
+  const vmin = opc.min == null ? 0 : opc.min, vmax = opc.max == null ? 1 : opc.max;
+  const fv = opc.fmt || (v => Math.round(v * 100) + '%');
+  const W = 560, H = 190, mx = 36, mb = 26, mt = 14;
+  const x = i => mx + 24 + (W - mx - 56) * (rotulos.length === 1 ? .5 : i / (rotulos.length - 1));
+  const y = v => H - mb - (H - mb - mt) * Math.min(1, Math.max(0, (v - vmin) / (vmax - vmin)));
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opc.titulo || '') + '">';
+  [vmin, (vmin + vmax) / 2, vmax].forEach(t => svg += '<line x1="' + mx + '" x2="' + W + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#e7e8ec"/><text x="' + (mx - 4) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + fv(t) + '</text>');
+  rotulos.forEach((r, i) => svg += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + mesRot(r) + '</text>');
+  series.forEach(s => {
+    const pts = s.valores.map((v, i) => v == null ? null : [x(i), y(v)]);
+    svg += '<polyline fill="none" stroke="' + s.cor + '" stroke-width="2.5" points="' + pts.filter(Boolean).map(p => p.join(',')).join(' ') + '"/>';
+    pts.forEach((p, i) => { if (p) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="' + s.cor + '"><title>' + esc(mesRot(rotulos[i]) + ' · ' + s.nome + ': ' + fv(s.valores[i])) + '</title></circle>'; });
+  });
+  el.innerHTML = svg + '</svg><div class="leg">' + series.map(s => '<span><i style="background:' + s.cor + '"></i>' + esc(s.nome) + '</span>').join('') + '</div>';
+}
+function miniBarras(meses, m, chave){
+  const vals = D.meses.map(x => (m[x] || [0, 0])[chave || 0]);
+  const mx = Math.max(1, ...vals), w = 100 / vals.length;
+  return '<svg viewBox="0 0 100 28" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true">' +
+    vals.map((v, i) => '<rect x="' + (i * w + 1) + '" y="' + (28 - 26 * v / mx) + '" width="' + (w - 2) + '" height="' + (26 * v / mx) + '" fill="#56c189"/>').join('') + '</svg>';
+}
+
+/* ── gaveta ── */
+let ultimoFoco = null;
+function abrirGaveta(html){
+  ultimoFoco = document.activeElement;
+  const g = $('#gaveta');
+  g.innerHTML = html;
+  g.hidden = false; $('#veu').hidden = false;
+  const fechar = $('[data-fechar]', g); if (fechar) fechar.focus();
+}
+function fecharGaveta(){
+  $('#gaveta').hidden = true; $('#veu').hidden = true;
+  if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+}
+$('#veu').addEventListener('click', fecharGaveta);
+$('#gaveta').addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharGaveta(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fecharGaveta(); });
+
+function serieMensal(m){
+  return '<div class="sec"><h3>PRs com merge e incidentes por mês</h3>' + '<div id="g-mini"></div></div>';
+}
+function tabelaNotasMes(d){
+  const c = x => x.nota == null ? '<span class="sn" title="' + x.n + ' PR(s) com merge">– <small>(' + x.n + ')</small></span>' : pill(x.nota, 1) + ' <small class="sn">(' + x.n + ')</small>';
+  return '<div class="tabela"><table style="min-width:0"><thead><tr><th scope="col">Mês</th><th scope="col">Nota do mês (PRs)</th><th scope="col">Nota acumulada (PRs)</th></tr></thead><tbody>' +
+    D.meses.map(m => '<tr><td>' + mesRot(m) + '</td><td>' + c(d.nota_mes[m] || {n: 0, nota: null}) + '</td><td>' + c(d.nota_acum[m] || {n: 0, nota: null}) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="sub">Notas automáticas (correção, testes e escopo) com as mesmas âncoras; abaixo de ' + D.meta.min_prs + ' PRs com merge não há nota. A leitura profunda não entra no mês.</p>';
+}
+function gavetaDev(d){
+  const dimensoes = DIMS.map(k => {
+    const n = d.notas[k];
+    return '<div class="barra-nota"><span>' + ROT[k] + '</span><div class="tr" title="' + esc(d.base[k] || '') + '"><span style="width:' + (n == null ? 0 : n * 20) + '%;background:' + (n == null ? '#ceced2' : COR_NOTA[Math.round(n)]) + '"></span></div><b>' + (n == null ? '–' : dec(n, 1)) + '</b></div>' +
+      '<div class="sub" style="margin:-4px 0 4px 0">' + esc(d.base[k] || '') + '</div>';
+  }).join('');
+  const prob = d.problemas.length ? '<ul>' + d.problemas.map(p => '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.repo + '#' + p.number) + '</a> · ' + esc(p.title) + '<br><span class="sub">' + esc(p.motivos.join('; ')) + '</span></li>').join('') + '</ul>' : '<p class="sub">Nenhum PR com revert, bug apontado ou correção às pressas.</p>';
+  abrirGaveta('<header><div><h2 id="g-titulo">' + esc(d.login) + '</h2><span class="tag">' + esc(d.time) + '</span> ' + (d.insuficiente ? '<span class="tag alerta">amostra insuficiente</span>' : '<span class="tag ok">nota geral ' + dec(d.nota, 1) + ' · cobre ' + d.cobertura + '% dos pesos</span>') + '</div><button class="btn" data-fechar aria-label="Fechar">✕</button></header>' +
+    (d.insuficiente ? '<p class="sub">Menos de ' + D.meta.min_prs + ' PRs com merge na janela: sem nota, só evidência.</p>' : '<div class="sec"><h3>Notas</h3>' + dimensoes + '<p class="sub">Revisão e colaboração não entra na nota (peso 0): a revisão é cada vez mais automática.</p></div>') +
+    '<div class="sec"><h3>Nota mês a mês</h3><div id="g-dev-nota"></div>' + tabelaNotasMes(d) + '</div>' +
+    '<div class="sec"><h3>PRs com merge por mês</h3>' + miniBarras(D.meses, d.meses, 0) + '<div class="leg"><span>' + D.meses.map(mesRot).join(' · ') + '</span></div></div>' +
+    '<div class="sec"><h3>Contexto (sem nota)</h3><dl class="dados">' +
+    '<div><dt>PRs sem incidente</dt><dd>' + num(d.limpos) + ' de ' + num(d.prs_merged) + ' · confiança pelo volume: ' + esc(d.confianca) + '</dd></div>' +
+    '<div><dt>Threads de revisão resolvidas (só contexto, peso 0)</dt><dd>' + pct(d.threads_resolvidas) + ' de ' + num(d.threads) + '</dd></div>' +
+    '<div><dt>PRs com merge / fechados / abertos</dt><dd>' + num(d.prs_merged) + ' / ' + num(d.prs_fechados) + ' / ' + num(d.prs_abertos) + '</dd></div>' +
+    '<div><dt>Abertos há mais de 14 dias</dt><dd>' + num(d.abertos_14d) + '</dd></div>' +
+    '<div><dt>Mediana até o merge</dt><dd>' + horas(d.ttm_h) + '</dd></div>' +
+    '<div><dt>Tamanho vs. mediana do repositório</dt><dd>' + (d.tamanho_vs_repo == null ? '–' : dec(d.tamanho_vs_repo, 2) + 'x') + '</dd></div>' +
+    '<div><dt>PRs com coautoria de IA</dt><dd>' + pct(d.ia) + '</dd></div>' +
+    '<div><dt>Revisões em PRs de outros</dt><dd>' + num(d.revisoes_feitas) + ' (' + num(d.revisoes_substantivas) + ' com substância)</dd></div>' +
+    '<div><dt>Incidentes / correções às pressas</dt><dd>' + num(d.incidentes) + ' / ' + num(d.hotfix) + '</dd></div>' +
+    '<div><dt>Repositórios</dt><dd>' + num(d.repos.length) + '</dd></div></dl></div>' +
+    '<div class="sec"><h3>PRs com problema</h3>' + prob + '</div>' +
+    '<p class="sub">Feedback e plano de desenvolvimento, nunca critério único de promoção, desligamento ou remuneração. O relatório completo está no arquivo do dev (.md).</p>');
+  const ms = D.meses;
+  linhas($('#g-dev-nota'), ms, [{nome: 'Nota do mês', valores: ms.map(m => (d.nota_mes[m] || {}).nota), cor: '#01ab7d'}, {nome: 'Nota acumulada', valores: ms.map(m => (d.nota_acum[m] || {}).nota), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota mês a mês de ' + d.login});
+}
+function gavetaRepo(r){
+  abrirGaveta('<header><div><h2 id="g-titulo">' + esc(r.nome) + '</h2>' + (r.ci_visivel ? '<span class="tag ok">CI visível</span>' : '<span class="tag alerta">sem CI visível</span>') + '</div><button class="btn" data-fechar aria-label="Fechar">✕</button></header>' +
+    '<div class="sec"><h3>PRs com merge por mês</h3>' + miniBarras(D.meses, r.meses, 0) + '<div class="leg"><span>' + D.meses.map(mesRot).join(' · ') + '</span></div></div>' +
+    '<div class="sec"><h3>Indicadores</h3><dl class="dados">' +
+    '<div><dt>PRs com merge</dt><dd>' + num(r.prs_merged) + '</dd></div><div><dt>Autores</dt><dd>' + num(r.autores) + '</dd></div>' +
+    '<div><dt>Reverts</dt><dd>' + num(r.reverts) + '</dd></div><div><dt>Correções às pressas</dt><dd>' + num(r.hotfix) + '</dd></div>' +
+    '<div><dt>Incidentes</dt><dd>' + num(r.incidentes) + '</dd></div><div><dt>PRs de código com teste</dt><dd>' + pct(r.codigo_com_teste) + '</dd></div>' +
+    '<div><dt>CI verde na 1ª execução</dt><dd>' + pct(r.ci_verde) + '</dd></div><div><dt>Mediana até o merge</dt><dd>' + horas(r.ttm_mediana_h) + '</dd></div>' +
+    '<div><dt>Mediana de linhas</dt><dd>' + num(r.tamanho_mediana) + '</dd></div><div><dt>Abertos / fechados sem merge</dt><dd>' + num(r.prs_abertos) + ' / ' + num(r.prs_fechados) + '</dd></div></dl></div>' +
+    '<p class="sub"><a href="https://github.com/' + esc(r.nome) + '/pulls" target="_blank" rel="noopener noreferrer">Abrir os PRs no GitHub</a></p>');
+}
+
+/* ── visão geral ── */
+function visaoGeral(){
+  const o = D.org;
+  const k = (rot, val, sub, alerta) => '<div class="card kpi' + (alerta ? ' alerta' : '') + '"><div class="rot">' + rot + '</div><div class="val">' + val + '</div><div class="sub">' + sub + '</div></div>';
+  $('#kpis').innerHTML =
+    k('PRs com merge', num(o.prs_merged), num(o.prs_fechados) + ' fechados sem merge · ' + num(o.prs_abertos) + ' abertos') +
+    k('Devs', num(D.devs.length), num(o.devs_avaliados) + ' com nota · ' + num(D.devs.length - o.devs_avaliados) + ' com amostra insuficiente') +
+    k('Repositórios', num(D.repos.length), 'com PR na janela') +
+    k('Incidentes', num(o.incidentes), num(o.reverts) + ' reverts · bugs que citam o PR', o.incidentes > 0) +
+    k('Correções às pressas', num(o.hotfix), pct(o.prs_merged ? o.hotfix / o.prs_merged : null) + ' dos PRs com merge') +
+    k('PRs de código com teste', pct(o.codigo_com_teste), 'entre os PRs que mudam código') +
+    k('CI verde na 1ª execução', pct(o.ci_verde), 'repositórios com CI visível') +
+    k('Mediana até o merge', horas(o.ttm_mediana_h), 'da abertura ao merge');
+  const ms = D.mes.map(x => x.mes);
+  barras($('#g-prs'), ms, [{nome: 'PRs com merge', valores: D.mes.map(x => x.prs_merged), cor: '#01ab7d'}], {titulo: 'PRs com merge por mês'});
+  barras($('#g-inc'), ms, [{nome: 'Incidentes', valores: D.mes.map(x => x.incidentes), cor: '#d83143'}, {nome: 'Correções às pressas', valores: D.mes.map(x => x.hotfix), cor: '#ffc700'}], {titulo: 'Incidentes por mês'});
+  linhas($('#g-qual'), ms, [{nome: 'PRs de código com teste', valores: D.mes.map(x => x.codigo_com_teste), cor: '#01ab7d'}, {nome: 'CI verde na 1ª execução', valores: D.mes.map(x => x.ci_verde), cor: '#0182ab'}], {titulo: 'Qualidade por mês'});
+  linhas($('#g-nota'), ms, [{nome: 'Nota média do mês', valores: D.nota_media_mes.map(x => x.nota), cor: '#01ab7d'}, {nome: 'Nota média acumulada', valores: D.nota_media_mes.map(x => x.acum), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota média dos devs por mês'});
+  const av = D.devs.filter(d => !d.insuficiente);
+  $('#dist').innerHTML = av.length ? DIMS.map(dm => {
+    const c = {1:0,2:0,3:0,4:0,5:0,x:0};
+    av.forEach(d => { const n = d.notas[dm]; if (n == null) c.x++; else c[Math.round(n)]++; });
+    const seg = [1,2,3,4,5].map(n => c[n] ? '<span style="width:' + (100 * c[n] / av.length) + '%;background:' + COR_NOTA[n] + '" title="nota ' + n + ': ' + c[n] + ' devs"></span>' : '').join('') + (c.x ? '<span style="width:' + (100 * c.x / av.length) + '%;background:#ceced2" title="sem evidência: ' + c.x + ' devs"></span>' : '');
+    const media = av.filter(d => d.notas[dm] != null);
+    return '<div class="dist"><span>' + ROT[dm] + '</span><div class="fita">' + seg + '</div><b>' + (media.length ? dec(media.reduce((a, d) => a + d.notas[dm], 0) / media.length, 1) : '–') + '</b></div>';
+  }).join('') + '<div class="leg">' + [1,2,3,4,5].map(n => '<span><i style="background:' + COR_NOTA[n] + '"></i>nota ' + n + '</span>').join('') + '<span><i style="background:#ceced2"></i>sem evidência</span></div>' : '<p class="vazio">Nenhum dev com 5 ou mais PRs com merge.</p>';
+  const top = D.repos.filter(r => r.incidentes > 0).sort((a, b) => b.incidentes - a.incidentes || b.prs_merged - a.prs_merged).slice(0, 8);
+  $('#atencao').innerHTML = top.length ? '<div class="tabela"><table><thead><tr><th scope="col">Repositório</th><th scope="col">PRs</th><th scope="col">Incidentes</th><th scope="col">Às pressas</th></tr></thead><tbody>' +
+    top.map(r => '<tr><td>' + esc(r.nome) + '</td><td>' + num(r.prs_merged) + '</td><td>' + num(r.incidentes) + '</td><td>' + num(r.hotfix) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="vazio">Nenhum repositório com incidente na janela.</p>';
+  const pad = [];
+  const semCI = D.repos.filter(r => r.prs_merged >= 5 && !r.ci_visivel);
+  if (semCI.length) pad.push('<li><b>' + semCI.length + '</b> repositório(s) com 5 ou mais PRs e sem resultado de CI visível: ' + semCI.slice(0, 5).map(r => esc(r.nome)).join(', ') + (semCI.length > 5 ? '…' : '') + '.</li>');
+  const poucosTestes = av.filter(d => d.notas.testes != null && d.notas.testes <= 2).length;
+  if (av.length && poucosTestes / av.length >= .3) pad.push('<li><b>' + poucosTestes + '</b> de ' + av.length + ' devs têm nota de testes 2 ou menos: pede regra de CI ou item no template de PR.</li>');
+  const sem = D.devs.filter(d => d.time === 'sem time').length;
+  if (sem) pad.push('<li><b>' + sem + '</b> dev(s) sem time definido: a visão por time fica incompleta (use <code>--times arquivo.json</code>).</li>');
+  const hf = o.prs_merged ? o.hotfix / o.prs_merged : 0;
+  if (hf > .05) pad.push('<li>' + pct(hf) + ' dos PRs com merge tiveram correção às pressas em até 7 dias.</li>');
+  $('#padroes').innerHTML = pad.length ? '<ul>' + pad.join('') + '</ul>' : '<p class="vazio">Nenhum ponto de atenção automático.</p>';
+}
+
+/* ── devs ── */
+let tabDevs, tabRepos, tabMeses, cartoesTimes;
+function montarDevs(){
+  const times = [...new Set(D.devs.map(d => d.time))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const nota = d => d.nota;
+  tabDevs = criarTabela({
+    id: 'devs', aba: 'devs', mount: '#t-devs', legenda: 'Devs com PRs, incidentes e notas', busca: 'Login do dev', chavesBusca: ['login'], linhas: D.devs,
+    ordem: D.meta.ranking ? {k: 'nota', d: 'desc'} : {k: 'login', d: 'asc'},
+    filtros: [
+      {id: 'time', rot: 'Time', padrao: '', opcoes: [['', 'Todos']].concat(times.map(t => [t, t])), testa: (l, v) => l.time === v},
+      {id: 'avaliacao', rot: 'Avaliação', padrao: '', opcoes: [['', 'Todos'], ['com', 'Com nota'], ['sem', 'Amostra insuficiente']], testa: (l, v) => v === 'com' ? !l.insuficiente : l.insuficiente},
+      {id: 'nota', rot: 'Nota geral', padrao: '', opcoes: [['', 'Qualquer'], ['4', '4 ou mais'], ['3', '3 ou mais'], ['menor3', 'Menos de 3']], testa: (l, v) => l.nota != null && (v === 'menor3' ? l.nota < 3 : l.nota >= +v)},
+      {id: 'incidente', rot: 'Incidentes', padrao: '', opcoes: [['', 'Todos'], ['sim', 'Com incidente'], ['nao', 'Sem incidente']], testa: (l, v) => v === 'sim' ? l.incidentes > 0 : l.incidentes === 0}
+    ],
+    colunas: [
+      {k: 'login', rot: 'Dev', txt: true, h: l => '<b>' + esc(l.login) + '</b>' + (l.insuficiente ? ' <span class="tag alerta">amostra insuficiente</span>' : '')},
+      {k: 'time', rot: 'Time', txt: true, h: l => esc(l.time)},
+      {k: 'prs_merged', rot: 'PRs'}, {k: 'incidentes', rot: 'Incid.'}, {k: 'hotfix', rot: 'Às pressas'},
+      {k: 'nota', rot: 'Nota geral', h: l => pill(l.nota)}
+    ].concat(DIMS.map(dm => ({k: dm, rot: CURTO[dm], v: l => l.notas[dm], h: l => pill(l.notas[dm], 1)}))),
+    aoClicar: gavetaDev, arquivo: 'devs'
+  });
+}
+
+/* ── times (cartões) ── */
+function montarTimes(){
+  const est = {q: '', ord: 'prs_merged', ocultar: false, pg: 1, tam: 12};
+  const salvo = lerHash();
+  if (salvo.aba === 'times'){ const p = salvo.p; if (p.has('q')) est.q = p.get('q'); if (p.has('ord')) est.ord = p.get('ord'); if (p.get('sem') === '1') est.ocultar = true; if (p.has('pg')) est.pg = Math.max(1, +p.get('pg') || 1); }
+  $('#b-times').innerHTML = '<div class="campo"><label for="tq">Buscar time</label><input type="search" id="tq" placeholder="Nome do time"></div>' +
+    '<div class="campo"><label for="tord">Ordenar por</label><select id="tord"><option value="nome">Nome</option><option value="prs_merged">PRs com merge</option><option value="incidentes">Incidentes</option><option value="nota_media">Nota média</option><option value="devs">Número de devs</option></select></div>' +
+    '<div class="campo"><label for="tsem">Sem time</label><select id="tsem"><option value="">Mostrar</option><option value="1">Ocultar</option></select></div>';
+  $('#tq').value = est.q; $('#tord').value = est.ord; $('#tsem').value = est.ocultar ? '1' : '';
+  function desenhar(salvar){
+    let r = D.times.filter(t => (!est.q || t.nome.toLowerCase().includes(est.q.toLowerCase())) && !(est.ocultar && t.nome === 'sem time'));
+    r.sort((a, b) => est.ord === 'nome' ? a.nome.localeCompare(b.nome, 'pt-BR') : (b[est.ord] == null) - (a[est.ord] == null) || (b[est.ord] || 0) - (a[est.ord] || 0));
+    const pags = Math.max(1, Math.ceil(r.length / est.tam)); est.pg = Math.min(est.pg, pags);
+    const fatia = r.slice((est.pg - 1) * est.tam, est.pg * est.tam);
+    $('#c-times').innerHTML = fatia.length ? fatia.map(t => '<article class="card time" tabindex="0" data-time="' + esc(t.nome) + '" aria-label="Time ' + esc(t.nome) + ': ver devs"><h3><span>' + esc(t.nome) + '</span>' + (t.incidentes ? '<span class="tag alerta">' + t.incidentes + ' incid.</span>' : '<span class="tag ok">sem incidente</span>') + '</h3>' +
+      '<div class="sub">' + num(t.devs) + ' dev(s) · ' + num(t.devs_avaliados) + ' com nota</div>' + miniBarras(D.meses, t.meses, 0) +
+      '<div class="metricas"><div><b>' + num(t.prs_merged) + '</b><span>PRs com merge</span></div><div><b>' + pct(t.codigo_com_teste) + '</b><span>com teste</span></div><div><b>' + (t.nota_media == null ? '–' : dec(t.nota_media, 1)) + '</b><span>nota média</span></div></div>' +
+      '<div class="sub">CI verde ' + pct(t.ci_verde) + ' · merge em ' + horas(t.ttm_mediana_h) + '</div></article>').join('') : '<p class="vazio">Nenhum time encontrado.</p>';
+    $('#p-times').innerHTML = '<span>' + num(r.length) + ' time(s)</span><span class="nums"><button class="btn" data-pg="' + (est.pg - 1) + '" ' + (est.pg === 1 ? 'disabled' : '') + ' aria-label="Página anterior">‹</button><span>página ' + est.pg + ' de ' + pags + '</span><button class="btn" data-pg="' + (est.pg + 1) + '" ' + (est.pg === pags ? 'disabled' : '') + ' aria-label="Próxima página">›</button></span>';
+    if (salvar && abaAtual === 'times'){ const p = new URLSearchParams(); if (est.q) p.set('q', est.q); if (est.ord !== 'prs_merged') p.set('ord', est.ord); if (est.ocultar) p.set('sem', '1'); if (est.pg > 1) p.set('pg', est.pg); gravarHash('times', p); }
+  }
+  $('#tq').addEventListener('input', e => { est.q = e.target.value; est.pg = 1; desenhar(true); });
+  $('#tord').addEventListener('change', e => { est.ord = e.target.value; est.pg = 1; desenhar(true); });
+  $('#tsem').addEventListener('change', e => { est.ocultar = e.target.value === '1'; est.pg = 1; desenhar(true); });
+  $('#p-times').addEventListener('click', e => { const b = e.target.closest('button[data-pg]'); if (b){ est.pg = +b.dataset.pg; desenhar(true); } });
+  const abrir = el => { const c = el.closest('[data-time]'); if (c){ irPara('devs'); tabDevs.definir('time', c.dataset.time); } };
+  $('#c-times').addEventListener('click', e => abrir(e.target));
+  $('#c-times').addEventListener('keydown', e => { if (e.key === 'Enter') abrir(e.target); });
+  desenhar(false);
+}
+
+/* ── repositórios ── */
+function montarRepos(){
+  tabRepos = criarTabela({
+    id: 'repos', aba: 'repos', mount: '#t-repos', legenda: 'Repositórios com PRs e incidentes', busca: 'Nome do repositório', chavesBusca: ['nome'], linhas: D.repos,
+    ordem: {k: 'prs_merged', d: 'desc'},
+    filtros: [
+      {id: 'incidente', rot: 'Incidentes', padrao: '', opcoes: [['', 'Todos'], ['sim', 'Com incidente'], ['nao', 'Sem incidente']], testa: (l, v) => v === 'sim' ? l.incidentes > 0 : l.incidentes === 0},
+      {id: 'ci', rot: 'CI', padrao: '', opcoes: [['', 'Todos'], ['sim', 'CI visível'], ['nao', 'Sem CI visível']], testa: (l, v) => v === 'sim' ? l.ci_visivel : !l.ci_visivel},
+      {id: 'volume', rot: 'Volume', padrao: '', opcoes: [['', 'Todos'], ['5', '5 ou mais PRs'], ['20', '20 ou mais PRs'], ['100', '100 ou mais PRs']], testa: (l, v) => l.prs_merged >= +v}
+    ],
+    colunas: [
+      {k: 'nome', rot: 'Repositório', txt: true, h: l => '<b>' + esc(l.nome) + '</b>' + (l.ci_visivel ? '' : ' <span class="tag">sem CI visível</span>')},
+      {k: 'prs_merged', rot: 'PRs com merge'}, {k: 'autores', rot: 'Autores'}, {k: 'reverts', rot: 'Reverts'}, {k: 'hotfix', rot: 'Às pressas'}, {k: 'incidentes', rot: 'Incidentes'},
+      {k: 'codigo_com_teste', rot: 'Com teste', h: l => pct(l.codigo_com_teste)}, {k: 'ci_verde', rot: 'CI verde', h: l => pct(l.ci_verde)},
+      {k: 'ttm_mediana_h', rot: 'Até o merge', h: l => horas(l.ttm_mediana_h)}, {k: 'tamanho_mediana', rot: 'Linhas (mediana)'}
+    ],
+    aoClicar: gavetaRepo, arquivo: 'repositorios'
+  });
+}
+
+/* ── mês a mês ── */
+function montarMeses(){
+  const sel = {grupo: 'devs', metrica: '0'};
+  const salvo = lerHash();
+  if (salvo.aba === 'meses'){ const g = salvo.p.get('grupo'); if (['devs','repos','times'].includes(g)) sel.grupo = g; if (['0','1','nm','na'].includes(salvo.p.get('metrica'))) sel.metrica = salvo.p.get('metrica'); }
+  $('#b-meses').innerHTML = '<div class="campo"><label for="mg">Agrupar por</label><select id="mg"><option value="devs">Dev</option><option value="repos">Repositório</option><option value="times">Time</option></select></div>' +
+    '<div class="campo"><label for="mm">Métrica</label><select id="mm"><option value="0">PRs com merge</option><option value="1">Incidentes</option><option value="nm">Nota do mês</option><option value="na">Nota acumulada até o mês</option></select></div>';
+  $('#mg').value = sel.grupo; $('#mm').value = sel.metrica;
+  function montar(){
+    const fonte = sel.grupo === 'devs' ? D.devs.map(d => ({nome: d.login, meses: d.meses})) : sel.grupo === 'repos' ? D.repos.map(r => ({nome: r.nome, meses: r.meses})) : D.times.map(t => ({nome: t.nome, meses: t.meses}));
+    if (sel.grupo === 'repos' && /^n[ma]$/.test(sel.metrica)){ sel.metrica = '0'; $('#mm').value = '0'; }
+    const nota = /^n[ma]$/.test(sel.metrica);
+    if (nota){
+      const chave = sel.metrica === 'nm' ? 'nota_mes' : 'nota_acum';
+      const fnt = sel.grupo === 'devs' ? D.devs.map(d => ({nome: d.login, m: d[chave], geral: d.nota})) : D.times.map(t => ({nome: t.nome, m: t.nota_mes, geral: t.nota_media}));
+      const ls = fnt.map(f => { const o = {nome: f.nome, total: f.geral}; D.meses.forEach(m => { const c = (f.m || {})[m] || {n: 0, nota: null, devs: 0}; o[m] = c.nota; o[m + '__n'] = c.n != null ? c.n : c.devs; }); return o; });
+      tabMeses = criarTabela({
+        id: 'meses', aba: 'meses', mount: '#t-meses', legenda: 'Notas por mês', busca: 'Buscar', chavesBusca: ['nome'], linhas: ls, ordem: D.meta.ranking ? {k: 'total', d: 'desc'} : {k: 'nome', d: 'asc'},
+        colunas: [{k: 'nome', rot: sel.grupo === 'devs' ? 'Dev' : 'Time', txt: true, h: l => '<b>' + esc(l.nome) + '</b>'}]
+          .concat(D.meses.map(m => ({k: m, rot: mesRot(m), h: l => l[m] == null ? '<span class="sn" title="' + l[m + '__n'] + (sel.grupo === 'devs' ? ' PR(s) com merge' : ' dev(s) com nota') + '">– <small>(' + l[m + '__n'] + ')</small></span>' : pill(l[m], 1) + ' <small class="sn">(' + l[m + '__n'] + ')</small>'})))
+          .concat([{k: 'total', rot: sel.grupo === 'devs' ? 'Nota geral' : 'Nota média', h: l => pill(l.total, 1)}]),
+        arquivo: 'notas-mes-' + sel.grupo
+      });
+      return;
+    }
+    const i = +sel.metrica;
+    const linhas = fonte.map(f => { const o = {nome: f.nome, total: 0}; D.meses.forEach(m => { const v = (f.meses[m] || [0, 0])[i]; o[m] = v; o.total += v; }); return o; });
+    const maxCel = Math.max(1, ...linhas.flatMap(l => D.meses.map(m => l[m])));
+    const cor = v => { if (!v) return ''; const a = Math.min(1, v / maxCel); return ' style="background:' + (i ? 'rgba(216,49,67,' : 'rgba(1,171,125,') + (0.12 + 0.55 * a).toFixed(2) + ')"'; };
+    tabMeses = criarTabela({
+      id: 'meses', aba: 'meses', mount: '#t-meses', legenda: 'Valores por mês', busca: 'Buscar', chavesBusca: ['nome'], linhas: linhas, ordem: {k: 'total', d: 'desc'},
+      colunas: [{k: 'nome', rot: sel.grupo === 'devs' ? 'Dev' : sel.grupo === 'repos' ? 'Repositório' : 'Time', txt: true, h: l => '<b>' + esc(l.nome) + '</b>'}]
+        .concat(D.meses.map(m => ({k: m, rot: mesRot(m), h: l => '<span class="calor"' + cor(l[m]) + '>' + num(l[m]) + '</span>'})))
+        .concat([{k: 'total', rot: 'Total', h: l => '<b>' + num(l.total) + '</b>'}]),
+      arquivo: 'mes-a-mes-' + sel.grupo
+    });
+  }
+  const mudou = () => { if (abaAtual === 'meses'){ gravarHash('meses', new URLSearchParams({grupo: sel.grupo, metrica: sel.metrica})); } montar(); };
+  $('#mg').addEventListener('change', e => { sel.grupo = e.target.value; mudou(); });
+  $('#mm').addEventListener('change', e => { sel.metrica = e.target.value; mudou(); });
+  montar();
+}
+
+/* ── abas ── */
+const ABAS = [['visao', 'Visão geral'], ['devs', 'Por dev'], ['times', 'Por time'], ['repos', 'Por repositório'], ['meses', 'Mês a mês']];
+function irPara(aba, manter){
+  if (!ABAS.some(a => a[0] === aba)) aba = 'visao';
+  abaAtual = aba;
+  ABAS.forEach(a => { $('#' + a[0]).hidden = a[0] !== aba; });
+  document.querySelectorAll('#abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
+  if (!manter) gravarHash(aba, new URLSearchParams());
+  window.scrollTo(0, 0);
+}
+function iniciar(){
+  const m = D.meta;
+  document.title = 'Avaliação de PRs · ' + m.origem + ' · ' + m.desde + ' a ' + m.ate;
+  $('#titulo').textContent = 'Avaliação de PRs · ' + m.origem;
+  $('#subtitulo').textContent = 'Janela de ' + m.desde + ' a ' + m.ate + ' · gerado em ' + m.gerado + (m.anonimizado ? ' · nomes anonimizados' : '');
+  $('#aviso').textContent = 'Feedback e processo, nunca critério único de promoção, desligamento ou remuneração. Notas de 1 a 5 em escala contínua, por taxa e com peso pelo volume (poucos PRs se aproximam da média). Nota só com ' + m.min_prs + ' ou mais PRs com merge; meses com poucos PRs variam muito. Sem ranking de pessoas' + (m.ranking ? ' (exceto ordenação por nota, pedida com --ranking)' : '') + '. Método e limites em metodo.md.';
+  $('#rodape').textContent = 'cp-operation-devreview ' + m.versao + ' · dados somente leitura do GitHub · este arquivo é local e não carrega nenhum recurso externo.';
+  $('#abas').innerHTML = ABAS.map(a => '<button role="tab" type="button" data-aba="' + a[0] + '" aria-selected="false">' + a[1] + '</button>').join('');
+  $('#abas').addEventListener('click', e => { const b = e.target.closest('button[data-aba]'); if (b) irPara(b.dataset.aba); });
+  const inicial = lerHash().aba;
+  abaAtual = ABAS.some(a => a[0] === inicial) ? inicial : 'visao';
+  visaoGeral(); montarDevs(); montarTimes(); montarRepos(); montarMeses();
+  irPara(abaAtual, true);
+  const h = lerHash();
+  if (h.p.has('dev')){ const d = D.devs.find(x => x.login === h.p.get('dev')); if (d) gavetaDev(d); }
+  if (h.p.has('repo')){ const r = D.repos.find(x => x.nome === h.p.get('repo')); if (r) gavetaRepo(r); }
+  window.addEventListener('hashchange', () => { const h = lerHash().aba; if (h !== abaAtual) irPara(h, true); });
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

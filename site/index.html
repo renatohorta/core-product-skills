@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Product Skills · RUP para o seu agente de código</title>
+<meta name="description" content="18 skills que levam o RUP para o Claude Code, o Kiro e o Hermes: da ideia à entrega revisada, com testes que valem e documentação viva no repositório. Código aberto, sem chave de API.">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Core Product Skills · RUP para o seu agente de código">
+<meta property="og:description" content="18 skills que conduzem o seu agente da ideia à entrega revisada, com evidência em vez de promessa. MIT, Python puro, sem chave de API.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Core Product Skills">
+<meta name="twitter:description" content="Processo de engenharia de verdade para o seu agente de código.">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#conteudo" data-k="skip">Ir para o conteúdo</a>
+
+<header class="topo">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Core Product Skills"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#34d399"/><path d="M9 11l5 5-5 5M17 21h7" fill="none" stroke="#04130d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Core Product Skills</span></a>
+    <nav aria-label="Seções" class="menu">
+      <a href="#como" data-k="nav.how">Como funciona</a>
+      <a href="#pipeline" data-k="nav.pipeline">Pipeline</a>
+      <a href="#skills" data-k="nav.skills">Skills</a>
+      <a href="#instalar" data-k="nav.install">Instalar</a>
+      <a href="#faq" data-k="nav.faq">FAQ</a>
+    </nav>
+    <div class="acoes">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="pt-BR" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn mini" href="https://github.com/renatohorta/core-product-skills">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow" data-k="hero.eyebrow">Código aberto · MIT · Claude Code, Kiro e Hermes</p>
+    <h1 data-k="hero.title">Seu agente de código, com processo de engenharia de verdade.</h1>
+    <p class="lead" data-k="hero.lead">Core Product Skills leva o RUP para dentro do agente que você já usa. Da primeira conversa até a entrega revisada, cada etapa deixa um documento validado no seu repositório, e nada é aprovado sem evidência.</p>
+    <div class="ctas">
+      <a class="btn" href="#instalar" data-k="hero.cta1">Instalar em 1 minuto</a>
+      <a class="btn ghost" href="https://github.com/renatohorta/core-product-skills" data-k="hero.cta2">Ver no GitHub</a>
+    </div>
+    <ul class="fatos" aria-label="Números do projeto">
+      <li><b data-fact="skills">18</b><span data-k="fact.skills">skills</span></li>
+      <li><b data-fact="disciplines">9</b><span data-k="fact.disciplines">disciplinas RUP</span></li>
+      <li><b data-fact="roles">21</b><span data-k="fact.roles">papéis</span></li>
+      <li><b>700+</b><span data-k="fact.tests">testes automatizados</span></li>
+      <li><b>0</b><span data-k="fact.deps">dependências e chaves de API</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="claro" aria-labelledby="h-problema">
+  <div class="wrap">
+    <h2 id="h-problema" data-k="problem.title">Agentes escrevem código depressa. O processo é o que some.</h2>
+    <div class="grid4">
+      <article class="card"><h3 data-k="problem.1.t">Requisitos na conversa</h3><p data-k="problem.1.p">O que foi combinado fica no chat e morre com a sessão. Na próxima, o agente recomeça do zero.</p></article>
+      <article class="card"><h3 data-k="problem.2.t">Testes que não provam nada</h3><p data-k="problem.2.p"><code>assert True</code> passa, a cobertura sobe e o bug continua lá.</p></article>
+      <article class="card"><h3 data-k="problem.3.t">Correção sem causa raiz</h3><p data-k="problem.3.p">O sintoma some, a causa fica, e o mesmo bug volta em outra tela.</p></article>
+      <article class="card"><h3 data-k="problem.4.t">Decisões sem registro</h3><p data-k="problem.4.p">Meses depois ninguém sabe por que o sistema é do jeito que é.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="como" aria-labelledby="h-como">
+  <div class="wrap">
+    <h2 id="h-como" data-k="how.title">O agente continua sendo o modelo. A skill cuida do processo.</h2>
+    <p class="sub" data-k="how.sub">Nenhuma skill chama modelo. Elas entregam o roteiro, validam o que o seu agente escreveu e gravam o resultado.</p>
+    <ol class="passos">
+      <li><span class="n">1</span><h3 data-k="how.1.t">Pacote de trabalho</h3><p data-k="how.1.p">O script imprime os papéis, os artefatos exigidos e o contexto que já está registrado no projeto.</p></li>
+      <li><span class="n">2</span><h3 data-k="how.2.t">O agente escreve</h3><p data-k="how.2.p">Seu agente, com a conversa e o código que já conhece, redige o documento no formato pedido.</p></li>
+      <li><span class="n">3</span><h3 data-k="how.3.t">Validação e registro</h3><p data-k="how.3.p">O script confere cada seção, recusa o que está incompleto e grava em <code>.context/</code> com um log.</p></li>
+    </ol>
+    <pre class="term" aria-label="Exemplo de uso"><code>$ cp-build --start TK-012     <span class="c"># pacote: cartão, critérios, regras de TDD</span>
+  ... o agente escreve o teste, vê falhar, implementa, vê passar ...
+$ cp-build --finish TK-012 --delivery entrega.md
+<span class="r">Delivery rejected:</span> TK-012 tests/test_login.py::test_ok has no red evidence</code></pre>
+  </div>
+</section>
+
+<section id="pipeline" class="escuro" aria-labelledby="h-pipe">
+  <div class="wrap">
+    <h2 id="h-pipe" data-k="pipe.title">Da ideia à entrega, em etapas que deixam rastro.</h2>
+    <p class="sub" data-k="pipe.sub">Você descreve o que quer em linguagem natural. O orquestrador escolhe a skill certa e segue a cadeia, parando só onde precisa de você.</p>
+    <ol class="trilho">
+      <li><b>cp-discover</b><span data-k="pipe.1">Conversa guiada: problema, usuários, metas, o que fica de fora. Você confirma antes de gravar.</span></li>
+      <li><b>cp-requirements</b><span data-k="pipe.2">Visão, casos de uso, requisitos suplementares e glossário.</span></li>
+      <li><b>cp-backlog</b><span data-k="pipe.3">Épicos, histórias e tarefas com critérios rastreáveis. Você confirma os cartões.</span></li>
+      <li><b>cp-build</b><span data-k="pipe.4">TDD de verdade: teste vermelho primeiro, depois verde, com a evidência registrada.</span></li>
+      <li><b>cp-review</b><span data-k="pipe.5">Dois vereditos: entregou o que o cartão pede? A qualidade está boa?</span></li>
+      <li><b>cp-debug</b><span data-k="pipe.6">Bug: reproduz, teste de regressão, causa raiz com evidência, só então o conserto.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="claro" aria-labelledby="h-prova">
+  <div class="wrap">
+    <h2 id="h-prova" data-k="proof.title">Evidência, não promessa.</h2>
+    <div class="grid2">
+      <article class="card"><h3 data-k="proof.1.t">A entrega é recusada sem prova</h3><p data-k="proof.1.p">Teste trivial, sem vínculo com um critério ou sem evidência de falha antes da correção: rejeitado. A entrega precisa trazer comando, resultado e commit da execução verde.</p></article>
+      <article class="card"><h3 data-k="proof.2.t">“Não consegui verificar” nunca vira aprovação</h3><p data-k="proof.2.p">A revisão separa spec e qualidade. O que o revisor não pôde checar fica registrado como pergunta em aberto.</p></article>
+      <article class="card"><h3 data-k="proof.3.t">Testes que pegam bug</h3><p data-k="proof.3.p">A auditoria com mutação mede se os testes notam uma linha errada. Num projeto real, 96% de cobertura de linhas pegou só 76% dos mutantes.</p></article>
+      <article class="card"><h3 data-k="proof.4.t">Nenhum módulo sem veredito</h3><p data-k="proof.4.p">Auditoria de testes e de segurança têm fechamento: cada módulo é auditado, dispensado com motivo, bloqueado ou aparece como nunca auditado.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="skills" aria-labelledby="h-skills">
+  <div class="wrap">
+    <h2 id="h-skills"><span data-fact="skills">18</span> <span data-k="skills.title">skills, uma instalação.</span></h2>
+    <h3 class="grupo"><span data-k="skills.exec">Execução</span> (<span data-fact="execution-skills">9</span>)</h3>
+    <ul class="grid3 skills">
+      <li><code>cp-context</code><span data-k="s.context">Autoriza e prepara a pasta <code>.context/</code> do projeto.</span></li>
+      <li><code>cp-discover</code><span data-k="s.discover">Conversa de descoberta antes de construir.</span></li>
+      <li><code>cp-backlog</code><span data-k="s.backlog">Épicos, histórias, tarefas, releases, roadmap e quadro.</span></li>
+      <li><code>cp-build</code><span data-k="s.build">Implementa uma tarefa com TDD e entrega com evidência.</span></li>
+      <li><code>cp-debug</code><span data-k="s.debug">Bug com causa raiz registrada antes do conserto.</span></li>
+      <li><code>cp-review</code><span data-k="s.review">Revisão com veredito de spec e de qualidade.</span></li>
+      <li><code>cp-operation-pentest</code><span data-k="s.pentest">Auditoria de segurança do seu próprio código, um bug por achado confirmado.</span></li>
+      <li><code>cp-ui</code><span data-k="s.ui">Design system escolhido por uma pessoa e auditoria de UI (acessibilidade, responsivo).</span></li>
+      <li><code>cp-operation-devreview</code><span data-k="s.devreview">Avalia devs pelos PRs de uma org ou repo, local e somente leitura.</span></li>
+    </ul>
+    <h3 class="grupo"><span data-k="skills.docs">Documentos RUP</span> (<span data-fact="document-skills">9</span>)</h3>
+    <ul class="grid3 skills">
+      <li><code>cp-orchestrator</code><span data-k="s.orchestrator">A porta de entrada: roteia o pedido, planeja e estima.</span></li>
+      <li><code>cp-environment</code><span data-k="s.environment">Processo, diretrizes e Development Case.</span></li>
+      <li><code>cp-business-modeling</code><span data-k="s.business">Visão e modelo de negócio.</span></li>
+      <li><code>cp-requirements</code><span data-k="s.requirements">Visão, casos de uso, SRS e glossário.</span></li>
+      <li><code>cp-analysis-design</code><span data-k="s.design">Arquitetura, design, interface e dados.</span></li>
+      <li><code>cp-implementation</code><span data-k="s.implementation">Plano de integração e builds.</span></li>
+      <li><code>cp-test</code><span data-k="s.test">Plano de testes e a auditoria do valor dos testes.</span></li>
+      <li><code>cp-ccm</code><span data-k="s.ccm">Configuração, baselines e pedidos de mudança.</span></li>
+      <li><code>cp-deployment</code><span data-k="s.deployment">Plano de implantação, notas de versão e manuais.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="escuro" aria-labelledby="h-time">
+  <div class="wrap duas">
+    <div>
+      <h2 id="h-time" data-k="team.title">Para o time: cartões e documentos viram arquivos no GitHub.</h2>
+      <p data-k="team.p1">Épicos, histórias, tarefas e bugs são arquivos <code>.md</code> versionados com o código. A coluna é a pasta, o histórico é o <code>git log</code> e a revisão é o pull request.</p>
+      <p data-k="team.p2">Pessoas e agentes geram os mesmos documentos, no mesmo formato, validados por script. É um jeito simples de padronizar o trabalho sem uma ferramenta a mais.</p>
+    </div>
+    <pre class="term" aria-label="Estrutura de pastas"><code>.context/
+├─ docs/01-inception/…   <span class="c"># requisitos</span>
+├─ kanban/
+│  ├─ 3-doing/TK-012.md
+│  └─ 7-done/ST-004.md
+├─ roadmap/R1-I2.md
+└─ tracking/decisions.md  <span class="c"># ADRs</span></code></pre>
+  </div>
+</section>
+
+<section class="claro" aria-labelledby="h-devs">
+  <div class="wrap duas">
+    <div>
+      <p class="eyebrow dark" data-k="dev.eyebrow">Novidade</p>
+      <h2 id="h-devs" data-k="dev.title">Avaliação de devs pelos PRs, com evidência e cuidado.</h2>
+      <p data-k="dev.p1">Aponte uma organização ou um repositório e receba, em arquivos locais, o retrato de cada pessoa: correção, testes, escopo e, com a leitura de uma amostra de PRs, segurança de operação e disciplina.</p>
+      <ul class="lista">
+        <li data-k="dev.l1">Somente leitura no GitHub: nada é comentado, rotulado ou revisado.</li>
+        <li data-k="dev.l2">Notas de 1 a 5 por taxa e com peso pelo volume, para não punir quem entrega mais.</li>
+        <li data-k="dev.l3">O leitor dos PRs não sabe quem escreveu. Achados graves passam por um segundo passe que tenta refutá-los.</li>
+        <li data-k="dev.l4">Sem ranking por padrão, relatórios só na sua máquina, contestação registrada. Feedback, nunca critério único de promoção.</li>
+      </ul>
+    </div>
+    <figure class="mock" aria-label="Exemplo de relatório">
+      <div class="mock-h"><span></span><span></span><span></span></div>
+      <div class="mock-b">
+        <div class="kpis"><div><b>4,1</b><small data-k="dev.m1">nota geral</small></div><div><b>312</b><small data-k="dev.m2">PRs sem incidente</small></div><div><b>média</b><small data-k="dev.m3">confiança</small></div></div>
+        <div class="barra"><i class="w81"></i><em data-k="dev.m4">Correção</em></div>
+        <div class="barra"><i class="w92"></i><em data-k="dev.m5">Testes</em></div>
+        <div class="barra"><i class="w77"></i><em data-k="dev.m6">Escopo</em></div>
+        <div class="barra"><i class="w93"></i><em data-k="dev.m7">Operação</em></div>
+      </div>
+      <figcaption data-k="dev.cap">Ilustração com dados fictícios.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="instalar" class="escuro" aria-labelledby="h-inst">
+  <div class="wrap">
+    <h2 id="h-inst" data-k="inst.title">Instale em um minuto.</h2>
+    <p class="sub" data-k="inst.sub">Precisa de Python 3.10 ou mais novo, git e bash (no Windows, o Git Bash).</p>
+    <div class="codebox">
+      <pre id="cmd"><code>git clone https://github.com/renatohorta/core-product-skills.git
+cd core-product-skills
+bash scripts/install.sh --claude</code></pre>
+      <button type="button" class="btn mini" id="copiar" data-k="inst.copy">Copiar</button>
+      <span id="copiado" class="sr" role="status" aria-live="polite"></span>
+    </div>
+    <p data-k="inst.p">Abra uma nova sessão e digite <code>/cp-</code> para ver as skills. Para o Hermes use <code>--hermes</code>; para o Kiro, aponte <code>CLAUDE_SKILLS_DIR</code> para <code>~/.kiro/skills</code>. Depois é só pedir em linguagem natural: “quero login com Google”, “o checkout quebrou”, “revisa o TK-012”.</p>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="h-faq">
+  <div class="wrap estreito">
+    <h2 id="h-faq" data-k="faq.title">Perguntas frequentes</h2>
+    <details><summary data-k="faq.1.q">Precisa de chave de API ou chama algum modelo?</summary><p data-k="faq.1.a">Não. As skills são scripts em Python puro que imprimem pacotes de trabalho e validam documentos. Quem escreve é o agente que você já usa, com a sessão e o contexto dele.</p></details>
+    <details><summary data-k="faq.2.q">O que ela escreve no meu projeto?</summary><p data-k="faq.2.a">Só a pasta <code>.context/</code>, e apenas depois da sua autorização. Documentos curados nunca são sobrescritos, e as skills não rodam git nem os seus testes (a auditoria por mutação roda em cópias descartáveis).</p></details>
+    <details><summary data-k="faq.3.q">Funciona com qual agente?</summary><p data-k="faq.3.a">Claude Code e Hermes têm instalação pronta. O Kiro usa o mesmo formato de pastas. Qualquer agente que leia skills em markdown e rode comandos deve funcionar.</p></details>
+    <details><summary data-k="faq.4.q">Substitui o Jira?</summary><p data-k="faq.4.a">Substitui o fluxo de cartões e documentos: quadro, histórico, critérios e revisão ficam em arquivos no GitHub. Não substitui notificações, responsáveis em campo estruturado nem SLA, e os IDs sequenciais podem colidir em branches paralelas.</p></details>
+    <details><summary data-k="faq.5.q">A avaliação de devs é segura para usar?</summary><p data-k="faq.5.a">Ela mede o que o GitHub mostra e declara o que não vê: pair programming, mentoria, arquitetura e suporte. Use para feedback e plano de desenvolvimento, com conversa e contexto, e nunca como critério único de promoção, desligamento ou remuneração.</p></details>
+    <details><summary data-k="faq.6.q">Qual é a licença?</summary><p data-k="faq.6.a">MIT. A skill de segurança foi informada pelo Claude-BugHunter (MIT e CC BY 4.0) e a de UI vendoriza o UI/UX Pro Max (MIT); os créditos estão no arquivo NOTICE.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <p><b>Core Product Skills</b> · <span data-k="foot.lic">Licença MIT</span> © Renato Sacramento Horta</p>
+    <p><a href="https://github.com/renatohorta/core-product-skills" data-k="foot.repo">Repositório</a> · <a href="https://github.com/renatohorta/core-product-skills/issues" data-k="foot.issues">Reportar um problema</a> · <a href="https://github.com/renatohorta/core-product-skills/blob/main/NOTICE" data-k="foot.credits">Créditos</a></p>
+    <p class="mini" data-k="foot.privacy">Esta página não usa cookies, rastreadores nem recursos de terceiros.</p>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

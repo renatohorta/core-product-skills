@@ -120,3 +120,18 @@
 | 2026-12-07T12:12:36 | — | `cp-backlog` | moved ST-011 1-backlog → 3-doing: roll-up: TK-032 started |
 | 2026-12-07T12:12:36 | — | `cp-backlog` | moved TK-033 1-backlog → 7-done: built test-first; full suite green; not run through cp-build --finish/cp-review (this session) |
 | 2026-12-07T12:12:36 | — | `cp-backlog` | moved ST-011 3-doing → 7-done: roll-up: all children done |
+| 2026-12-07T15:30:58 | — | `cp-backlog` | created EP-006 (epic) in 1-backlog |
+| 2026-12-07T15:30:58 | — | `cp-backlog` | created ST-012 (story) in 1-backlog |
+| 2026-12-07T15:30:58 | — | `cp-backlog` | created TK-034 (task) in 1-backlog |
+| 2026-12-07T15:30:58 | — | `cp-backlog` | created TK-035 (task) in 1-backlog |
+| 2026-12-07T15:30:58 | — | `cp-backlog` | created TK-036 (task) in 1-backlog |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved TK-034 1-backlog → 7-done: built test-first; full suite green; page checked in Chrome (desktop, 390px, EN); not deployed |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved ST-012 1-backlog → 3-doing: roll-up: TK-034 started |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved EP-006 1-backlog → 3-doing: roll-up: ST-012 started |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved TK-035 1-backlog → 7-done: built test-first; full suite green; page checked in Chrome (desktop, 390px, EN); not deployed |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved TK-036 1-backlog → 7-done: built test-first; full suite green; page checked in Chrome (desktop, 390px, EN); not deployed |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved ST-012 3-doing → 7-done: roll-up: all children done |
+| 2026-12-07T18:30:44 | — | `cp-backlog` | moved EP-006 3-doing → 7-done: roll-up: all children done |
+| 2026-12-07T19:28:18 | — | `cp-backlog` | created ST-013 (story) in 1-backlog |
+| 2026-12-07T19:28:19 | — | `cp-backlog` | created TK-037 (task) in 1-backlog |
+| 2026-12-07T19:28:19 | — | `cp-backlog` | created TK-038 (task) in 1-backlog |

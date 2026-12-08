@@ -92,16 +92,19 @@ def test_repos_glob_filters(gh_env, tmp_path, python_cmd):
     assert "Repositórios com PR na janela: 1" in r.stdout
 
 
-def test_second_collect_fetches_only_what_changed(gh_env, tmp_path, python_cmd):
-    """ST-003/AC-2: the second run asks GitHub for PRs updated since the first."""
+def test_second_collect_stops_paging_at_what_did_not_change(gh_env, tmp_path, python_cmd):
+    """ST-003/AC-2: PRs come newest-update first; the second run reads one page per repo and stops."""
+    data = json.loads(Path(gh_env["_DATA"]).read_text())
+    data["page_size"] = 1
+    Path(gh_env["_DATA"]).write_text(json.dumps(data))
     out = tmp_path / "saida"
     devreview(["--collect", "--org", "org", "--saida", str(out)], gh_env, python_cmd)
-    before = len(calls(gh_env))
+    first = len([c for c in calls(gh_env) if "graphql" in c])
     r = devreview(["--collect", "--org", "org", "--saida", str(out)], gh_env, python_cmd)
     assert r.returncode == EXIT_OK, r.stdout + r.stderr
-    log = [c for c in calls(gh_env)[before:] if "graphql" in c]
-    assert log and all(any("updated:>=" in a for a in c) for c in log)
-    assert "PRs: 6" in r.stdout          # the cache keeps what was already there
+    second = len([c for c in calls(gh_env) if "graphql" in c]) - first
+    assert second == 2 < first                      # app and lib: one page each
+    assert "PRs: 6" in r.stdout                     # the cache keeps what was already there
 
 
 def test_dry_run_writes_no_pr_cache_and_estimates(gh_env, tmp_path, python_cmd):
@@ -176,3 +179,38 @@ def test_bug_cards_are_read_from_repos_that_use_kanban(gh_env, tmp_path, python_
     devreview(["--collect", "--repo", "org/app", "--saida", str(out)], gh_env, python_cmd)
     cards = json.loads((out / "cache" / "org__app" / "_bugcards.json").read_text())
     assert cards[0]["id"] == "BUG-089" and "PR #1" in cards[0]["root_cause"]
+
+
+def test_prs_missing_from_the_search_index_are_still_collected(gh_env, tmp_path, python_cmd):
+    """GitHub's search index has gaps (it hid ~5% of the PRs of a real org): collection reads the repository's own list."""
+    data = json.loads(Path(gh_env["_DATA"]).read_text())
+    data["search_hides"] = [2, 4]
+    Path(gh_env["_DATA"]).write_text(json.dumps(data))
+    out = tmp_path / "saida"
+    r = devreview(["--collect", "--repo", "org/app", "--saida", str(out)], gh_env, python_cmd)
+    assert r.returncode == EXIT_OK, r.stdout + r.stderr
+    assert "PRs: 5" in r.stdout
+    assert (out / "cache" / "org__app" / "2.json").is_file() and (out / "cache" / "org__app" / "4.json").is_file()
+
+
+def test_prs_updated_before_the_window_are_not_fetched(gh_env, tmp_path, python_cmd):
+    """Paging stops at the first PR last touched before the window starts."""
+    data = json.loads(Path(gh_env["_DATA"]).read_text())
+    data["page_size"] = 1
+    data["prs"]["org/lib"]["merged"] = [node("org/lib", 1, "ana", merged="2026-03-01T10:00:00Z", updated="2026-03-01T10:00:00Z"),
+                                        node("org/lib", 2, "ana", merged="2026-11-10T10:00:00Z", updated="2026-11-10T10:00:00Z")]
+    Path(gh_env["_DATA"]).write_text(json.dumps(data))
+    out = tmp_path / "saida"
+    devreview(["--collect", "--repo", "org/lib", "--desde", "2026-10-01", "--saida", str(out)], gh_env, python_cmd)
+    assert (out / "cache" / "org__lib" / "2.json").is_file()
+    assert not (out / "cache" / "org__lib" / "1.json").exists()
+
+
+def test_archived_repositories_are_skipped_unless_asked(gh_env, tmp_path, python_cmd):
+    """Work done in repos archived later is still work: --incluir-arquivados brings them in; the default skips them."""
+    default = devreview(["--collect", "--org", "org", "--saida", str(tmp_path / "a")], gh_env, python_cmd)
+    assert "Repositórios com PR na janela: 2" in default.stdout
+    r = devreview(["--collect", "--org", "org", "--incluir-arquivados", "--saida", str(tmp_path / "b")], gh_env, python_cmd)
+    assert r.returncode == EXIT_OK, r.stdout + r.stderr
+    assert "Repositórios com PR na janela: 3" in r.stdout
+    assert (tmp_path / "b" / "cache" / "org__old" / "1.json").is_file()

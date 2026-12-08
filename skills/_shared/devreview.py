@@ -1067,6 +1067,23 @@ def month_of(p) -> str:
     return (p.get("merged") or p.get("closed") or p.get("created") or "")[:7]
 
 
+def opened_by_month(prs, desde: str, ate: str) -> list:
+    """[{mes, prs_abertos, pessoas}] for every month of the window: PRs OPENED in the month (whatever happened to
+    them later) and the distinct humans who opened them. Months without PRs are kept as zeros."""
+    months, y, m = [], int(desde[:4]), int(desde[5:7])
+    while (y, m) <= (int(ate[:4]), int(ate[5:7])):
+        months.append(f"{y}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    count = {k: 0 for k in months}
+    people = {k: set() for k in months}
+    for p in prs:
+        k = (p.get("created") or "")[:7]
+        if k in count and not p.get("author_is_bot") and p.get("author"):
+            count[k] += 1
+            people[k].add(p["author"])
+    return [{"mes": k, "prs_abertos": count[k], "pessoas": len(people[k])} for k in months]
+
+
 def bucket_metrics(prs, signals) -> dict:
     """Counts and medians of a set of PRs (bots must already be out)."""
     merged = [p for p in prs if p["state"] == "merged"]
@@ -1235,6 +1252,11 @@ def view_tables(records, prs, signals, teams, ranking=False, anonymize=False, wi
             cm, ca = c["mes"], c["acum"]
             score_rows.append([who(login), m, cm["n"], fmt(cm["nota"]), cm["cobertura"] or "",
                                *[fmt(cm["notas"].get(d)) for d in SCORED_DIMS], ca["n"], fmt(ca["nota"])])
+    if window:
+        opened = opened_by_month(people_all, window[0], window[1])
+        tables["abertos_pessoas_mes"] = (["mes", "prs_abertos", "pessoas", "prs_por_pessoa"],
+                                         [[r["mes"], r["prs_abertos"], r["pessoas"],
+                                           fmt(r["prs_abertos"] / r["pessoas"]) if r["pessoas"] else ""] for r in opened])
     tables["nota_dev_mes"] = (["login", "mes", "prs_mes", "nota_mes", "cobertura_mes",
                                *[f"{d}_mes" for d in SCORED_DIMS], "prs_acumulados", "nota_acumulada"], score_rows)
     return tables
@@ -1339,7 +1361,7 @@ def report_data(records, prs, signals, teams, cfg, now, ranking=False, anonymize
     return {
         "meta": {"desde": cfg["desde"], "ate": cfg["ate"], "origem": cfg.get("org") or cfg.get("repo") or "",
                  "gerado": now, "versao": VERSION, "anonimizado": anonymize, "ranking": ranking, "min_prs": MIN_PRS},
-        "meses": months, "org": org,
+        "meses": months, "org": org, "abertos_mes": opened_by_month(people, cfg["desde"], cfg["ate"]),
         "mes": [dict(clean(bucket_metrics(by_month[mo], signals)), mes=mo) for mo in months if mo in by_month],
         "devs": devs, "times": times, "repos": repos, "nota_media_mes": nota_media_mes,
     }

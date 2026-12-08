@@ -15,6 +15,7 @@ process, never the only input to promotion, dismissal or pay. Needs `gh` install
 ## Steps
 
 1. **Collect**: `python scripts/run.py --collect --org ORG [--desde D --ate D] [--repos GLOB] --saida DIR`
+   (it reads each repository's own PR list, newest update first, not the search index: the index hides ~5% of the PRs)
    (or `--repo OWNER/NAME`). Default window: the last 90 days. Run `--dry-run` first on a big org:
    it only counts and writes nothing.
 2. **Report** (automatic metrics): `python scripts/run.py --report --saida DIR` writes
@@ -38,7 +39,7 @@ process, never the only input to promotion, dismissal or pay. Needs `gh` install
 
 ## Commands
 
-- `--collect (--org O | --repo O/R) [--desde D] [--ate D] [--repos G] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]`
+- `--collect (--org O | --repo O/R) [--desde D] [--ate D] [--repos G] [--incluir-arquivados] [--autores a,b] [--excluir-autores g] [--saida DIR] [--dry-run]`
 - `--report [--anonimizar] [--ranking]` · `--views [--times github|FILE]` · `--sample [--amostra N] [--max-prs N] [--excluir-leitura a,b]` · `--diff ORG/REPO#N [--max-linhas N]`
 - `--record FILE|-` · `--contest ID --reason R [--rejeitada]`
 - `--saida DIR` — default `~/Downloads/avaliacao-devs-<date>/`; the config of the collect is reused by the later steps.

@@ -39,6 +39,17 @@ query($q: String!, $cursor: String) {
 }
 """ % PR_FIELDS
 
+REPO_QUERY = """
+query($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(first: 25, after: $cursor, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes { %s }
+    }
+  }
+}
+""" % PR_FIELDS
+
 COUNT_QUERY = """
 query($q: String!) { search(query: $q, type: ISSUE, first: 1) { issueCount } }
 """
@@ -146,6 +157,31 @@ def search_prs(search: str):
                 yield node
         page = s.get("pageInfo") or {}
         if not page.get("hasNextPage"):
+            return
+        cursor = page.get("endCursor")
+
+
+def repo_prs(repo: str, since_iso: str):
+    """Yield the raw PullRequest nodes of a repository that were updated at or after `since_iso`.
+
+    This reads the repository's own list (newest update first), not the search index: the search index was found to
+    hide about 5% of the PRs of a real organization, and it cuts every query at 1000 results."""
+    owner, name = repo.split("/", 1)
+    cursor = None
+    while True:
+        args = ["api", "graphql", "-f", f"query={REPO_QUERY}", "-f", f"owner={owner}", "-f", f"name={name}"]
+        if cursor:
+            args += ["-f", f"cursor={cursor}"]
+        data = run_json(args)
+        if data.get("errors"):
+            raise GhError("GraphQL error: " + str(data["errors"][0].get("message", ""))[:200])
+        conn = (((data.get("data") or {}).get("repository") or {}).get("pullRequests")) or {}
+        nodes = [n for n in conn.get("nodes") or [] if n]
+        for node in nodes:
+            if (node.get("updatedAt") or "") >= since_iso:
+                yield node
+        page = conn.get("pageInfo") or {}
+        if not page.get("hasNextPage") or not nodes or (nodes[-1].get("updatedAt") or "") < since_iso:
             return
         cursor = page.get("endCursor")
 

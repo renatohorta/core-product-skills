@@ -37,7 +37,6 @@ from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 SKILL_NAME = "cp-operation-devreview"
 DEFAULT_DAYS = 90
 PARALLEL_REPOS = 4
-SEARCH_CAP = 1000
 
 
 def today() -> date:
@@ -81,6 +80,7 @@ def build_config(args, out: Path) -> dict:
         "autores": csv(args.autores) or cfg.get("autores", []),
         "excluir_autores": csv(args.excluir_autores) or cfg.get("excluir_autores", []),
         "excluir_leitura": csv(args.excluir_leitura) or cfg.get("excluir_leitura", []),
+        "incluir_arquivados": bool(args.incluir_arquivados or cfg.get("incluir_arquivados")),
         "amostra": args.amostra,     # None: 8, 12 or 20 PRs by volume
         "max_prs": args.max_prs or cfg.get("max_prs", 150),
         "profundidade": args.profundidade or cfg.get("profundidade", "media"),
@@ -100,7 +100,7 @@ def selected_repos(cfg) -> list:
     rows = ghcli.list_repos(cfg["org"])
     out = []
     for r in rows:
-        if r.get("isArchived"):
+        if r.get("isArchived") and not cfg.get("incluir_arquivados"):
             continue
         if (r.get("pushedAt") or "")[:10] < cfg["desde"]:
             continue
@@ -122,24 +122,20 @@ def searches(repo, cfg, since=None) -> dict:
 
 
 def collect_repo(repo, cfg, out: Path) -> int:
+    """Writes the repository's PRs touched since the window starts (or since the last collect). Reads the repository's
+    own list, newest update first, and stops at the first PR last touched before that moment."""
     d = dr.repo_cache_dir(out, repo)
     d.mkdir(parents=True, exist_ok=True)
     meta_file = d / "_meta.json"
-    since = None
+    since = cfg["desde"]
     if meta_file.is_file():
         meta = json.loads(meta_file.read_text(encoding="utf-8"))
         if meta.get("desde") and cfg["desde"] >= meta["desde"]:
             since = (date.fromisoformat(meta["collected_at"]) - timedelta(days=1)).isoformat()
     n = 0
-    for query in searches(repo, cfg, since).values():
-        got = 0
-        for node in ghcli.search_prs(query):
-            dr.write_pr(out, dr.normalize_pr(node))
-            n += 1
-            got += 1
-        if got >= SEARCH_CAP:
-            print(f"AVISO: {repo}: a busca do GitHub devolve no máximo {SEARCH_CAP} PRs; reduza a janela "
-                  f"(--desde/--ate) para ver todos ({query.split(' ', 2)[1:]}).", file=sys.stderr)
+    for node in ghcli.repo_prs(repo, since + "T00:00:00Z"):
+        dr.write_pr(out, dr.normalize_pr(node))
+        n += 1
     (d / "_bugcards.json").write_text(json.dumps(ghcli.kanban_bug_cards(repo), ensure_ascii=False),
                                       encoding="utf-8")
     meta_file.write_text(json.dumps({"collected_at": today().isoformat(), "desde": cfg["desde"]}),
@@ -157,7 +153,7 @@ def cmd_collect(args, out: Path) -> int:
                 total = sum(pool.map(lambda r: sum(ghcli.search_count(q) for q in searches(r, cfg).values()), repos))
             per_author = f"{cfg['amostra']} PRs por autor" if cfg["amostra"] else "8, 12 ou 20 PRs por autor conforme o volume"
             print(f"dry-run: nada foi gravado.\nRepositórios selecionados: {len(repos)}")
-            print(f"PRs (estimativa): {total}")
+            print(f"PRs (estimativa pela busca do GitHub, que costuma subestimar uns 5%): {total}")
             print(f"Leitura profunda: {per_author}, no máximo {cfg['max_prs']} no total.")
             return EXIT_OK
         out.mkdir(parents=True, exist_ok=True)
@@ -513,7 +509,7 @@ def main() -> int:
     ap.add_argument("--collect", action="store_true"); ap.add_argument("--report", action="store_true")
     ap.add_argument("--sample", action="store_true"); ap.add_argument("--views", action="store_true")
     ap.add_argument("--diff", metavar="ORG/REPO#N"); ap.add_argument("--max-linhas", type=int)
-    ap.add_argument("--excluir-leitura")
+    ap.add_argument("--excluir-leitura"); ap.add_argument("--incluir-arquivados", action="store_true")
     ap.add_argument("--times", metavar="github|FILE")
     ap.add_argument("--record", metavar="FILE|-")
     ap.add_argument("--contest", metavar="ID"); ap.add_argument("--reason")

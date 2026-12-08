@@ -41,6 +41,7 @@ h3{font-size:15px;margin:0 0 8px}
 
 /* cartões */
 .grade{display:grid;gap:16px}
+.larga{grid-column:1/-1}
 .kpis{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:16px}
 .dois{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));margin-bottom:16px}
 .card{background:var(--branco);border:1px solid var(--fio);border-radius:16px;padding:16px 18px;box-shadow:var(--sombra)}
@@ -144,6 +145,9 @@ footer{max-width:1280px;margin:0 auto;padding:8px 24px 40px;color:var(--tinta-3)
 
   <section id="visao" role="tabpanel" aria-label="Visão geral" hidden>
     <div class="grade kpis" id="kpis"></div>
+    <div class="grade dois">
+      <div class="card larga"><h3>Pessoas que abriram PRs × PRs abertos por mês</h3><p class="sub">Barras: PRs abertos no mês (qualquer que tenha sido o destino). Linha: pessoas distintas que abriram ao menos um PR. Sem bots.</p><div id="g-abertos"></div><p class="sub" id="parcial"></p></div>
+    </div>
     <div class="grade dois">
       <div class="card"><h3>PRs com merge por mês</h3><div id="g-prs"></div></div>
       <div class="card"><h3>Incidentes e correções às pressas por mês</h3><div id="g-inc"></div></div>
@@ -361,6 +365,28 @@ function linhas(el, rotulos, series, opc){
   });
   el.innerHTML = svg + '</svg><div class="leg">' + series.map(s => '<span><i style="background:' + s.cor + '"></i>' + esc(s.nome) + '</span>').join('') + '</div>';
 }
+function combo(el, rotulos, barras, linha, opc){
+  opc = opc || {};
+  const W = 1100, H = 240, ml = 46, mr = 46, mb = 28, mt = 16;
+  const maxB = Math.max(1, ...barras.valores), maxL = Math.max(1, ...linha.valores);
+  const bw = (W - ml - mr) / rotulos.length, g = Math.min(54, bw - 14);
+  const yB = v => H - mb - (H - mb - mt) * v / maxB, yL = v => H - mb - (H - mb - mt) * v / maxL;
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(opc.titulo || '') + '">';
+  [0, .5, 1].forEach(t => {
+    svg += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yB(maxB * t) + '" y2="' + yB(maxB * t) + '" stroke="#e7e8ec"/>' +
+      '<text x="' + (ml - 6) + '" y="' + (yB(maxB * t) + 4) + '" text-anchor="end">' + num(Math.round(maxB * t)) + '</text>' +
+      '<text x="' + (W - mr + 6) + '" y="' + (yL(maxL * t) + 4) + '">' + num(Math.round(maxL * t)) + '</text>';
+  });
+  rotulos.forEach((r, i) => {
+    const x = ml + i * bw + (bw - g) / 2, v = barras.valores[i] || 0;
+    svg += '<rect x="' + x + '" y="' + yB(v) + '" width="' + g + '" height="' + (H - mb - yB(v)) + '" rx="3" fill="' + barras.cor + '"><title>' + esc(mesRot(r) + ' · ' + barras.nome + ': ' + num(v)) + '</title></rect>' +
+      '<text x="' + (ml + i * bw + bw / 2) + '" y="' + (H - 9) + '" text-anchor="middle">' + mesRot(r) + '</text>';
+  });
+  const pts = linha.valores.map((v, i) => [ml + i * bw + bw / 2, yL(v || 0)]);
+  svg += '<polyline fill="none" stroke="' + linha.cor + '" stroke-width="3" points="' + pts.map(p => p.join(',')).join(' ') + '"/>';
+  pts.forEach((p, i) => svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="' + linha.cor + '"><title>' + esc(mesRot(rotulos[i]) + ' · ' + linha.nome + ': ' + num(linha.valores[i]) + ' · ' + dec((barras.valores[i] || 0) / Math.max(1, linha.valores[i]), 1) + ' PRs por pessoa') + '</title></circle>');
+  el.innerHTML = svg + '</svg><div class="leg"><span><i style="background:' + barras.cor + '"></i>' + esc(barras.nome) + ' (eixo esquerdo)</span><span><i style="background:' + linha.cor + '"></i>' + esc(linha.nome) + ' (eixo direito)</span></div>';
+}
 function miniBarras(meses, m, chave){
   const vals = D.meses.map(x => (m[x] || [0, 0])[chave || 0]);
   const mx = Math.max(1, ...vals), w = 100 / vals.length;
@@ -447,6 +473,9 @@ function visaoGeral(){
     k('CI verde na 1ª execução', pct(o.ci_verde), 'repositórios com CI visível') +
     k('Mediana até o merge', horas(o.ttm_mediana_h), 'da abertura ao merge');
   const ms = D.mes.map(x => x.mes);
+  (function(){ const f = D.meta.ate.split('-'), ultimo = new Date(+f[0], +f[1], 0).getDate();
+    if (+f[2] < ultimo) $('#parcial').textContent = 'Atenção: ' + mesRot(f[0] + '-' + f[1]) + ' é parcial, vai só até ' + f[2] + '/' + f[1] + '.'; })();
+  combo($('#g-abertos'), D.abertos_mes.map(x => x.mes), {nome: 'PRs abertos', valores: D.abertos_mes.map(x => x.prs_abertos), cor: '#56c189'}, {nome: 'Pessoas que abriram PRs', valores: D.abertos_mes.map(x => x.pessoas), cor: '#0182ab'}, {titulo: 'Pessoas que abriram PRs e PRs abertos por mês'});
   barras($('#g-prs'), ms, [{nome: 'PRs com merge', valores: D.mes.map(x => x.prs_merged), cor: '#01ab7d'}], {titulo: 'PRs com merge por mês'});
   barras($('#g-inc'), ms, [{nome: 'Incidentes', valores: D.mes.map(x => x.incidentes), cor: '#d83143'}, {nome: 'Correções às pressas', valores: D.mes.map(x => x.hotfix), cor: '#ffc700'}], {titulo: 'Incidentes por mês'});
   linhas($('#g-qual'), ms, [{nome: 'PRs de código com teste', valores: D.mes.map(x => x.codigo_com_teste), cor: '#01ab7d'}, {nome: 'CI verde na 1ª execução', valores: D.mes.map(x => x.ci_verde), cor: '#0182ab'}], {titulo: 'Qualidade por mês'});

@@ -236,3 +236,36 @@ def test_report_and_csv_carry_the_monthly_scores(views_world, python_cmd):
     assert ana["nota_mes"]["2026-11"]["nota"] is None and ana["nota_acum"]["2026-11"]["nota"] is not None
     assert [m["mes"] for m in data["nota_media_mes"]] == data["meses"]
     assert data["nota_media_mes"][-1]["devs"] >= 1
+
+
+# ─── people who opened PRs vs PRs opened, month by month ───────────────────
+
+def test_opened_by_month_counts_prs_created_and_distinct_people_without_bots():
+    """A PR counts in the month it was OPENED (whatever happened to it later); bots do not count as people."""
+    from test_devreview_signals import pr
+    a = dict(pr(1, "ana"), created="2026-03-02T10:00:00Z")
+    b = dict(pr(2, "ana", state="closed"), created="2026-03-20T10:00:00Z")
+    c = dict(pr(3, "bia", state="open"), created="2026-03-25T10:00:00Z")
+    d = dict(pr(4, "ana"), created="2026-05-01T10:00:00Z")
+    bot = dict(pr(5, "dependabot[bot]"), created="2026-03-05T10:00:00Z", author_is_bot=True)
+    before = dict(pr(6, "caio"), created="2025-12-30T10:00:00Z")
+    rows = dr.opened_by_month([a, b, c, d, bot, before], "2026-01-01", "2026-06-30")
+    assert [r["mes"] for r in rows] == ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"]
+    by = {r["mes"]: r for r in rows}
+    assert (by["2026-03"]["prs_abertos"], by["2026-03"]["pessoas"]) == (3, 2)       # ana x2 and bia; the bot is out
+    assert (by["2026-05"]["prs_abertos"], by["2026-05"]["pessoas"]) == (1, 1)
+    assert (by["2026-01"]["prs_abertos"], by["2026-01"]["pessoas"]) == (0, 0)       # empty months are kept
+    assert sum(r["prs_abertos"] for r in rows) == 4                                  # the Dec/2025 PR is outside
+
+
+def test_report_and_csv_carry_people_and_opened_prs_by_month(views_world, python_cmd):
+    """The overview chart and a CSV: PRs opened vs people who opened them, per month of the window."""
+    r, v = views(views_world, python_cmd)
+    data = report_json(v / "index.html")
+    by = {m["mes"]: m for m in data["abertos_mes"]}
+    assert [m["mes"] for m in data["abertos_mes"]] == ["2026-09", "2026-10", "2026-11", "2026-12"]
+    assert by["2026-10"]["prs_abertos"] == 13 and by["2026-10"]["pessoas"] == 4
+    assert by["2026-09"] == {"mes": "2026-09", "prs_abertos": 0, "pessoas": 0}
+    rows = {row["mes"]: row for row in table(v / "abertos_pessoas_mes.csv")}
+    assert rows["2026-10"]["prs_abertos"] == "13" and rows["2026-10"]["pessoas"] == "4"
+    assert rows["2026-10"]["prs_por_pessoa"] == "3.25"

@@ -914,6 +914,19 @@ Rulings made while implementing:
   score's dimensions and weights: Correção and Escopo of the month minus the period's deep-read penalty, and
   Testes, Operação and Disciplina from the period's deep read (a month has too few PRs read). The cumulative score of
   the last month equals the overall score (checked for all 47 fully read devs).
+- **Collection reads the repository's own list (2026-12-07)**: the first collections used GitHub's search, which
+  returns at most 1000 results per query and, found while cross-checking a year of PRs downloaded earlier, also
+  hides PRs (about 5% of an organization's merged and closed ones; example: a PR closed in October absent from
+  `state:closed` results while `gh pr list` has it). Collection now pages `repository.pullRequests` ordered by
+  `UPDATED_AT` and stops at the first PR last touched before the window (or the last collect), so it is complete
+  and incremental. The dry-run estimate still uses search counts and says it undercounts. Reports made before this
+  change undercount PRs by that margin.
+- **Archived repositories and the year view (2026-12-07)**: `--incluir-arquivados` brings in repositories archived
+  later, because the work done there is still work (they held ~130 PRs of the first ten months). With them, PRs opened
+  and people per month match a year of PRs downloaded by hand earlier (`acme-pr-metrics`) exactly from January to
+  October, and the overview has a chart of people who opened PRs against PRs opened per month (created month, no
+  bots). The deep read of the first half used the same rules as the second (365 PRs, 32 serious findings, 24
+  confirmed, 2 plausible, 6 refuted).
 - **Query cost**: the GraphQL query leaves out per-commit authors and per-thread comments (nested
   connections multiplied the cost about 40 times); co-authors come from the `Co-Authored-By` trailer.
 

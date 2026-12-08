@@ -45,20 +45,36 @@ elif args[0] == "api" and args[1] == "graphql":
     query = flag("query") or ""
     q = flag("q") or ""
     cursor = flag("cursor")
+    if "repository(owner" in query:                      # the authoritative connection: every PR, newest update first
+        repo = f"{flag('owner')}/{flag('name')}"
+        every = [n for kind in ("merged", "unmerged", "open") for n in data["prs"].get(repo, {}).get(kind, [])]
+        every.sort(key=lambda n: n["updatedAt"], reverse=True)
+        size = data.get("page_size", 25)
+        start = int(cursor) if cursor else 0
+        print(json.dumps({"data": {"repository": {"pullRequests": {
+            "pageInfo": {"hasNextPage": start + size < len(every), "endCursor": str(start + size)},
+            "nodes": every[start:start + size]}}}}))
+        sys.exit(0)
     repo = re.search(r"repo:(\S+)", q).group(1)
     kind = "unmerged" if "is:unmerged" in q else "merged" if "is:merged" in q else "open"
-    nodes = list(data["prs"].get(repo, {}).get(kind, []))
+    nodes = [n for n in data["prs"].get(repo, {}).get(kind, []) if n["number"] not in data.get("search_hides", [])]
+    rng = re.search(r"(?:merged|closed):(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})", q)
+    if rng:                                  # like GitHub: the qualifier filters by merge / close date
+        field = "mergedAt" if kind == "merged" else "closedAt"
+        nodes = [n for n in nodes if n.get(field) and rng.group(1) <= n[field][:10] <= rng.group(2)]
     since = re.search(r"updated:>=(\S+)", q)
     if since:
         nodes = [n for n in nodes if n["updatedAt"][:10] >= since.group(1)[:10]]
     if "pageInfo" not in query:
         print(json.dumps({"data": {"search": {"issueCount": len(nodes)}}}))
     else:
+        total = len(nodes)
+        nodes = nodes[:int(os.environ.get("FAKE_GH_CAP", "1000"))]     # the search API returns at most 1000
         size = data.get("page_size", 25)
         start = int(cursor) if cursor else 0
         chunk = nodes[start:start + size]
         more = start + size < len(nodes)
-        print(json.dumps({"data": {"search": {"issueCount": len(nodes),
+        print(json.dumps({"data": {"search": {"issueCount": total,
                                               "pageInfo": {"hasNextPage": more, "endCursor": str(start + size)},
                                               "nodes": chunk}}}))
 elif args[0] == "api" and re.match(r"orgs/[^/]+/teams\?", args[1]):

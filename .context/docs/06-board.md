@@ -4,9 +4,7 @@
 
 ## 1-backlog
 
-- ST-013 [story] Análise do ano inteiro e gráfico de pessoas x PRs abertos
-- TK-037 [task] coleta que parte a janela quando a busca passa de 1000 PRs
-- TK-038 [task] gráfico e CSV de pessoas x PRs abertos por mês
+_Empty._
 
 ## 2-todo
 
@@ -48,6 +46,7 @@ _Empty._
 - ST-010 [story] Rubrica v2: taxa, volume e escala contínua
 - ST-011 [story] Leitura profunda enxuta: arquivos relevantes e amostra por volume
 - ST-012 [story] Landing page em PT-BR e EN com deploy na AWS pessoal
+- ST-013 [story] Análise do ano inteiro e gráfico de pessoas x PRs abertos
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -84,6 +83,8 @@ _Empty._
 - TK-034 [task] página estática (HTML, CSS, JS, favicon, imagem de compartilhamento)
 - TK-035 [task] testes da página
 - TK-036 [task] infraestrutura e deploy (CloudFormation + script)
+- TK-037 [task] coleta que parte a janela quando a busca passa de 1000 PRs
+- TK-038 [task] gráfico e CSV de pessoas x PRs abertos por mês
 
 ## blocked
 

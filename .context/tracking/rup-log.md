@@ -135,3 +135,7 @@
 | 2026-12-07T19:28:18 | — | `cp-backlog` | created ST-013 (story) in 1-backlog |
 | 2026-12-07T19:28:19 | — | `cp-backlog` | created TK-037 (task) in 1-backlog |
 | 2026-12-07T19:28:19 | — | `cp-backlog` | created TK-038 (task) in 1-backlog |
+| 2026-12-08T15:54:58 | — | `cp-backlog` | moved TK-037 1-backlog → 7-done: built test-first; full suite green; year report regenerated and cross-checked with the downloaded PRs |
+| 2026-12-08T15:54:58 | — | `cp-backlog` | moved ST-013 1-backlog → 3-doing: roll-up: TK-037 started |
+| 2026-12-08T15:54:58 | — | `cp-backlog` | moved TK-038 1-backlog → 7-done: built test-first; full suite green; year report regenerated and cross-checked with the downloaded PRs |
+| 2026-12-08T15:54:58 | — | `cp-backlog` | moved ST-013 3-doing → 7-done: roll-up: all children done |

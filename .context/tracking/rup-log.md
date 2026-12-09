@@ -157,3 +157,20 @@
 | 2026-12-09T14:48:25 | — | `cp-backlog` | moved TK-043 1-backlog → 7-done: built test-first; validated on the real repo |
 | 2026-12-09T14:48:25 | — | `cp-backlog` | moved ST-014 3-doing → 7-done: roll-up: all children done |
 | 2026-12-09T14:48:25 | — | `cp-backlog` | moved EP-007 3-doing → 7-done: roll-up: all children done |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created EP-008 (epic) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created ST-016 (story) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created ST-017 (story) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created ST-018 (story) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created TK-044 (task) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created TK-045 (task) in 1-backlog |
+| 2026-12-09T18:32:34 | — | `cp-backlog` | created TK-046 (task) in 1-backlog |
+| 2026-12-09T18:35:42 | — | `cp-backlog` | moved TK-044 1-backlog → 3-doing: moved on the GitHub board |
+| 2026-12-09T18:35:42 | — | `cp-backlog` | moved ST-016 1-backlog → 3-doing: roll-up: TK-044 started |
+| 2026-12-09T18:35:42 | — | `cp-backlog` | moved EP-008 1-backlog → 3-doing: roll-up: ST-016 started |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved TK-044 3-doing → 7-done: built test-first; validated |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved ST-016 3-doing → 7-done: roll-up: all children done |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved TK-045 1-backlog → 7-done: built test-first; validated |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved ST-017 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved TK-046 1-backlog → 7-done: built test-first; validated |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved ST-018 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-09T18:35:53 | — | `cp-backlog` | moved EP-008 3-doing → 7-done: roll-up: all children done |

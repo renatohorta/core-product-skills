@@ -40,7 +40,7 @@ COLUMN_FIELD = "Coluna"
 
 ISSUE_OK = {"create", "edit", "close", "reopen", "list"}
 LABEL_OK = {"list", "create"}
-PROJECT_OK = {"field-list", "field-create", "item-add", "item-edit", "list", "view"}
+PROJECT_OK = {"field-list", "field-create", "item-add", "item-edit", "item-list", "list", "view"}
 
 
 def assert_allowed(args) -> None:
@@ -425,3 +425,51 @@ def sync(context_dir, repo, gh, *, yes=False, expect_user=None, only=None, out=p
             out("⚠ Project não atualizado: " + SCOPE_HINT)
     out("Aplicado: " + ", ".join(f"{v} {k}" for k, v in done.items() if v) if any(done.values()) else "Nada a fazer: o GitHub já reflete o quadro.")
     return plan
+
+
+# ─── pull: the board's column back into the card ───────────────────────────
+
+def pull(context_dir, gh, owner=None, number=None, *, yes=False, out=print) -> dict:
+    """Move cards to the column set on the Project board, when only the board changed since the last sync.
+
+    A card whose file also changed since the last sync is a conflict: nothing is moved, it is listed.
+    """
+    mapping = load_map(context_dir)
+    proj = mapping.get("project") or {}
+    owner, number = owner or proj.get("owner"), number or proj.get("number")
+    if not (owner and number):
+        raise GhKanbanError("no Project known: run `--github sync --project N --owner O` first or pass --project and --owner")
+    data = gh.json(["project", "item-list", str(number), "--owner", owner, "--limit", "1000", "--format", "json"])
+    board = {}
+    for it in data.get("items", []):
+        n = (it.get("content") or {}).get("number")
+        if n is not None and it.get("coluna"):
+            board[int(n)] = it["coluna"]
+    all_ = cards.load_all(context_dir)
+    moves, conflicts = [], []
+    for cid, info in sorted((mapping.get("cards") or {}).items()):
+        card = all_.get(cid)
+        remote = board.get(int(info["issue"]))
+        if card is None or remote is None or remote not in cards.COLUMNS or remote == card.status:
+            continue
+        synced = info.get("column")
+        if remote == synced:
+            continue                                   # the board did not change; the card did (a sync will carry it)
+        (moves if card.status == synced else conflicts).append((cid, card.status, remote))
+    for cid, src, dst in moves:
+        out(f"- move     {cid:<8} {src} → {dst}")
+    for cid, src, dst in conflicts:
+        out(f"- conflito {cid:<8} cartão em {src}, board em {dst}: nada foi movido")
+    if not moves and not conflicts:
+        out("Nada a trazer: o board e os cartões estão de acordo.")
+    elif not yes:
+        out("Nada foi escrito. Rode de novo com --yes para aplicar.")
+    if yes and moves:
+        context.ensure_writable(context_dir)
+        for cid, src, dst in moves:
+            cards.move(context_dir, cid, dst, "moved on the GitHub board", actor="cp-backlog", views=False)
+            mapping["cards"][cid]["column"] = dst
+        save_map(context_dir, mapping)
+        roadmap.regenerate_views(context_dir)
+        out(f"Aplicado: {len(moves)} cartões movidos.")
+    return {"moves": moves, "conflicts": conflicts}

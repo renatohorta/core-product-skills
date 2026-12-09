@@ -13,7 +13,9 @@ Usage:
   python run.py --derive [--phase P]       (read-only; default phase Elaboration)
   python run.py --roadmap                  (regenerate docs/06-roadmap.md, 06-board.md)
   python run.py --list [--column C] [--type T] [--context-dir D]
-  python run.py --github plan|sync --repo OWNER/NAME [--yes] [--expect-user U] [--only IDS] [--project N --owner LOGIN]
+  python run.py --jira-import CSV [--yes]
+  python run.py --github-templates DIR [--owners @a,@b] [--yes]
+  python run.py --github plan|sync|pull --repo OWNER/NAME [--yes] [--expect-user U] [--only IDS] [--project N --owner LOGIN]
 """
 
 import argparse
@@ -29,7 +31,7 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import cards, context, ghkanban, roadmap  # noqa: E402
+from _shared import cards, context, ghkanban, ghtemplates, jiraimport, roadmap  # noqa: E402
 from _shared.discipline import artifact_body, cmdline, fail, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, PHASES, setup_console  # noqa: E402
 
@@ -108,9 +110,12 @@ def main(argv=None) -> int:
     p.add_argument("--derive", action="store_true",
                    help="derive epics/stories from cp-requirements (read-only; --phase, default Elaboration)")
     p.add_argument("--roadmap", action="store_true", help="regenerate the roadmap and board views")
-    p.add_argument("--github", choices=["plan", "sync"],
+    p.add_argument("--github", choices=["plan", "sync", "pull"],
                    help="mirror the cards as GitHub Issues: `plan` shows what would happen (writes nothing), "
-                        "`sync --yes` does it (needs --repo)")
+                        "`sync --yes` does it (needs --repo); `pull` brings the Project board's column back into the cards")
+    p.add_argument("--jira-import", metavar="CSV", help="import cards from a Jira CSV export (dry-run unless --yes)")
+    p.add_argument("--github-templates", metavar="DIR", help="copy Issue forms, PR template and CODEOWNERS into DIR/.github (dry-run unless --yes)")
+    p.add_argument("--owners", help="CODEOWNERS owners, comma-separated (@login or @org/team), with --github-templates")
     p.add_argument("--repo", help="OWNER/NAME of the GitHub repository (with --github)")
     p.add_argument("--yes", action="store_true", help="really write to GitHub (with --github sync)")
     p.add_argument("--expect-user", help="refuse unless gh is logged in as this GitHub user (with --github)")
@@ -121,7 +126,27 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     context_dir = context.resolve_context_dir(args.context_dir)
 
+    if args.github_templates:
+        try:
+            ghtemplates.run(_SKILL_DIR / "assets" / "github", args.github_templates, args.owners, yes=args.yes)
+        except ghtemplates.TemplatesError as e:
+            fail(str(e))
+        return EXIT_OK
+
+    if args.jira_import:
+        try:
+            jiraimport.run(context_dir, args.jira_import, yes=args.yes)
+        except jiraimport.JiraImportError as e:
+            fail(str(e))
+        return EXIT_OK
+
     if args.github:
+        if args.github == "pull":
+            try:
+                ghkanban.pull(context_dir, ghkanban.Gh(), args.owner, args.project, yes=args.yes)
+            except ghkanban.GhKanbanError as e:
+                fail(str(e))
+            return EXIT_OK
         if not args.repo or "/" not in args.repo:
             fail("--github needs --repo OWNER/NAME")
         only = {i.strip() for i in (args.only or "").split(",") if i.strip()} or None

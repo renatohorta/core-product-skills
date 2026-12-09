@@ -1,0 +1,4 @@
+# Decisões de produto passam por dono. Troque @OWNER pelo(s) responsável(is).
+/.context/            @OWNER
+/design-system/       @OWNER
+/.github/             @OWNER

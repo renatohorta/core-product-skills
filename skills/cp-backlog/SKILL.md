@@ -52,3 +52,20 @@ Com `--project N --owner LOGIN` (junto de `sync --yes`), cria o campo `Coluna` n
 adiciona cada Issue como item e define a coluna do cartão. Precisa do escopo `project` no token; sem ele as Issues
 sincronizam e o passo do Project é recusado com a instrução `gh auth refresh -s project`. O Project em si é criado
 por você (`gh project create`).
+
+## Do board para o cartão (`--github pull`)
+
+`--github pull [--yes]` lê a coluna do Project (`--project N --owner O`, ou o que ficou no mapa) e move o cartão que
+mudou só no board. Se o cartão e o board mudaram desde o último sync, é conflito: nada é movido e ele é listado.
+
+## Importar do Jira (`--jira-import CSV`)
+
+Sem `--yes` mostra o que seria criado. Com `--yes` cria épicos, histórias, tarefas (sub-tarefas) e bugs, com pai,
+prioridade e coluna conforme o status do Jira; a origem fica em `source: jira:CHAVE`, então reimportar não duplica.
+O Jira não tem critérios de aceite nem arquivos-alvo: esses campos entram como "a refinar (importado do Jira)".
+Histórias sem épico vão para o épico "Importado do Jira (sem épico)".
+
+## Templates para o repositório (`--github-templates DIR`)
+
+Copia para `DIR/.github/` os formulários de Issue (ideia, bug, tarefa), o template de PR no formato da entrega e o
+CODEOWNERS (precisa de `--owners @login[,@org/time]`). Nunca sobrescreve o que já existe; sem `--yes` só lista.

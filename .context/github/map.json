@@ -12,6 +12,18 @@
       ],
       "state": "closed"
     },
+    "EP-008": {
+      "column": "7-done",
+      "hash": "de34fb957a008a6bed763fb49f48db92874b8d80",
+      "issue": 10,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlKg",
+      "labels": [
+        "cp:epic",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
     "ST-014": {
       "column": "7-done",
       "hash": "b7fb3dd79977ceef0711e36e83340257477f8326",
@@ -32,6 +44,42 @@
       "labels": [
         "cp:story",
         "prio:Should",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "ST-016": {
+      "column": "7-done",
+      "hash": "f8a9898888dd5df32b7cc93f9dc5d3735b3403ed",
+      "issue": 11,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlMY",
+      "labels": [
+        "cp:story",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "ST-017": {
+      "column": "7-done",
+      "hash": "06f92e04260dc31e46a4f6f0066e51a6c35c6420",
+      "issue": 12,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlOA",
+      "labels": [
+        "cp:story",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "ST-018": {
+      "column": "7-done",
+      "hash": "dc78c4f018f4bc4ef549083c7072a3d34fd92e44",
+      "issue": 13,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlPw",
+      "labels": [
+        "cp:story",
+        "prio:Must",
         "col:7-done"
       ],
       "state": "closed"
@@ -89,6 +137,42 @@
       "hash": "ac8c0ac68df7f8be46288103d9ac62dc59a61b3e",
       "issue": 9,
       "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8obg",
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "TK-044": {
+      "column": "7-done",
+      "hash": "168cb010de677b6f8a04deb58f1e00fe2d4bb6f2",
+      "issue": 14,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlRc",
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "TK-045": {
+      "column": "7-done",
+      "hash": "3605cecb30982a5b12abe45a52f822ac6cfb55e5",
+      "issue": 15,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlTM",
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:7-done"
+      ],
+      "state": "closed"
+    },
+    "TK-046": {
+      "column": "7-done",
+      "hash": "f9774f2bcd189153de1e3e58343c0b73d64177c0",
+      "issue": 16,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhQAlVk",
       "labels": [
         "cp:task",
         "prio:Must",

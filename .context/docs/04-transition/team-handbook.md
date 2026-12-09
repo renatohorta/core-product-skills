@@ -406,7 +406,9 @@ Os cartões, documentos e ADRs são arquivos no repositório. Portanto o GitHub 
 - **Ligação com código:** o `branch` do cartão (`tk-001-...`) é o nome da branch.
 - **Backup e busca:** busca de código do GitHub encontra qualquer ID.
 
-### Proposta (ainda não existe no repositório e não foi testada)
+### Peças do GitHub (templates, board e importação já existem; CI e branch protection seguem como proposta)
+
+Templates, Project e CODEOWNERS: `cp-backlog --github-templates`, `--github sync --project` e `--github pull`. Do Jira: `--jira-import`.
 
 | Peça | Para quê |
 |---|---|

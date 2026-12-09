@@ -1,0 +1,19 @@
+name: Ideia ou pedido
+description: Algo que o produto deveria fazer. Entra no inbox e é triado para um cartão.
+labels: ["inbox"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve, e para quem?
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Como você imagina que funcione?
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade sugerida
+      options: [Must, Should, Could, "Won't"]

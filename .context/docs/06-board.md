@@ -35,6 +35,7 @@ _Empty._
 - EP-005 [epic] Leitura profunda
 - EP-006 [epic] Landing page do projeto
 - EP-007 [epic] Quadro no GitHub (Issues e Project)
+- EP-008 [epic] Fechar o ciclo do quadro: pull, importador do Jira e templates
 - ST-001 [story] cp-operation-pentest v1 — code security audit
 - ST-002 [story] cp-ui v1 — design system, UI audit, verify
 - ST-003 [story] Coletar PRs de uma org ou repositório
@@ -50,6 +51,9 @@ _Empty._
 - ST-013 [story] Análise do ano inteiro e gráfico de pessoas x PRs abertos
 - ST-014 [story] Espelhar os cartões como Issues
 - ST-015 [story] Project com a coluna do cartão
+- ST-016 [story] Trazer a coluna do board para o cartão
+- ST-017 [story] Importar cartões de um CSV do Jira
+- ST-018 [story] Instalar templates de Issue, PR e CODEOWNERS
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -93,6 +97,9 @@ _Empty._
 - TK-041 [task] cp-backlog --github plan|sync
 - TK-042 [task] Project: campo de coluna e itens
 - TK-043 [task] documentação, ADR e deck
+- TK-044 [task] Implementar e testar: Trazer a coluna do board para o cartão
+- TK-045 [task] Implementar e testar: Importar cartões de um CSV do Jira
+- TK-046 [task] Implementar e testar: Instalar templates de Issue, PR e CODEOWNERS
 
 ## blocked
 

@@ -1,0 +1,14 @@
+name: Tarefa
+description: Um trabalho técnico já entendido. Entra no inbox e é triado para um cartão.
+labels: ["inbox"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que precisa ser feito
+    validations:
+      required: true
+  - type: input
+    id: historia
+    attributes:
+      label: História ou épico relacionado (ID do cartão, se souber)

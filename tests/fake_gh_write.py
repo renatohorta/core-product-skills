@@ -104,6 +104,9 @@ elif a[0] == "project":
         print(json.dumps({"id": it["id"]}))
     elif a[1] == "item-edit":
         next(x for x in pj["items"] if x["id"] == opt("--id"))["option"] = opt("--single-select-option-id")
+    elif a[1] == "item-list":
+        print(json.dumps({"items": [{"id": x["id"], "content": {"number": int(x["url"].rsplit("/", 1)[1])},
+                                     "coluna": (x["option"] or "")[2:] or None} for x in pj["items"]]}))
     else:
         fail("fake gh (write): unsupported " + " ".join(a))
 else:

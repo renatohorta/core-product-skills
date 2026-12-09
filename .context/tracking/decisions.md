@@ -954,3 +954,17 @@ create or delete). Without the `project` scope the Issues sync and the Project s
 `gh auth refresh -s project` instruction. Validated on `renatohorta/core-product-skills` (Project 1, 8 items).
 
 **Deferred**: GitHub-to-card pull.
+
+## ADR-0025: closing the board loop (pull, Jira import, templates)
+
+**Decision**: three more `cp-backlog` entries, all dry-run unless `--yes`.
+`--github pull` moves a card to the column set on the Project board only when the card did not change since the last
+sync (the map keeps the last synced column); if both sides changed it is a conflict, listed and not moved.
+`--jira-import CSV` creates cards from a Jira export, marks what Jira cannot supply (acceptance criteria, target
+files) as "a refinar", keeps the Jira key in `source` for idempotence, and parks epic-less stories under an umbrella
+epic. `--github-templates DIR` copies Issue forms, a PR template matching `## Delivery` and CODEOWNERS without
+overwriting anything.
+Validated on this repository: templates installed, a card dragged on Project 1 came back to its file by `pull`.
+The Jira importer is covered by tests against a CSV in the Jira export shape; it has not seen a real export yet.
+
+**Deferred**: publishing the landing page and deck on the personal AWS account (needs the account ID).

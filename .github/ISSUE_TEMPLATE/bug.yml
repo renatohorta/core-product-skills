@@ -1,0 +1,21 @@
+name: Bug
+description: Algo que deveria funcionar e não funciona. Entra no inbox e é triado para um cartão BUG.
+labels: ["inbox", "bug"]
+body:
+  - type: textarea
+    id: sintoma
+    attributes:
+      label: O que acontece (sintoma)
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Passos, dados e ambiente.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado

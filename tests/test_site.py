@@ -120,3 +120,33 @@ def test_deploy_script_confirms_the_account_before_touching_anything():
     assert s.index("sts get-caller-identity") < s.index("s3 sync")
     assert "EXPECTED_ACCOUNT" in s and "exit 1" in s
     assert "cloudfront create-invalidation" in s
+
+
+# ─── the presentation deck (site/deck) ─────────────────────────────────────
+
+DECK = SITE / "deck"
+
+
+def test_the_deck_is_published_and_fits_the_hosting_policy():
+    """It lives with the site, loads nothing from outside and has no inline <style> or <script> (the CSP forbids both)."""
+    for name in ("index.html", "deck.css", "deck.js", "core-product-skills.pdf"):
+        assert (DECK / name).is_file(), name
+    html = (DECK / "index.html").read_text(encoding="utf-8")
+    assert "<style" not in html and not re.search(r"<script(?![^>]*src=\"deck\.js\")[^>]*>", html)
+    assert not re.search(r"(src|srcset)=[\"']?https?:", html) and not re.search(r"<link[^>]+href=[\"']https?:", html)
+    assert html.count('class="slide') >= 20
+    assert "style-src-attr 'unsafe-inline'" in read("infra/template.yaml")
+
+
+def test_the_public_deck_carries_no_company_data():
+    """The version for the repository must not name an organization or quote numbers taken from one."""
+    text = "".join((DECK / n).read_text(encoding="utf-8") for n in ("index.html", "deck.css", "deck.js")).lower()
+    for forbidden in ("acme", "16.312", "221 repositórios", "910 prs", "37 achados", "373 →", "4.500"):
+        assert forbidden not in text, forbidden
+
+
+def test_the_deck_marks_the_github_board_as_not_built_yet():
+    """Honesty check: the GitHub kanban sync is presented as under construction until it exists."""
+    html = (DECK / "index.html").read_text(encoding="utf-8")
+    assert "em construção" in html
+    assert not (REPO_ROOT / "skills" / "_shared" / "ghkanban.py").exists() or "em construção" not in html

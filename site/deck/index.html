@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Product Skills · Ciclo de vida de software com skills e quadro no GitHub</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="logo"><svg viewBox="0 0 32 32" width="40" height="40"><rect width="32" height="32" rx="8" fill="#34d399"/><path d="M9 11l5 5-5 5M17 21h7" fill="none" stroke="#04130d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Core Product Skills</div>
+  <p class="kick">Apresentação · dezembro de 2026</p>
+  <h1>Do pedido à entrega revisada,<br>com o seu agente de código.</h1>
+  <p style="max-width:900px;font-size:26px">O ciclo de vida de software inteiro, conduzido por skills: descoberta, requisitos, quadro, construção com testes que valem, revisão, bugs. E o quadro vivendo no GitHub, no lugar do Jira.</p>
+  <p class="note" style="position:absolute;bottom:40px">Renato Sacramento Horta · github.com/renatohorta/core-product-skills · MIT</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <p class="kick">Por que agora</p>
+  <h2>Agentes multiplicam o código por pessoa. O processo tem que acompanhar.</h2>
+  <p class="sub">Quando cada pessoa passa a abrir muito mais PRs, o que não escala é o que ficou na cabeça e no chat.</p>
+  <div class="cols c3" style="margin-top:26px">
+    <div class="card"><h3>Mais PRs por pessoa</h3><p>A revisão humana vira gargalo: sem requisitos e testes claros, revisar é adivinhar a intenção.</p></div>
+    <div class="card"><h3>Contexto que se perde</h3><p>O que foi combinado na conversa com o agente some quando a sessão acaba. O próximo recomeça do zero.</p></div>
+    <div class="card"><h3>Qualidade por impressão</h3><p>Cobertura alta não diz se os testes pegariam o bug. Num projeto real, 96% de cobertura pegou 76% dos mutantes.</p></div>
+  </div>
+  <p style="margin-top:30px;font-size:24px"><b>Mais código por pessoa</b> pede requisitos, testes e revisão mais disciplinados, não mais reuniões.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide paper">
+  <p class="kick">O problema</p>
+  <h2>Hoje o trabalho se espalha, e os agentes aceleram a bagunça.</h2>
+  <div class="cols c4" style="margin-top:26px">
+    <div class="card"><h3>Jira</h3><p>Épicos, histórias, tarefas e bugs vivem longe do código e dos PRs.</p></div>
+    <div class="card"><h3>Documentos soltos</h3><p>Requisitos e decisões em ferramentas diferentes, sem versão junto do código.</p></div>
+    <div class="card"><h3>Agentes sem processo</h3><p>Requisitos que só existem no chat, testes que não provam nada, correção sem causa raiz.</p></div>
+    <div class="card"><h3>Sem evidência</h3><p>Aprovação por impressão. Ninguém sabe se os testes pegariam o bug.</p></div>
+  </div>
+  <p style="margin-top:34px;font-size:26px"><b>Proposta:</b> um fluxo único, em arquivos no repositório, conduzido por skills, com o quadro no GitHub.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide dark">
+  <p class="kick">A proposta em três ideias</p>
+  <h2>Tudo é arquivo. O agente segue o processo. O quadro fica no GitHub.</h2>
+  <div class="cols c3" style="margin-top:30px">
+    <div class="card"><h3>1 · Tudo em <code>.context/</code></h3><p>Descoberta, requisitos, cartões, entregas, revisões, decisões e bugs são markdown versionado com o código e revisado por PR.</p></div>
+    <div class="card"><h3>2 · Skills com portões</h3><p>O agente é guiado por etapas. Entrega sem teste vermelho é recusada. Revisão tem dois vereditos. Bug exige causa raiz antes do conserto.</p></div>
+    <div class="card"><h3>3 · Quadro no GitHub</h3><p>Cartões espelhados como Issues e Project, a pedido de quem usa. Fonte de verdade: o arquivo. <span class="tag new">em construção</span></p></div>
+  </div>
+  <p style="margin-top:30px">Pessoas e agentes produzem os mesmos documentos, no mesmo formato, validados por script.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <p class="kick">Como cada skill funciona</p>
+  <h2>O agente continua sendo o modelo. A skill cuida do processo.</h2>
+  <div class="flow" style="margin:30px 0 24px">
+    <div class="step"><b>1 · Pacote de trabalho</b><span>O script imprime papéis, artefatos exigidos e o contexto já registrado no projeto.</span></div>
+    <div class="step"><b>2 · O agente escreve</b><span>O seu agente (Claude Code, Kiro, Hermes), com a conversa e o código que já conhece, redige o documento.</span></div>
+    <div class="step"><b>3 · Validação e registro</b><span>O script confere cada seção, recusa o incompleto e grava em <code>.context/</code> com log.</span></div>
+  </div>
+<pre><span class="c">$ cp-build --start TK-012</span>              <span class="c"># pacote: cartão, critérios, regras de TDD</span>
+<span class="c">  ... o agente escreve o teste, vê falhar, implementa, vê passar ...</span>
+<span class="c">$ cp-build --finish TK-012 --delivery entrega.md</span>
+<span class="r">Delivery rejected:</span> tests/test_login.py::test_ok: no red evidence</pre>
+  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 18 skills, mais de 780 testes automatizados. Nada sai da máquina.</p>
+</section>
+
+<!-- 6 -->
+<section class="slide dark">
+  <p class="kick">O ciclo de vida</p>
+  <h2>Você pede em linguagem natural. O orquestrador escolhe a skill.</h2>
+  <div class="flow" style="margin:26px 0 20px;font-size:14px">
+    <div class="step"><b>discover</b><span>Problema, usuários, metas, o que fica fora</span></div>
+    <div class="step"><b>requirements</b><span>Visão, casos de uso, FURPS</span></div>
+    <div class="step"><b>backlog</b><span>EP → ST → TK com critérios</span></div>
+    <div class="step"><b>build</b><span>TDD com evidência</span></div>
+    <div class="step"><b>review</b><span>Spec + qualidade</span></div>
+    <div class="step"><b>entrega</b><span>Release, notas, plano</span></div>
+  </div>
+  <div class="cols c4">
+    <div class="card"><h3>cp-debug</h3><p>Bug com causa raiz e teste de regressão</p></div>
+    <div class="card"><h3>cp-test --audit</h3><p>Os testes pegam bugs? Mutação e fechamento</p></div>
+    <div class="card"><h3>cp-operation-pentest</h3><p>Segurança do próprio código, 1 bug por achado</p></div>
+    <div class="card"><h3>cp-ui</h3><p>Design system escolhido por pessoa e auditoria de UI</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">"quero login com Google" · "o checkout quebrou" · "revisa o TK-012" · "e agora?"</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <p class="kick">Fluxo 1 · Projeto novo</p>
+  <h2>Da primeira conversa ao primeiro PR revisado.</h2>
+  <table style="margin-top:14px">
+    <tr><th style="width:4%">#</th><th style="width:36%">Você diz</th><th style="width:26%">Skill</th><th>O que fica no repositório</th></tr>
+    <tr><td>1</td><td>"configura o .context deste projeto"</td><td><code>cp-context --init</code></td><td><code>.context/</code> autorizado pelo usuário e nota no CLAUDE.md</td></tr>
+    <tr><td>2</td><td>"quero um portal de clientes"</td><td><code>cp-discover</code></td><td>Problema, usuários, metas, não-metas, restrições (você confirma)</td></tr>
+    <tr><td>3</td><td>"escreve os requisitos"</td><td><code>cp-requirements</code></td><td>Visão, casos de uso, FURPS, glossário</td></tr>
+    <tr><td>4</td><td>"quebra em cartões"</td><td><code>cp-backlog --derive</code></td><td>Épicos, histórias com critérios, tarefas (você confirma)</td></tr>
+    <tr><td>5</td><td>"constrói o TK-001"</td><td><code>cp-build</code></td><td>Teste vermelho, código, entrega com evidência</td></tr>
+    <tr><td>6</td><td>"revisa o TK-001"</td><td><code>cp-review</code></td><td>Veredito de spec e de qualidade; cartão avança</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px">Opcionais no caminho: <code>cp-ui</code> (design system), <code>cp-analysis-design</code> (arquitetura), <code>cp-test</code> (plano de testes).</p>
+</section>
+
+<!-- 8 -->
+<section class="slide paper">
+  <p class="kick">Fluxo 2 · Projeto existente</p>
+  <h2>Entra sem apagar nada e começa pelo que já dói.</h2>
+  <div class="cols c2" style="margin-top:20px">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="n">1</span>Importar o que já existe</h3><p><code>cp-context --import</code> traz docs, specs e READMEs para <code>.context/</code>. Os originais não são tocados.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="n">2</span>Medir a linha de base</h3><p><code>cp-test --audit</code>: cobertura de linhas contra mutação. Num projeto real, 96% de cobertura pegou 76% dos mutantes.</p></div>
+      <div class="card"><h3><span class="n">3</span>Mapear risco</h3><p><code>cp-operation-pentest</code>: auditoria de segurança do próprio código; cada achado confirmado vira um bug no quadro.</p></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="n">4</span>Carregar o backlog</h3><p>Itens abertos entram por <code>cp-backlog --new</code> (épico, história, tarefa, bug). Hoje a carga do Jira é assistida, não automática. <span class="tag no">sem importador</span></p></div>
+      <div class="card" style="margin-bottom:12px"><h3><span class="n">5</span>Documentar a arquitetura</h3><p><code>cp-analysis-design</code> gera o documento de arquitetura a partir do código e do contexto importado.</p></div>
+      <div class="card"><h3><span class="n">6</span>Seguir o fluxo normal</h3><p>Novas demandas e bugs passam a nascer no fluxo; o legado entra aos poucos, por área.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <p class="kick">Fluxo 3 · Nova demanda</p>
+  <h2>Grande ou pequena, o caminho é curto e deixa rastro.</h2>
+  <div class="cols c2" style="margin-top:18px">
+    <div class="card"><h3>Feature ou épico novo</h3>
+      <p>"quero exportar relatórios em PDF"</p>
+      <ul style="font-size:18px"><li><code>cp-discover</code> (conversa, 1 pergunta por vez)</li><li><code>cp-requirements</code> (delta de requisitos)</li><li><code>cp-backlog --derive</code> e confirmação dos cartões</li><li><code>cp-build</code> por tarefa, <code>cp-review</code> por entrega</li></ul></div>
+    <div class="card"><h3>Mudança pequena e clara</h3>
+      <p>"troca o texto do botão de pagar"</p>
+      <ul style="font-size:18px"><li><code>cp-backlog --new task</code> sob a história existente</li><li><code>cp-build</code> com teste vermelho primeiro</li><li><code>cp-review</code></li><li>Sem discovery</li></ul></div>
+  </div>
+  <p style="margin-top:20px"><b>Quem decide:</b> Produto confirma a descoberta e os cartões gerados; Desenvolvimento só constrói o que foi confirmado.</p>
+  <p class="note">O orquestrador (<code>cp-orchestrator --route</code>) lê o estado do projeto e sugere o próximo passo quando você pergunta "e agora?".</p>
+</section>
+
+<!-- 10 -->
+<section class="slide dark">
+  <p class="kick">Fluxo 4 · Bugs</p>
+  <h2>Reproduzir, provar, achar a causa, só então consertar.</h2>
+  <div class="flow" style="margin:22px 0">
+    <div class="step"><b>1 · Abrir</b><span><code>cp-debug --open</code> com Symptom e Reproduction</span></div>
+    <div class="step"><b>2 · Teste vermelho</b><span>Regressão que cita o ID do bug e falha</span></div>
+    <div class="step"><b>3 · Causa raiz</b><span><code>--diagnose</code> com <b>Evidence:</b> (log, entrada, fronteira)</span></div>
+    <div class="step"><b>4 · Conserto</b><span><code>cp-build --finish</code>: fix, regressão verde, verificação</span></div>
+    <div class="step"><b>5 · Revisão</b><span><code>cp-review</code> e fechamento</span></div>
+  </div>
+  <div class="cols c3">
+    <div class="card"><h3>De onde vêm os bugs</h3><p>Usuário, suporte, produção, <b>auditoria de segurança</b> (1 BUG por achado), <b>auditoria de UI</b> e lacunas de teste.</p></div>
+    <div class="card"><h3>O que o portão exige</h3><p>Sem causa raiz com evidência, a entrega do bug é recusada. Bug de UI fecha com nova auditoria (<code>--verify</code>).</p></div>
+    <div class="card"><h3>O que o time vê</h3><p>Quadro com bugs por coluna, histórico de cada movimento e a causa registrada no próprio cartão.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <p class="kick">Quadro</p>
+  <h2>O quadro do Jira, em colunas que são pastas.</h2>
+  <div class="kb">
+    <div><b>1-backlog</b><i>ST-014</i><i>TK-031</i></div>
+    <div><b>2-todo</b><i>TK-029</i></div>
+    <div><b>3-doing</b><i>TK-027</i><i>BUG-006</i></div>
+    <div><b>4-review</b><i>TK-025</i></div>
+    <div><b>5-testing</b><i>TK-022</i></div>
+    <div><b>6-staging</b><i>ST-011</i></div>
+    <div><b>7-done</b><i>EP-001</i><i>ST-010</i><i>TK-021</i></div>
+  </div>
+  <table style="margin-top:16px;font-size:17px">
+    <tr><th>No Jira</th><th>Aqui</th><th>No Jira</th><th>Aqui</th></tr>
+    <tr><td>Epic</td><td><code>EP-NNN</code></td><td>Sprint / Fix version</td><td>Iteração e release (<code>R1-I2</code>)</td></tr>
+    <tr><td>Story + critérios</td><td><code>ST-NNN</code> com <code>ST-NNN/AC-n</code></td><td>Status do fluxo</td><td>Coluna (pasta do cartão)</td></tr>
+    <tr><td>Task / Sub-task</td><td><code>TK-NNN</code> (cobre critérios)</td><td>Histórico</td><td><code>## History</code>, com motivo e autor</td></tr>
+    <tr><td>Bug</td><td><code>BUG-NNN</code></td><td>Roadmap</td><td>Gerado (<code>06-roadmap.md</code>)</td></tr>
+  </table>
+  <p class="note">Mover um cartão exige motivo. Pai e filhos andam sozinhos: a história vai a "doing" quando a primeira tarefa começa e a "done" quando todas terminam.</p>
+</section>
+
+<!-- 12 -->
+<section class="slide paper">
+  <p class="kick">Quem cria o quê</p>
+  <h2>Produto decide o quê e por quê. Desenvolvimento prova que funciona.</h2>
+  <table style="margin-top:14px">
+    <tr><th style="width:16%">Papel</th><th style="width:30%">Documento</th><th>O que contém</th><th style="width:20%">Portão</th></tr>
+    <tr><td rowspan="4"><b>Produto</b></td><td>Discovery</td><td>Problema, usuários, metas, não-metas, anti-metas, restrições, dúvidas</td><td>Você confirma o resumo</td></tr>
+    <tr><td>Requisitos</td><td>Visão, casos de uso, FURPS, glossário</td><td>Seções obrigatórias</td></tr>
+    <tr><td>Épico</td><td>Goal e Scope</td><td>Pai de histórias</td></tr>
+    <tr><td>História</td><td>User story, critérios de aceite, Definition of Done</td><td>Mín. 1 critério; você confirma os cartões</td></tr>
+    <tr><td rowspan="4"><b>Desenvolvimento</b></td><td>Tarefa</td><td>Descrição, arquivos-alvo, <code>Covers</code> (critérios), brief opcional</td><td>Cobre critérios da história</td></tr>
+    <tr><td>Entrega</td><td>O que foi feito, arquivos, testes, evidência vermelha, verificação</td><td>Recusada sem prova</td></tr>
+    <tr><td>Revisão</td><td>Veredito, Spec, Quality, achados</td><td>Dois vereditos</td></tr>
+    <tr><td>Bug e ADR</td><td>Symptom, Reproduction, Root cause, Fix; decisões com contexto</td><td>Causa raiz com evidência</td></tr>
+  </table>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <p class="kick">Templates · Produto</p>
+  <h2>Descoberta, épico e história.</h2>
+  <div class="cols c3" style="margin-top:14px;gap:16px">
+<pre><span class="g">## Problem</span>
+Quem sofre o quê hoje e quanto custa.
+<span class="g">## Users</span>
+Quem usa, o que quer, quem decide.
+<span class="g">## Goals</span>
+Resultados observáveis.
+<span class="g">## Non-goals</span>
+O que fica fora, e por quê.
+<span class="g">## Anti-goals</span>
+O que nunca deve acontecer.
+<span class="g">## Constraints</span>
+Prazo, time, regulação.
+<span class="g">## Open questions</span>
+O que ainda não se sabe.</pre>
+<pre><span class="c">EP-001 — Portal de clientes</span>
+<span class="g">## Goal</span>
+O cliente acompanha seus
+processos sem ligar para o
+escritório.
+<span class="g">## Scope</span>
+Login, lista de processos,
+notificações. Fora: pagamentos.</pre>
+<pre><span class="c">ST-003 — Login com Google</span>
+<span class="g">## User story</span>
+Como cliente, quero entrar com
+minha conta Google, para não
+criar mais uma senha.
+<span class="g">## Acceptance criteria</span>
+- <b>ST-003/AC-1</b>: entra com conta
+  Google válida
+- <b>ST-003/AC-2</b>: conta sem
+  e-mail verificado é recusada
+<span class="g">## Definition of Done</span>
+Critérios atendidos, suíte verde.</pre>
+  </div>
+  <p class="note" style="margin-top:12px">As seções são validadas por script: documento incompleto é recusado e nada é gravado. Prioridade MoSCoW (Must, Should, Could, Won't) no cartão.</p>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <p class="kick">Templates · Desenvolvimento</p>
+  <h2>Tarefa, entrega e revisão.</h2>
+  <div class="cols c3" style="margin-top:14px;gap:16px">
+<pre><span class="c">TK-012 — Endpoint de login</span>
+<span class="g">## Description</span>
+Troca o código OAuth por sessão.
+<span class="g">## Target files</span>
+app/auth.py
+tests/test_auth.py
+<span class="g">## Covers</span>
+ST-003/AC-1
+ST-003/AC-2
+<span class="c"># opcionais: Interfaces,
+# Constraints, Review focus</span></pre>
+<pre><span class="g">## What was done</span>
+Login com Google.
+<span class="g">## Files changed</span>
+- app/auth.py
+<span class="g">## Tests</span>
+- tests/test_auth.py::test_ok
+  — covers ST-003/AC-1
+<span class="g">## Red evidence</span>
+### tests/test_auth.py::test_ok
+ImportError: cannot import 'login'
+<span class="g">## Verification</span>
+Command: python -m pytest -q
+Result: exit 0, 42 passed
+Commit: 9f2c1ab</pre>
+<pre><span class="g">## Verdict</span>
+approved
+<span class="g">## Spec</span>
+pass
+<span class="g">## Quality</span>
+approved
+<span class="g">## Findings</span>
+- Cannot verify: o fluxo com
+  e-mail não verificado em
+  produção (sem ambiente).
+
+<span class="c"># "Cannot verify" nunca
+# vira aprovação silenciosa.</span></pre>
+  </div>
+  <p class="note" style="margin-top:12px">Teste trivial (<code>assert True</code>), sem vínculo com critério ou sem evidência vermelha: entrega recusada.</p>
+</section>
+
+<!-- 15 -->
+<section class="slide dark">
+  <p class="kick">Template · Bug</p>
+  <h2>O cartão do bug conta a história inteira.</h2>
+  <div class="cols c2" style="margin-top:16px">
+<pre><span class="c">BUG-007 — Checkout devolve 500</span>
+<span class="g">## Symptom</span>
+Pagar com cartão salvo retorna 500.
+<span class="g">## Reproduction</span>
+1. Entrar com conta com cartão salvo
+2. Pagar o plano mensal
+<span class="g">## Root cause</span>
+O 410 do gateway é tratado como
+falha passageira e a cobrança repete.
+Evidence: log "gateway 410" a cada
+retry; tests/test_checkout.py::BUG-007
+<span class="g">## Fix</span>
+410 encerra a tentativa.
+<span class="g">## Regression test</span>
+tests/test_checkout.py::test_bug_007</pre>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>Regras do portão</h3><ul style="font-size:18px"><li>Teste de regressão cita o ID e falha primeiro</li><li>Root cause exige a linha <b>Evidence:</b></li><li>Entrega do bug recusada sem causa raiz</li></ul></div>
+      <div class="card"><h3>Por que importa</h3><p>Corrigir o sintoma e deixar a causa é o jeito mais comum de o bug voltar. O registro da causa vira memória do time e matéria-prima para ADRs e testes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide paper">
+  <p class="kick">Evidência no lugar de promessa</p>
+  <h2>Quatro portões que o agente não pula.</h2>
+  <div class="cols c4" style="margin-top:22px">
+    <div class="card"><h3>Teste primeiro</h3><p>Sem evidência de teste vermelho e sem <b>Verification</b> (comando, resultado, commit), a entrega é recusada.</p></div>
+    <div class="card"><h3>Dois vereditos</h3><p>Spec (entregou o que o cartão pede?) e qualidade. "Não consegui verificar" fica registrado.</p></div>
+    <div class="card"><h3>Testes que valem</h3><p>Auditoria por mutação: o teste nota uma linha errada? 96% de cobertura pegou 76% dos mutantes.</p></div>
+    <div class="card"><h3>Fechamento</h3><p>Nenhum módulo sem veredito: auditado, dispensado com motivo, bloqueado ou nunca auditado.</p></div>
+  </div>
+  <p style="margin-top:26px">Também: <code>cp-review --package</code> entrega ao revisor um arquivo com cartão, entrega e evidências, em vez da sessão do agente.</p>
+</section>
+
+<!-- 17 -->
+<section class="slide dark">
+  <p class="kick">O quadro no GitHub</p>
+  <h2>O cp-* cria o kanban no próprio GitHub, quando o usuário pede.</h2>
+  <div class="cols c2" style="margin-top:16px">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>Como vai funcionar</h3>
+        <ul style="font-size:18px"><li><b>Plano primeiro:</b> mostra o que seria criado, sem escrever nada</li><li>Um <b>Issue por cartão</b>: título, corpo do cartão, labels de tipo, prioridade e coluna</li><li><b>Project</b> com as colunas 1-backlog … 7-done e blocked</li><li><b>Milestones</b> = releases e iterações; pai e filhos ligados</li><li>PR com <code>Closes TK-012</code> fecha o cartão</li></ul></div>
+      <p class="note">Escreve no GitHub só com pedido explícito, depois de mostrar o plano.</p>
+    </div>
+    <div>
+<pre><span class="c"># proposta de comandos</span>
+cp-backlog --github plan --repo org/app
+cp-backlog --github sync --repo org/app \
+           --project 7
+<span class="c"># cartão (arquivo) é a fonte;
+# Issue e Project são o espelho</span></pre>
+      <div class="card" style="margin-top:12px"><h3>Status <span class="tag new">em construção</span></h3><p>Hoje existem: cartões em arquivos, quadro e roadmap gerados, revisão por PR. A criação de Issues e Project é a próxima entrega; o Project exige o escopo <code>project</code> no token do GitHub.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <p class="kick">Jira × modelo proposto</p>
+  <h2>O que ganhamos e o que precisa de cuidado.</h2>
+  <div class="cols c2" style="margin-top:14px">
+    <div class="card"><h3>Ganhos</h3>
+      <ul style="font-size:18px"><li>Cartão, código, teste, PR e decisão no mesmo lugar, com histórico auditável</li><li>Pessoas e agentes no mesmo formato, validado por script</li><li>Evidência nos portões, não só status</li><li>Sem licença extra; usa o GitHub que já temos</li><li>Qualquer pessoa vê o quadro, pelo Project</li></ul></div>
+    <div class="card"><h3>Cuidados e mitigação</h3>
+      <ul style="font-size:18px"><li><b>IDs sequenciais</b> podem colidir em branches paralelas: criar cartões na <code>main</code> ou via Issue</li><li><b>Notificações e responsável</b>: vêm do Issue e do Project, não do arquivo</li><li><b>Permissões</b>: CODEOWNERS e proteção de branch</li><li><b>Sem importador do Jira</b>: carga assistida, por área</li><li>Equipe de produto precisa do hábito de PR em documentos</li></ul></div>
+  </div>
+  <p style="margin-top:18px;font-size:20px"><b>Sugestão:</b> não desligar o Jira no começo. Piloto em paralelo, com o Jira só de leitura nos itens do piloto.</p>
+</section>
+
+<!-- 19 -->
+<section class="slide paper">
+  <p class="kick">Medir sem adivinhar</p>
+  <h2>O histórico do GitHub já mostra onde o processo falha.</h2>
+  <div class="cols c3" style="margin-top:18px">
+    <div class="card"><div class="big">18</div><p>skills, instaladas de uma vez, para Claude Code, Kiro e Hermes</p></div>
+    <div class="card"><div class="big">780+</div><p>testes automatizados do próprio projeto, sem chamar modelo nem rede</p></div>
+    <div class="card"><div class="big">96% × 76%</div><p>cobertura de linhas contra mutantes mortos, num projeto real auditado</p></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>cp-operation-devreview</h3><p>Avalia pessoas pelos PRs de uma org ou repo: somente leitura no GitHub, relatórios só na sua máquina, leitura de PRs com o autor oculto, achados graves confirmados por uma segunda leitura, sem ranking por padrão, nota por taxa e com peso pelo volume. É <b>feedback e plano de desenvolvimento</b>, nunca critério único de promoção ou desligamento.</p></div>
+  <p class="note" style="margin-top:10px">Os números acima são do próprio projeto, não de nenhuma organização.</p>
+</section>
+
+<!-- 20 -->
+<section class="slide">
+  <p class="kick">Adoção</p>
+  <h2>Um piloto de duas a quatro semanas, com critérios claros.</h2>
+  <table style="margin-top:14px">
+    <tr><th style="width:16%">Quando</th><th>O que acontece</th><th style="width:34%">Resultado</th></tr>
+    <tr><td><b>Semana 0</b></td><td>Instalar as skills; escolher 1 squad e 1 a 2 repositórios; criar o Project; combinar convenção de labels e IDs</td><td>Ambiente pronto, <code>.context/</code> autorizado</td></tr>
+    <tr><td><b>Semanas 1–2</b></td><td>Novas demandas e bugs do squad nascem no fluxo (discovery → cartões → build → review); Jira só de leitura nesses itens</td><td>20+ cartões e 5+ bugs com causa raiz</td></tr>
+    <tr><td><b>Semana 3</b></td><td>Auditoria de testes por mutação e, se desejado, de segurança nos repositórios do piloto</td><td>Linha de base e lacunas viram cartões</td></tr>
+    <tr><td><b>Semana 4</b></td><td>Retrospectiva e decisão: ampliar, ajustar ou parar</td><td>Go / no-go com números</td></tr>
+  </table>
+  <p style="margin-top:16px"><b>Como medimos o piloto:</b> tempo da ideia ao PR aprovado; % de entregas com teste vermelho comprovado; bugs com causa raiz registrada; retrabalho na revisão; satisfação do squad.</p>
+</section>
+
+<!-- 21 -->
+<section class="slide dark">
+  <p class="kick">Demonstração ao vivo</p>
+  <h2>Roteiro de 8 minutos.</h2>
+  <div class="cols c2" style="margin-top:16px">
+<pre><span class="c"># 1. onde estamos?</span>
+cp-orchestrator --route "e agora?"
+
+<span class="c"># 2. nova demanda</span>
+"quero exportar relatórios em PDF"
+→ discovery, requisitos, cartões
+
+<span class="c"># 3. construir com portão</span>
+cp-build --start TK-001
+cp-build --finish ...  <span class="r">(recusada)</span>
+
+<span class="c"># 4. bug</span>
+cp-debug --open --title "..."
+cp-debug --diagnose BUG-001</pre>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>O que mostrar</h3><ul style="font-size:18px"><li>O pacote de trabalho (roteiro do agente)</li><li>O documento recusado por falta de seção</li><li>A entrega recusada sem evidência vermelha</li><li><code>06-board.md</code> mudando a cada movimento</li></ul></div>
+      <div class="card"><h3>Para a pergunta "e no GitHub?"</h3><p>Mostrar o plano de sincronização (sem escrever) e o desenho do Project, e combinar o piloto.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <p class="kick">Próximos passos</p>
+  <h2>O que precisamos decidir hoje.</h2>
+  <div class="cols c2" style="margin-top:22px">
+    <div class="card"><h3><span class="n">1</span>Squad e repositórios do piloto</h3><p>Um time com demanda real nas próximas duas semanas.</p></div>
+    <div class="card"><h3><span class="n">2</span>Dono do Project no GitHub</h3><p>Quem cria o quadro e define colunas, labels e permissões.</p></div>
+    <div class="card"><h3><span class="n">3</span>Convenção de IDs e labels</h3><p>Prefixos, prioridade, tipos, e como convivemos com o Jira durante o piloto.</p></div>
+    <div class="card"><h3><span class="n">4</span>Janela e métricas</h3><p>Datas do piloto e quais números valem o go / no-go.</p></div>
+  </div>
+  <p style="margin-top:26px;font-size:24px"><b>Da minha parte:</b> entregar a criação do quadro no GitHub (Issues e Project) antes da semana 0 e acompanhar o piloto.</p>
+</section>
+
+<!-- 23 apêndice -->
+<section class="slide paper">
+  <p class="kick">Apêndice · Arquitetura</p>
+  <h2>18 skills e uma pasta <code>.context/</code>.</h2>
+  <div class="cols c2" style="margin-top:12px;grid-template-columns:1fr 1.3fr">
+<pre>.context/
+├─ docs/01-inception/…   requisitos
+├─ docs/02-elaboration/… arquitetura
+├─ kanban/
+│  ├─ 3-doing/TK-012.md
+│  └─ 7-done/ST-004.md
+├─ roadmap/R1-I2.md
+├─ reviews/TK-012.md
+└─ tracking/
+   ├─ decisions.md  ADRs
+   └─ rup-log.md    log</pre>
+    <div style="font-size:16px">
+      <p style="font-size:16px;margin:2px 0"><b>Execução (9):</b> <code>cp-context</code> <code>cp-discover</code> <code>cp-backlog</code> <code>cp-build</code> <code>cp-debug</code> <code>cp-review</code> <code>cp-operation-pentest</code> <code>cp-ui</code> <code>cp-operation-devreview</code></p>
+      <p style="font-size:16px;margin:8px 0"><b>Documentos RUP (9):</b> <code>cp-orchestrator</code> <code>cp-environment</code> <code>cp-business-modeling</code> <code>cp-requirements</code> <code>cp-analysis-design</code> <code>cp-implementation</code> <code>cp-test</code> <code>cp-ccm</code> <code>cp-deployment</code></p>
+      <p style="font-size:16px;margin:8px 0">Instalação: <code>bash scripts/install.sh --claude</code> (Claude Code), <code>--hermes</code>, ou Kiro apontando <code>CLAUDE_SKILLS_DIR</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 apêndice -->
+<section class="slide">
+  <p class="kick">Apêndice · Perguntas frequentes</p>
+  <h2>Segurança, custo e compatibilidade.</h2>
+  <div class="cols c2" style="margin-top:14px">
+    <div class="card"><h3>Dados saem da máquina?</h3><p>Não. As skills são scripts locais e não chamam modelo nem serviço externo. Quem lê o código é o agente que a sua organização já usa e aprovou.</p></div>
+    <div class="card"><h3>Precisa de chave de API?</h3><p>Não. Custo extra de licença: zero. O custo é o do agente que já se usa.</p></div>
+    <div class="card"><h3>O que é escrito no projeto?</h3><p>Só <code>.context/</code>, após autorização. As skills não rodam git nem os testes do projeto (a mutação roda em cópias descartáveis).</p></div>
+    <div class="card"><h3>Dados pessoais e avaliação de pessoas?</h3><p>Relatórios ficam locais, sem ranking por padrão, com contestação registrada. O uso é feedback, nunca critério único de decisão de pessoal.</p></div>
+  </div>
+</section>
+
+</div>
+<div class="hint">← → navegar · F tela cheia · P imprimir/PDF · ?todos mostra tudo</div>
+<script src="deck.js" defer></script>
+</body></html>

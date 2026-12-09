@@ -114,6 +114,7 @@
   "foot.repo": "Repository",
   "foot.issues": "Report a problem",
   "foot.credits": "Credits",
+  "foot.deck": "Presentation (slides)",
   "foot.privacy": "This page uses no cookies, trackers or third-party resources."
 };
 

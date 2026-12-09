@@ -51,7 +51,7 @@
   <div class="cols c3" style="margin-top:30px">
     <div class="card"><h3>1 · Tudo em <code>.context/</code></h3><p>Descoberta, requisitos, cartões, entregas, revisões, decisões e bugs são markdown versionado com o código e revisado por PR.</p></div>
     <div class="card"><h3>2 · Skills com portões</h3><p>O agente é guiado por etapas. Entrega sem teste vermelho é recusada. Revisão tem dois vereditos. Bug exige causa raiz antes do conserto.</p></div>
-    <div class="card"><h3>3 · Quadro no GitHub</h3><p>Cartões espelhados como Issues e Project, a pedido de quem usa. Fonte de verdade: o arquivo. <span class="tag new">em construção</span></p></div>
+    <div class="card"><h3>3 · Quadro no GitHub</h3><p>Cartões espelhados como Issues (labels, milestones, pai e filhos), a pedido de quem usa. Fonte de verdade: o arquivo. Project: <span class="tag new">em construção</span></p></div>
   </div>
   <p style="margin-top:30px">Pessoas e agentes produzem os mesmos documentos, no mesmo formato, validados por script.</p>
 </section>
@@ -348,7 +348,7 @@ cp-backlog --github sync --repo org/app \
            --project 7
 <span class="c"># cartão (arquivo) é a fonte;
 # Issue e Project são o espelho</span></pre>
-      <div class="card" style="margin-top:12px"><h3>Status <span class="tag new">em construção</span></h3><p>Hoje existem: cartões em arquivos, quadro e roadmap gerados, revisão por PR. A criação de Issues e Project é a próxima entrega; o Project exige o escopo <code>project</code> no token do GitHub.</p></div>
+      <div class="card" style="margin-top:12px"><h3>Status</h3><p>Já existem: cartões em arquivos, quadro e roadmap gerados, revisão por PR e o espelho em Issues (<code>cp-backlog --github plan|sync</code>, testado no próprio repositório). O Project com a coluna é a próxima entrega <span class="tag new">em construção</span>; exige o escopo <code>project</code> no token do GitHub.</p></div>
     </div>
   </div>
 </section>

@@ -145,8 +145,9 @@ def test_the_public_deck_carries_no_company_data():
         assert forbidden not in text, forbidden
 
 
-def test_the_deck_marks_the_github_board_as_not_built_yet():
-    """Honesty check: the GitHub kanban sync is presented as under construction until it exists."""
+def test_the_deck_marks_the_github_project_as_not_built_yet():
+    """Honesty check: the Project integration is presented as under construction until it exists."""
     html = (DECK / "index.html").read_text(encoding="utf-8")
     assert "em construção" in html
-    assert not (REPO_ROOT / "skills" / "_shared" / "ghkanban.py").exists() or "em construção" not in html
+    assert "cp-backlog --github" in html
+    assert not (REPO_ROOT / "skills" / "_shared" / "ghproject.py").exists() or "em construção" not in html

@@ -1,0 +1,85 @@
+{
+  "cards": {
+    "EP-007": {
+      "hash": "e395390af17d03c9e08f5a52aa6e13b6f554025a",
+      "issue": 2,
+      "labels": [
+        "cp:epic",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "ST-014": {
+      "hash": "3bb401ef43960bad0d252e3536009ab54eb97e20",
+      "issue": 3,
+      "labels": [
+        "cp:story",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "ST-015": {
+      "hash": "ef1843377c61831398427b39746ed863c3e5d237",
+      "issue": 4,
+      "labels": [
+        "cp:story",
+        "prio:Should",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "TK-039": {
+      "hash": "727aafb29f8fbc7dcac0ad2250e78383ffb8f184",
+      "issue": 5,
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "TK-040": {
+      "hash": "c1faa1765263a23037993c1d4a9cc49b67aeb98e",
+      "issue": 6,
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "TK-041": {
+      "hash": "003c0d728eab107bdbdd348305818d8f3546e045",
+      "issue": 7,
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "TK-042": {
+      "hash": "95562bcfca200543331b3cc4da1dd82bc3242907",
+      "issue": 8,
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    },
+    "TK-043": {
+      "hash": "3e9311fd2207a88e833ea59ca095c8173a6f0983",
+      "issue": 9,
+      "labels": [
+        "cp:task",
+        "prio:Must",
+        "col:1-backlog"
+      ],
+      "state": "open"
+    }
+  },
+  "repo": "renatohorta/core-product-skills"
+}

@@ -40,3 +40,10 @@ standard authorized in `.context/` (exit 5 otherwise: see `cp-context`).
 - `--context-dir D` — another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).
 
 Exit codes: 0 ok · 1 invalid document/usage · 4 not writable · 5 not authorized.
+
+## Espelho no GitHub (`--github plan|sync`)
+
+`--github plan --repo O/R` mostra, sem escrever, o que seria criado/atualizado/fechado. `--github sync --repo O/R --yes`
+aplica: labels `cp:*`, `prio:*`, `col:*`, milestones por iteração, uma Issue por cartão com links de pai e filhos, e
+fecha as de 7-done. Use `--expect-user <login>` para recusar a conta errada e `--only ID,ID` para um subconjunto.
+O cartão continua sendo a fonte; nada é apagado. O mapa fica em `.context/github/map.json`.

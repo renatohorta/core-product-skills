@@ -936,3 +936,16 @@ or anything outside GitHub; merges with branch-protection bypass are invisible t
 attribution only works in repositories with `.context/kanban`. Deferred: Jira as a card source,
 per-line overlap, reading the repositories' protection rules and PR templates, a trend across
 several windows.
+
+## ADR-0024: GitHub kanban mirror (`cp-backlog --github`)
+
+**Decision**: the card file stays the source of truth; GitHub Issues are a mirror. `plan` never writes; `sync`
+writes only with `--yes` (and `.context/` consent). The repo is pinned in `.context/github/map.json` after the first
+sync, `--expect-user` refuses the wrong account, nothing is ever deleted (orphans are only reported). Each card gets
+labels `cp:<type>`, `prio:<p>`, `col:<column>`, the iteration as milestone, a `<!-- cp-card:ID -->` marker, parent and
+children links; cards in 7-done close their Issue. A per-card hash makes re-runs idempotent; a lost map is rebuilt by
+adopting Issues titled `[ID] ...`.
+A write-capable `gh` wrapper (`ghkanban.Gh`) is separate from the read-only one used by devreview, with an allowlist
+of subcommands. Validated on this project's own repository (8 Issues, second run: nothing to do).
+
+**Deferred**: Project v2 column (needs the `project` token scope), GitHub-to-card pull.

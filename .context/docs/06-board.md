@@ -4,7 +4,9 @@
 
 ## 1-backlog
 
-_Empty._
+- ST-015 [story] Project com a coluna do cartão
+- TK-042 [task] Project: campo de coluna e itens
+- TK-043 [task] documentação, ADR e deck
 
 ## 2-todo
 
@@ -12,7 +14,8 @@ _Empty._
 
 ## 3-doing
 
-_Empty._
+- EP-007 [epic] Quadro no GitHub (Issues e Project)
+- ST-014 [story] Espelhar os cartões como Issues
 
 ## 4-review
 
@@ -85,6 +88,9 @@ _Empty._
 - TK-036 [task] infraestrutura e deploy (CloudFormation + script)
 - TK-037 [task] coleta que parte a janela quando a busca passa de 1000 PRs
 - TK-038 [task] gráfico e CSV de pessoas x PRs abertos por mês
+- TK-039 [task] ghkanban: renderização e plano (puro)
+- TK-040 [task] ghkanban: aplicação com gh
+- TK-041 [task] cp-backlog --github plan|sync
 
 ## blocked
 

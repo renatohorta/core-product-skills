@@ -7,21 +7,26 @@ recognised by `source: jira:KEY`. Nothing is written without `yes`.
 import csv
 import io
 import re
+from datetime import datetime
 from pathlib import Path
 
-from _shared import cards, context, roadmap
+from _shared import cards, context, frontmatter, roadmap
 
 KEY = re.compile(r"^[A-Z][A-Z0-9_]*-\d+$")
 PRIORITY = {"highest": "Must", "blocker": "Must", "critical": "Must", "high": "Must", "major": "Should",
             "medium": "Should", "normal": "Should", "low": "Could", "minor": "Could", "lowest": "Won't",
             "trivial": "Won't"}
-DONE = {"done", "closed", "resolved", "concluído", "concluido", "fechado", "finalizado", "released"}
-DOING = {"in progress", "doing", "em andamento", "em progresso", "in development"}
-REVIEW = {"in review", "code review", "review", "em revisão", "em revisao"}
+DONE = {"finalizado", "done", "closed", "resolved", "concluído", "concluido", "fechado", "finalizado", "released"}
+DOING = {"executando", "in progress", "doing", "em andamento", "em progresso", "in development"}
+REVIEW = {"revisar", "review/deploy", "in review", "code review", "review", "em revisão", "em revisao"}
 TESTING = {"qa", "testing", "in test", "in testing", "em teste", "teste"}
-TODO = {"selected for development", "ready", "ready for dev", "to do", "todo", "a fazer", "pronto para desenvolvimento"}
-BLOCKED = {"blocked", "bloqueado", "impediment"}
+STAGING = {"aguardando deploy", "deploy", "staging"}
+TODO = {"selected for development", "ready", "ready for dev", "to do", "to-do", "todo", "a fazer", "pronto para desenvolvimento"}
+BLOCKED = {"block", "blocked", "bloqueado", "impediment"}
 PLACEHOLDER = "a refinar (importado do Jira)"
+
+
+csv.field_size_limit(10 * 1024 * 1024)
 
 
 class JiraImportError(Exception):
@@ -30,7 +35,7 @@ class JiraImportError(Exception):
 
 def column_of(status: str) -> str:
     s = (status or "").strip().lower()
-    for names, col in ((DONE, "7-done"), (BLOCKED, "blocked"), (TESTING, "5-testing"), (REVIEW, "4-review"),
+    for names, col in ((DONE, "7-done"), (BLOCKED, "blocked"), (TESTING, "5-testing"), (STAGING, "6-staging"), (REVIEW, "4-review"),
                        (DOING, "3-doing"), (TODO, "2-todo")):
         if s in names:
             return col
@@ -39,9 +44,9 @@ def column_of(status: str) -> str:
 
 def kind_of(issue_type: str) -> str:
     t = (issue_type or "").strip().lower()
-    if t in ("epic", "épico"):
+    if t in ("epic", "épico", "epico"):
         return "epic"
-    if t in ("bug", "defect", "defeito", "incident"):
+    if t in ("bug", "defect", "defeito", "incident", "incidente"):
         return "bug"
     if "sub" in t:
         return "task"
@@ -65,10 +70,10 @@ def _read(path):
                     return i
         return None
 
-    cols = {"key": idx("Issue key", "Key", "Chave da item", "Chave"), "summary": idx("Summary", "Resumo"),
+    cols = {"key": idx("Issue key", "Key", "Chave da item", "Chave do item", "Chave"), "summary": idx("Summary", "Resumo"),
             "type": idx("Issue Type", "Tipo de item", "Tipo"), "status": idx("Status"),
             "priority": idx("Priority", "Prioridade"), "description": idx("Description", "Descrição"),
-            "parent": idx("Parent", "Parent key", "Superior"), "epic": idx("Custom field (Epic Link)", "Epic Link", "Epic link")}
+            "parent": idx("Parent", "Parent key", "Chave pai", "Chave superior"), "epic": idx("Custom field (Epic Link)", "Epic Link", "Epic link")}
     for need in ("key", "summary", "type"):
         if cols[need] is None:
             raise JiraImportError(f"the CSV has no '{need}' column (Issue key / Summary / Issue Type); found: {', '.join(header[:12])}")
@@ -139,42 +144,67 @@ def format_plan(plan) -> str:
     return "\n".join(lines)
 
 
+def _write(context_dir, meta, sections, column, key, status):
+    """One card straight into its column folder (no per-card re-scan of the board: an export has thousands)."""
+    stamp = datetime.now().isoformat(timespec="seconds")
+    cid = meta["id"]
+    meta = dict(meta, status=column, created_at=stamp, updated_at=stamp)
+    body = (f"# {cid} — {meta['title']}\n\n{sections.strip()}\n\n## History\n\n"
+            f"- {stamp} created in {column} — imported from Jira {key} (status: {status or 'n/a'}) (cp-backlog)\n")
+    path = Path(context_dir) / "kanban" / column / f"{cid}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(frontmatter.dump(meta, body), encoding="utf-8")
+
+
 def apply(context_dir, plan, out=print) -> dict:
     context.ensure_writable(context_dir)
+    counters = {}
+    for c in cards.load_all(context_dir).values():
+        pre = cards.TYPES[c.type]
+        tail = c.id[len(pre) + 1:]
+        if c.id.startswith(pre + "-") and tail.isdigit():
+            counters[c.type] = max(counters.get(c.type, 0), int(tail))
+
+    def new_id(kind):
+        counters[kind] = counters.get(kind, 0) + 1
+        return f"{cards.TYPES[kind]}-{counters[kind]:03d}"
+
+    def title_of(text):
+        t = " ".join((text or "").split()).strip() or "(sem título)"
+        return "." + t if t.startswith("[") and t.endswith("]") else t
+
     made = {}                                     # jira key -> card id
-    have = dict(plan["have"])
+    have = {k: v for k, v in plan["have"].items() if k}
     umbrella = have.get("jira:UMBRELLA")
     if plan["umbrella"]:
-        umbrella = cards.create(context_dir, "epic", "Importado do Jira (sem épico)",
-                                "## Goal\nReunir o que veio do Jira sem épico.\n## Scope\nHistórias importadas de um CSV do Jira.",
-                                priority="Should", source="jira:UMBRELLA").id
-    first_story = {}                              # story card id -> AC id for its tasks
+        umbrella = new_id("epic")
+        _write(context_dir, {"id": umbrella, "type": "epic", "title": "Importado do Jira (sem épico)", "parent": "",
+                             "priority": "Should", "source": "jira:UMBRELLA", "release": "", "iteration": ""},
+               "## Goal\nReunir o que veio do Jira sem épico.\n## Scope\nHistórias importadas de um CSV do Jira.",
+               "1-backlog", "UMBRELLA", "")
     for r in plan["todo"]:
-        src = f"jira:{r['key']}"
         desc = _single(r["description"]) or "Sem descrição no Jira."
-        parent = made.get(r["parent_key"]) or have.get(f"jira:{r['parent_key']}") if r["parent_key"] else None
-        if r["kind"] == "epic":
-            card = cards.create(context_dir, "epic", r["summary"], f"## Goal\n{desc}\n## Scope\nImportado do Jira {r['key']}.",
-                                priority=r["priority"], source=src)
-        elif r["kind"] == "story":
-            card = cards.create(context_dir, "story", r["summary"],
-                                f"## User story\n{desc}\n## Acceptance criteria\n- {PLACEHOLDER} {r['key']}\n"
-                                f"## Definition of Done\nCritérios refinados e atendidos com testes.",
-                                parent=parent or umbrella, priority=r["priority"], source=src)
-        elif r["kind"] == "bug":
-            card = cards.create(context_dir, "bug", r["summary"],
-                                f"## Symptom\n{desc}\n## Reproduction\n{PLACEHOLDER} {r['key']}",
-                                parent=parent, priority=r["priority"], source=src)
+        parent = (made.get(r["parent_key"]) or have.get(f"jira:{r['parent_key']}")) if r["parent_key"] else None
+        kind = r["kind"]
+        if kind == "task" and not parent:
+            continue
+        cid = new_id(kind)
+        meta = {"id": cid, "type": kind, "title": title_of(r["summary"]), "parent": parent or "",
+                "priority": r["priority"], "source": f"jira:{r['key']}"}
+        if kind == "epic":
+            meta.update(release="", iteration="")
+            body = f"## Goal\n{desc}\n## Scope\nImportado do Jira {r['key']}."
+        elif kind == "story":
+            meta["parent"] = parent or umbrella
+            body = cards.number_criteria(cid, f"## User story\n{desc}\n## Acceptance criteria\n- {PLACEHOLDER} {r['key']}\n"
+                                                f"## Definition of Done\nCritérios refinados e atendidos com testes.")
+        elif kind == "bug":
+            body = f"## Symptom\n{desc}\n## Reproduction\n{PLACEHOLDER} {r['key']}"
         else:
-            if not parent:
-                continue
-            card = cards.create(context_dir, "task", r["summary"],
-                                f"## Description\n{desc}\n## Target files\n{PLACEHOLDER}\n## Covers\n{parent}/AC-1",
-                                parent=parent, priority=r["priority"], source=src)
-        made[r["key"]] = card.id
-        if r["column"] != "1-backlog":
-            cards.move(context_dir, card.id, r["column"], f"imported from Jira {r['key']} (status {r['status']})",
-                       actor="cp-backlog", rollup=False, views=False)
+            body = f"## Description\n{desc}\n## Target files\n{PLACEHOLDER}\n## Covers\n{parent}/AC-1"
+        _write(context_dir, meta, body, r["column"], r["key"], r["status"])
+        made[r["key"]] = cid
+    context.append_event(context_dir, skill="cp-backlog", what=f"imported {len(made)} cards from a Jira CSV")
     roadmap.regenerate_views(context_dir)
     out(f"Aplicado: {len(made)} cartões criados.")
     return made

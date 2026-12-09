@@ -65,3 +65,18 @@ def test_a_csv_without_the_expected_columns_is_a_clear_error(ctx, tmp_path):
     p.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ji.JiraImportError, match="Issue key"):
         ji.run(ctx, p, out=lambda *_: None)
+
+
+def test_a_portuguese_export_with_its_own_headers_and_statuses(ctx, tmp_path):
+    """The real export is in pt-BR: Resumo, Chave da item, Tipo de item, Chave pai; statuses like Finalizado."""
+    p = tmp_path / "pt.csv"
+    p.write_text("Resumo,Chave da item,Tipo de item,Status,Prioridade,Descrição,Chave pai\n"
+                 "Épico A,FT-1,Epic,Finalizado,Medium,d,\n"
+                 "Tarefa A,FT-2,Tarefa,TO-DO,Highest,d,FT-1\n"
+                 "Sub A,FT-3,Subtarefa,Revisar,Medium,d,FT-2\n"
+                 "Sub B,FT-4,Subtarefa,BLOCK,Medium,d,FT-2\n", encoding="utf-8")
+    ji.run(ctx, p, yes=True, out=lambda *_: None)
+    s = by_source(ctx)
+    assert s["jira:FT-1"].status == "7-done" and s["jira:FT-2"].status == "2-todo" and s["jira:FT-2"].meta["priority"] == "Must"
+    assert s["jira:FT-3"].status == "4-review" and s["jira:FT-4"].status == "blocked"
+    assert s["jira:FT-3"].meta["parent"] == s["jira:FT-2"].id

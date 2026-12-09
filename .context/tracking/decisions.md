@@ -965,6 +965,6 @@ files) as "a refinar", keeps the Jira key in `source` for idempotence, and parks
 epic. `--github-templates DIR` copies Issue forms, a PR template matching `## Delivery` and CODEOWNERS without
 overwriting anything.
 Validated on this repository: templates installed, a card dragged on Project 1 came back to its file by `pull`.
-The Jira importer is covered by tests against a CSV in the Jira export shape; it has not seen a real export yet.
+The Jira importer writes cards straight to their column (an export has thousands; going through `cards.create` re-scans the board per card). Run on the real Jira export of the company (5,523 rows, pt-BR headers and statuses): 5,518 cards, every column count equal to the Jira status counts, 5 sub-tasks whose parent is not a story skipped with a warning; re-running creates nothing.
 
 **Deferred**: publishing the landing page and deck on the personal AWS account (needs the account ID).

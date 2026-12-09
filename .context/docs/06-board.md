@@ -4,9 +4,7 @@
 
 ## 1-backlog
 
-- ST-015 [story] Project com a coluna do cartão
-- TK-042 [task] Project: campo de coluna e itens
-- TK-043 [task] documentação, ADR e deck
+_Empty._
 
 ## 2-todo
 
@@ -14,8 +12,7 @@ _Empty._
 
 ## 3-doing
 
-- EP-007 [epic] Quadro no GitHub (Issues e Project)
-- ST-014 [story] Espelhar os cartões como Issues
+_Empty._
 
 ## 4-review
 
@@ -37,6 +34,7 @@ _Empty._
 - EP-004 [epic] Relatórios e privacidade
 - EP-005 [epic] Leitura profunda
 - EP-006 [epic] Landing page do projeto
+- EP-007 [epic] Quadro no GitHub (Issues e Project)
 - ST-001 [story] cp-operation-pentest v1 — code security audit
 - ST-002 [story] cp-ui v1 — design system, UI audit, verify
 - ST-003 [story] Coletar PRs de uma org ou repositório
@@ -50,6 +48,8 @@ _Empty._
 - ST-011 [story] Leitura profunda enxuta: arquivos relevantes e amostra por volume
 - ST-012 [story] Landing page em PT-BR e EN com deploy na AWS pessoal
 - ST-013 [story] Análise do ano inteiro e gráfico de pessoas x PRs abertos
+- ST-014 [story] Espelhar os cartões como Issues
+- ST-015 [story] Project com a coluna do cartão
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -91,6 +91,8 @@ _Empty._
 - TK-039 [task] ghkanban: renderização e plano (puro)
 - TK-040 [task] ghkanban: aplicação com gh
 - TK-041 [task] cp-backlog --github plan|sync
+- TK-042 [task] Project: campo de coluna e itens
+- TK-043 [task] documentação, ADR e deck
 
 ## blocked
 

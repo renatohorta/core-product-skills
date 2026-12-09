@@ -1,85 +1,105 @@
 {
   "cards": {
     "EP-007": {
-      "hash": "e395390af17d03c9e08f5a52aa6e13b6f554025a",
+      "column": "7-done",
+      "hash": "be74dfb1a3ac7b0919f5701a2f2cf891e7e5164b",
       "issue": 2,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oMw",
       "labels": [
         "cp:epic",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "ST-014": {
-      "hash": "3bb401ef43960bad0d252e3536009ab54eb97e20",
+      "column": "7-done",
+      "hash": "b7fb3dd79977ceef0711e36e83340257477f8326",
       "issue": 3,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oOw",
       "labels": [
         "cp:story",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "ST-015": {
-      "hash": "ef1843377c61831398427b39746ed863c3e5d237",
+      "column": "7-done",
+      "hash": "126a46c665b1225fe1bb8e0ee1475f835f4cd97d",
       "issue": 4,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oRA",
       "labels": [
         "cp:story",
         "prio:Should",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "TK-039": {
-      "hash": "727aafb29f8fbc7dcac0ad2250e78383ffb8f184",
+      "column": "7-done",
+      "hash": "c5744610ca383d5f0855de8822d86b458e69502d",
       "issue": 5,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oS4",
       "labels": [
         "cp:task",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "TK-040": {
-      "hash": "c1faa1765263a23037993c1d4a9cc49b67aeb98e",
+      "column": "7-done",
+      "hash": "1fea974e0ac9534a85387abe5f50e4040f2de80d",
       "issue": 6,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oVs",
       "labels": [
         "cp:task",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "TK-041": {
-      "hash": "003c0d728eab107bdbdd348305818d8f3546e045",
+      "column": "7-done",
+      "hash": "81da65de60af5eab66ceba4df0db4e0bf63c79a7",
       "issue": 7,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oXw",
       "labels": [
         "cp:task",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "TK-042": {
-      "hash": "95562bcfca200543331b3cc4da1dd82bc3242907",
+      "column": "7-done",
+      "hash": "b2a69d359b67e52143bfd1e654c38573fbdf639b",
       "issue": 8,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8oZ8",
       "labels": [
         "cp:task",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     },
     "TK-043": {
-      "hash": "3e9311fd2207a88e833ea59ca095c8173a6f0983",
+      "column": "7-done",
+      "hash": "ac8c0ac68df7f8be46288103d9ac62dc59a61b3e",
       "issue": 9,
+      "item": "PVTI_lAHOAFA4Fs4BvQB_zhP8obg",
       "labels": [
         "cp:task",
         "prio:Must",
-        "col:1-backlog"
+        "col:7-done"
       ],
-      "state": "open"
+      "state": "closed"
     }
+  },
+  "project": {
+    "number": 1,
+    "owner": "renatohorta"
   },
   "repo": "renatohorta/core-product-skills"
 }

@@ -83,6 +83,29 @@ elif a[:2] == ["issue", "close"]:
     issue(a[2])["state"] = "closed"
 elif a[:2] == ["issue", "reopen"]:
     issue(a[2])["state"] = "open"
+elif a[0] == "project":
+    pj = st.setdefault("project", {"id": "PVT_1", "fields": [], "items": []})
+    if st.get("no_project_scope"):
+        fail("error: your authentication token is missing required scopes [project]")
+    if a[1] == "view":
+        print(json.dumps({"id": pj["id"], "number": int(a[2])}))
+    elif a[1] == "field-list":
+        print(json.dumps({"fields": pj["fields"]}))
+    elif a[1] == "field-create":
+        names = opt("--single-select-options").split(",")
+        pj["fields"].append({"id": "F_" + opt("--name"), "name": opt("--name"), "type": "ProjectV2SingleSelectField",
+                             "options": [{"id": "O_" + n, "name": n} for n in names]})
+    elif a[1] == "item-add":
+        url = opt("--url")
+        it = next((x for x in pj["items"] if x["url"] == url), None)
+        if it is None:
+            it = {"id": f"IT_{len(pj['items']) + 1}", "url": url, "option": None}
+            pj["items"].append(it)
+        print(json.dumps({"id": it["id"]}))
+    elif a[1] == "item-edit":
+        next(x for x in pj["items"] if x["id"] == opt("--id"))["option"] = opt("--single-select-option-id")
+    else:
+        fail("fake gh (write): unsupported " + " ".join(a))
 else:
     fail("fake gh (write): unsupported " + " ".join(a))
 save()

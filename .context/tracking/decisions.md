@@ -948,4 +948,9 @@ adopting Issues titled `[ID] ...`.
 A write-capable `gh` wrapper (`ghkanban.Gh`) is separate from the read-only one used by devreview, with an allowlist
 of subcommands. Validated on this project's own repository (8 Issues, second run: nothing to do).
 
-**Deferred**: Project v2 column (needs the `project` token scope), GitHub-to-card pull.
+**Project v2**: `--project N --owner O` creates the single-select field `Coluna` (eight columns), adds each Issue
+as an item and sets the column; only `project field-list/field-create/item-add/item-edit/list/view` are allowed (no
+create or delete). Without the `project` scope the Issues sync and the Project step is refused with the
+`gh auth refresh -s project` instruction. Validated on `renatohorta/core-product-skills` (Project 1, 8 items).
+
+**Deferred**: GitHub-to-card pull.

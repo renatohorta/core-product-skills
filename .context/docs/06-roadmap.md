@@ -10,4 +10,4 @@
 - EP-004 Relatórios e privacidade — 6/6 stories done (7-done)
 - EP-005 Leitura profunda — 2/2 stories done (7-done)
 - EP-006 Landing page do projeto — 1/1 stories done (7-done)
-- EP-007 Quadro no GitHub (Issues e Project) — 0/2 stories done (3-doing)
+- EP-007 Quadro no GitHub (Issues e Project) — 2/2 stories done (7-done)

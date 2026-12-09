@@ -47,3 +47,8 @@ Exit codes: 0 ok · 1 invalid document/usage · 4 not writable · 5 not authoriz
 aplica: labels `cp:*`, `prio:*`, `col:*`, milestones por iteração, uma Issue por cartão com links de pai e filhos, e
 fecha as de 7-done. Use `--expect-user <login>` para recusar a conta errada e `--only ID,ID` para um subconjunto.
 O cartão continua sendo a fonte; nada é apagado. O mapa fica em `.context/github/map.json`.
+
+Com `--project N --owner LOGIN` (junto de `sync --yes`), cria o campo `Coluna` no Project v2 (as oito colunas),
+adiciona cada Issue como item e define a coluna do cartão. Precisa do escopo `project` no token; sem ele as Issues
+sincronizam e o passo do Project é recusado com a instrução `gh auth refresh -s project`. O Project em si é criado
+por você (`gh project create`).

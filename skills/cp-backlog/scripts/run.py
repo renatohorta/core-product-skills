@@ -13,7 +13,7 @@ Usage:
   python run.py --derive [--phase P]       (read-only; default phase Elaboration)
   python run.py --roadmap                  (regenerate docs/06-roadmap.md, 06-board.md)
   python run.py --list [--column C] [--type T] [--context-dir D]
-  python run.py --github plan|sync --repo OWNER/NAME [--yes] [--expect-user U] [--only IDS]
+  python run.py --github plan|sync --repo OWNER/NAME [--yes] [--expect-user U] [--only IDS] [--project N --owner LOGIN]
 """
 
 import argparse
@@ -115,6 +115,8 @@ def main(argv=None) -> int:
     p.add_argument("--yes", action="store_true", help="really write to GitHub (with --github sync)")
     p.add_argument("--expect-user", help="refuse unless gh is logged in as this GitHub user (with --github)")
     p.add_argument("--only", help="comma-separated card IDs to mirror (with --github)")
+    p.add_argument("--project", type=int, metavar="N", help="also mirror the card column into this Project v2 number (with --github sync --yes and --owner)")
+    p.add_argument("--owner", help="login that owns the Project (with --project)")
     p.add_argument("--context-dir", help="target .context/ (default: auto-detect)")
     args = p.parse_args(argv)
     context_dir = context.resolve_context_dir(args.context_dir)
@@ -123,9 +125,12 @@ def main(argv=None) -> int:
         if not args.repo or "/" not in args.repo:
             fail("--github needs --repo OWNER/NAME")
         only = {i.strip() for i in (args.only or "").split(",") if i.strip()} or None
+        if args.project and not args.owner:
+            fail("--project needs --owner LOGIN")
         try:
             ghkanban.sync(context_dir, args.repo, ghkanban.Gh(), yes=args.yes and args.github == "sync",
-                          expect_user=args.expect_user, only=only)
+                          expect_user=args.expect_user, only=only,
+                          project=(args.owner, args.project) if args.project else None)
         except ghkanban.GhKanbanError as e:
             fail(str(e))
         return EXIT_OK

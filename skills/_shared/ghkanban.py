@@ -28,6 +28,14 @@ class GhKanbanError(Exception):
     """A refusal or a failure the user should read (wrong account, wrong repo, gh missing...)."""
 
 
+class ProjectScopeError(GhKanbanError):
+    """The token cannot touch Projects (needs the `project` scope)."""
+
+
+SCOPE_HINT = "the GitHub token has no `project` scope: run `gh auth refresh -s project` and try again"
+COLUMN_FIELD = "Coluna"
+
+
 # ─── the write-capable gh wrapper (allowlist, no deletes) ──────────────────
 
 ISSUE_OK = {"create", "edit", "close", "reopen", "list"}
@@ -69,7 +77,7 @@ class Gh:
         if p.returncode != 0:
             msg = (p.stderr or p.stdout or "gh failed").strip()
             if "scope" in msg.lower() and "project" in msg.lower():
-                raise GhKanbanError("the GitHub token has no `project` scope: run `gh auth refresh -s project` and try again")
+                raise ProjectScopeError(SCOPE_HINT)
             raise GhKanbanError(msg.splitlines()[0])
         return p.stdout
 
@@ -286,7 +294,48 @@ def _issue_number(url: str) -> int:
     return int(m.group(1))
 
 
-def sync(context_dir, repo, gh, *, yes=False, expect_user=None, only=None, out=print) -> dict:
+def sync_project(context_dir, repo, gh, owner, number, mapping, out=print) -> dict:
+    """Mirror the card column into a Project v2: the `Coluna` field, one item per Issue, its option set."""
+    number = str(number)
+    pj = gh.json(["project", "view", number, "--owner", owner, "--format", "json"])
+    pid = pj["id"]
+    fields = gh.json(["project", "field-list", number, "--owner", owner, "--format", "json"]).get("fields", [])
+    field = next((f for f in fields if f.get("name") == COLUMN_FIELD), None)
+    if field is None:
+        gh.run(["project", "field-create", number, "--owner", owner, "--name", COLUMN_FIELD,
+                "--data-type", "SINGLE_SELECT", "--single-select-options", ",".join(cards.COLUMNS)])
+        fields = gh.json(["project", "field-list", number, "--owner", owner, "--format", "json"]).get("fields", [])
+        field = next(f for f in fields if f.get("name") == COLUMN_FIELD)
+    options = {o["name"]: o["id"] for o in field.get("options", [])}
+    missing = [c for c in cards.COLUMNS if c not in options]
+    if missing:
+        raise GhKanbanError(f"the Project field {COLUMN_FIELD} lacks the options {', '.join(missing)}; fix it in the Project settings")
+    added = moved = 0
+    for cid, info in sorted(mapping.get("cards", {}).items()):
+        if not info.get("item"):
+            item = gh.json(["project", "item-add", number, "--owner", owner, "--format", "json",
+                            "--url", f"https://github.com/{repo}/issues/{info['issue']}"])
+            info["item"] = item["id"]
+            added += 1
+    all_ = cards.load_all(context_dir)
+    for cid, info in sorted(mapping.get("cards", {}).items()):
+        if cid not in all_ or not info.get("item"):
+            continue
+        column = all_[cid].status
+        if info.get("column") == column:
+            continue
+        gh.run(["project", "item-edit", "--id", info["item"], "--project-id", pid, "--field-id", field["id"],
+                "--single-select-option-id", options[column]])
+        info["column"] = column
+        moved += 1
+    mapping["project"] = {"owner": owner, "number": int(number)}
+    save_map(context_dir, mapping)
+    out(f"Project {owner}/{number}: {added} itens adicionados, {moved} colunas definidas." if (added or moved)
+        else f"Project {owner}/{number}: já reflete o quadro.")
+    return {"added": added, "moved": moved}
+
+
+def sync(context_dir, repo, gh, *, yes=False, expect_user=None, only=None, out=print, project=None) -> dict:
     """Plan, and with `yes` apply, the mirror of the cards in `repo`. Returns the plan."""
     mapping = load_map(context_dir)
     if mapping.get("repo") and mapping["repo"] != repo:
@@ -367,5 +416,12 @@ def sync(context_dir, repo, gh, *, yes=False, expect_user=None, only=None, out=p
             info["state"] = "open"
             done["reopen"] += 1
         save_map(context_dir, mapping)
+    plan["project"] = None
+    if project:
+        try:
+            plan["project"] = sync_project(context_dir, repo, gh, project[0], project[1], mapping, out)
+        except ProjectScopeError:
+            plan["project"] = "refused"
+            out("⚠ Project não atualizado: " + SCOPE_HINT)
     out("Aplicado: " + ", ".join(f"{v} {k}" for k, v in done.items() if v) if any(done.values()) else "Nada a fazer: o GitHub já reflete o quadro.")
     return plan

@@ -152,3 +152,8 @@
 | 2026-12-09T14:10:47 | — | `cp-backlog` | moved EP-007 1-backlog → 3-doing: roll-up: ST-014 started |
 | 2026-12-09T14:10:47 | — | `cp-backlog` | moved TK-040 1-backlog → 7-done: built test-first; full suite green |
 | 2026-12-09T14:10:47 | — | `cp-backlog` | moved TK-041 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-09T14:48:25 | — | `cp-backlog` | moved TK-042 1-backlog → 7-done: built test-first; validated on the real repo |
+| 2026-12-09T14:48:25 | — | `cp-backlog` | moved ST-015 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-09T14:48:25 | — | `cp-backlog` | moved TK-043 1-backlog → 7-done: built test-first; validated on the real repo |
+| 2026-12-09T14:48:25 | — | `cp-backlog` | moved ST-014 3-doing → 7-done: roll-up: all children done |
+| 2026-12-09T14:48:25 | — | `cp-backlog` | moved EP-007 3-doing → 7-done: roll-up: all children done |

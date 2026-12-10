@@ -13,3 +13,4 @@
 - EP-007 Quadro no GitHub (Issues e Project) — 2/2 stories done (7-done)
 - EP-008 Fechar o ciclo do quadro: pull, importador do Jira e templates — 3/3 stories done (7-done)
 - EP-009 Turbinar o conjunto de skills: validar, medir disparo e rotear — 3/3 stories done (7-done)
+- EP-010 Escrita clara nos cartões e entregas (cp-writing) — 1/1 stories done (7-done)

@@ -30,7 +30,7 @@ and **21 roles** (1 orchestrator + 20 specialists).
 ## Execution skills (ADR-0013)
 
 Nine skills conduct the work (they replace the superpowers plugin) and keep its
-state in `.context/`: cards, roadmap, generated board. 18 skills in total.
+state in `.context/`: cards, roadmap, generated board. 19 skills in total.
 
 | Skill | Purpose | Commands |
 |-------|---------|----------|

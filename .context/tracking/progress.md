@@ -18,7 +18,7 @@
 | `cp-operation-pentest`: white-box audit, one BUG per confirmed finding, coverage ledger and closure gate, `--waive`, `--infra` surface map; `eval/` harness (EP-001, ST-001, TK-001..TK-006) | ✅ Done | 2026-11-19 |
 | `cp-ui`: design system (operator chooses), static/visual/checklist UI audit, `--verify`, hooks in build/debug/review/router, vendored UUPM data (EP-002, ST-002, TK-007..TK-016) | ✅ Done | 2026-11-19 |
 | Docs brought up to date: 17 skills, new skills in README, CLAUDE.md/AGENT.md, `.context/` docs | ✅ Done | 2026-11-19 |
-| Suite | ✅ 843 passed | 2026-11-19 |
+| Suite | ✅ 858 passed | 2026-11-19 |
 
 ## Skills learn from superpowers — ADR-0019 (2026-11-16)
 
@@ -177,7 +177,7 @@ ADR: `.context/tracking/decisions.md` (ADR-0007).
 
 | Area | State |
 |------|-------|
-| `cp-*` skills | ✅ 18 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 9 execution (adds `cp-operation-pentest`, `cp-ui`, `cp-operation-devreview`) |
+| `cp-*` skills | ✅ 19 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 10 execution (adds `cp-operation-pentest`, `cp-ui`, `cp-operation-devreview`) |
 | Authorization | ✅ Marker `.rup-standard` gates every write (exit 5); this repo's `.context/` is authorized |
 | Cards / roadmap | ✅ `EP/ST/TK/BUG-NNN`, `.context/roadmap/`, generated views |
 | Execution model | ✅ The host agent is the LLM: work packet → document → `--record` |
@@ -185,7 +185,7 @@ ADR: `.context/tracking/decisions.md` (ADR-0007).
 | Sizing | ✅ UCP deterministic (`--estimate`); FPA/COCOMO II estimated by the agent |
 | Dependencies | ✅ None at runtime (stdlib only) |
 | Distribution | ✅ `install.sh` (Hermes + Claude), tested in both layouts |
-| Automated tests | ✅ 843 tests, ~45 s, end to end through `.context/` |
+| Automated tests | ✅ 858 tests, ~45 s, end to end through `.context/` |
 | Persistence | ✅ Every artifact written to `.context/` (ADR-0011) |
 | CI/CD | ✅ GitHub Actions on `main` + PRs: Linux 3.12/3.13 + Windows informative |
 

@@ -189,3 +189,9 @@
 | 2026-12-10T10:09:33 | — | `cp-backlog` | moved TK-049 1-backlog → 7-done: built test-first; full suite green |
 | 2026-12-10T10:09:33 | — | `cp-backlog` | moved ST-021 1-backlog → 7-done: roll-up: all children done |
 | 2026-12-10T10:09:33 | — | `cp-backlog` | moved EP-009 3-doing → 7-done: roll-up: all children done |
+| 2026-12-10T18:54:29 | — | `cp-backlog` | created EP-010 (epic) in 1-backlog |
+| 2026-12-10T18:54:29 | — | `cp-backlog` | created ST-022 (story) in 1-backlog |
+| 2026-12-10T18:54:29 | — | `cp-backlog` | created TK-050 (task) in 1-backlog |
+| 2026-12-10T18:55:16 | — | `cp-backlog` | moved TK-050 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-10T18:55:16 | — | `cp-backlog` | moved ST-022 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-10T18:55:16 | — | `cp-backlog` | moved EP-010 1-backlog → 7-done: roll-up: all children done |

@@ -20,7 +20,7 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import cards, context, roadmap, testcheck, uicheck, uikit  # noqa: E402
+from _shared import cards, context, roadmap, testcheck, uicheck, uikit, writing  # noqa: E402
 from _shared.discipline import cmdline, fail, prior_artifacts, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 
@@ -191,6 +191,9 @@ def finish(context_dir, card_id, source, project_root) -> None:
     if verify is not None:
         print(f"UI BUG verified by cp-ui re-check at {verify['at']}")
     print(f"{card.id} -> {card.status}")
+    note = writing.hint(delivery.section("What was done"))
+    if note:
+        print(note)
 
 
 def main(argv=None) -> int:

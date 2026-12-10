@@ -156,6 +156,10 @@ def routes(cmd):
          "Read-only GitHub collection, automatic metrics, deep read of a sample, per-dev reports "
          "(cp-operation-* family)",
          cmd("cp-operation-devreview", "<request>")),
+        ("writing", "wants a card, bug report, PR or delivery text, decision, status, request or message written or "
+         "rewritten clearly (or checked for filler)",
+         "Point first, owner and date on every ask, then check the draft for filler (English and PT-BR)",
+         cmd("cp-writing", "--check", "<file>")),
         ("status", "asks where the project is, what is pending, what to do next",
          "Recorded artifacts + board",
          cmd(ORCHESTRATOR_SKILL, "--status", "--phase", "<phase>") + "` · `"

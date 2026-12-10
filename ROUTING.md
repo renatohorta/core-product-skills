@@ -18,7 +18,7 @@ The block, to paste:
 
 - For any project work (idea, requirements, backlog, build, bug, review, tests, security, status),
   start with `cp-orchestrator`: it routes the request and runs the right skill. Name a skill only when sure.
-  Skills: `cp-analysis-design`, `cp-backlog`, `cp-build`, `cp-business-modeling`, `cp-ccm`, `cp-context`, `cp-debug`, `cp-deployment`, `cp-discover`, `cp-environment`, `cp-implementation`, `cp-operation-devreview`, `cp-operation-pentest`, `cp-orchestrator`, `cp-requirements`, `cp-review`, `cp-test`, `cp-ui`
+  Skills: `cp-analysis-design`, `cp-backlog`, `cp-build`, `cp-business-modeling`, `cp-ccm`, `cp-context`, `cp-debug`, `cp-deployment`, `cp-discover`, `cp-environment`, `cp-implementation`, `cp-operation-devreview`, `cp-operation-pentest`, `cp-orchestrator`, `cp-requirements`, `cp-review`, `cp-test`, `cp-ui`, `cp-writing`
 - Everything lives in `.context/`; nothing is written until `cp-context` records the user's consent (exit 5).
 - Work is a card (`cp-backlog`): no card, no delivery. A card moves by its file, and the board mirrors it.
 - Test first; show the failing run before the fix. Never write a command or result you did not run.

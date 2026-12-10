@@ -10,7 +10,7 @@ from _shared import consent, router
 
 ROUTE_KEYS = ["context", "discover", "requirements", "discipline", "governance", "iteration",
               "estimate", "backlog", "build", "debug", "review", "test-audit", "pentest", "ui-design", "ui-audit",
-              "devreview", "status"]
+              "devreview", "writing", "status"]
 
 
 def test_route_includes_the_pentest_operation_route(ctx_env, python_cmd):

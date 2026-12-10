@@ -69,7 +69,7 @@
 <span class="c">  ... o agente escreve o teste, vê falhar, implementa, vê passar ...</span>
 <span class="c">$ cp-build --finish TK-012 --delivery entrega.md</span>
 <span class="r">Delivery rejected:</span> tests/test_login.py::test_ok: no red evidence</pre>
-  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 18 skills, mais de 780 testes automatizados. Nada sai da máquina.</p>
+  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 19 skills, mais de 840 testes automatizados. Nada sai da máquina.</p>
 </section>
 
 <!-- 6 -->
@@ -371,7 +371,7 @@ cp-backlog --github sync --repo org/app \
   <p class="kick">Medir sem adivinhar</p>
   <h2>O histórico do GitHub já mostra onde o processo falha.</h2>
   <div class="cols c3" style="margin-top:18px">
-    <div class="card"><div class="big">18</div><p>skills, instaladas de uma vez, para Claude Code, Kiro e Hermes</p></div>
+    <div class="card"><div class="big">19</div><p>skills, instaladas de uma vez, para Claude Code, Kiro e Hermes</p></div>
     <div class="card"><div class="big">780+</div><p>testes automatizados do próprio projeto, sem chamar modelo nem rede</p></div>
     <div class="card"><div class="big">96% × 76%</div><p>cobertura de linhas contra mutantes mortos, num projeto real auditado</p></div>
   </div>
@@ -448,7 +448,7 @@ cp-debug --diagnose BUG-001</pre>
 <!-- 23 apêndice -->
 <section class="slide paper">
   <p class="kick">Apêndice · Arquitetura</p>
-  <h2>18 skills e uma pasta <code>.context/</code>.</h2>
+  <h2>19 skills e uma pasta <code>.context/</code>.</h2>
   <div class="cols c2" style="margin-top:12px;grid-template-columns:1fr 1.3fr">
 <pre>.context/
 ├─ docs/01-inception/…   requisitos
@@ -462,7 +462,7 @@ cp-debug --diagnose BUG-001</pre>
    ├─ decisions.md  ADRs
    └─ rup-log.md    log</pre>
     <div style="font-size:16px">
-      <p style="font-size:16px;margin:2px 0"><b>Execução (9):</b> <code>cp-context</code> <code>cp-discover</code> <code>cp-backlog</code> <code>cp-build</code> <code>cp-debug</code> <code>cp-review</code> <code>cp-operation-pentest</code> <code>cp-ui</code> <code>cp-operation-devreview</code></p>
+      <p style="font-size:16px;margin:2px 0"><b>Execução (10):</b> <code>cp-context</code> <code>cp-discover</code> <code>cp-backlog</code> <code>cp-build</code> <code>cp-debug</code> <code>cp-review</code> <code>cp-operation-pentest</code> <code>cp-ui</code> <code>cp-operation-devreview</code> <code>cp-writing</code></p>
       <p style="font-size:16px;margin:8px 0"><b>Documentos RUP (9):</b> <code>cp-orchestrator</code> <code>cp-environment</code> <code>cp-business-modeling</code> <code>cp-requirements</code> <code>cp-analysis-design</code> <code>cp-implementation</code> <code>cp-test</code> <code>cp-ccm</code> <code>cp-deployment</code></p>
       <p style="font-size:16px;margin:8px 0">Instalação: <code>bash scripts/install.sh --claude</code> (Claude Code), <code>--hermes</code>, ou Kiro apontando <code>CLAUDE_SKILLS_DIR</code>.</p>
     </div>

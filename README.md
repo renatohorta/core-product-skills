@@ -2,7 +2,7 @@
 
 ## What this is
 
-Core Product Skills is a set of **18 skills** for **Claude Code** and the
+Core Product Skills is a set of **19 skills** for **Claude Code** and the
 **Hermes Agent**. Together they bring the **Rational Unified Process (RUP)** into
 the agent. It covers the whole path of a piece of software, from the first idea
 to a reviewed delivery:
@@ -60,6 +60,7 @@ is made here and propagated to the agents with `scripts/install.sh`.
 | `cp-review` | Review a card in `4-review` and record `approved` / `changes requested` |
 | `cp-operation-pentest` | White-box security audit of our own code (and a map-only `--infra` surface map); one BUG per confirmed finding (ADR-0020, ADR-0021) |
 | `cp-operation-devreview` | Evaluation of every developer of a GitHub org or repo from the PRs they open: read-only collection, automatic metrics, deep read of a sample, per-dev reports and development plan, views per dev, team, repository and month (HTML + CSV); local output, no ranking by default (ADR-0023) |
+| `cp-writing` | Text that says who does what (cards, bug reports, PR and delivery summaries, decisions, status, requests): point first, owner and date on every ask, formats by kind of text, and a read-only checker for filler in English and PT-BR (`--check`); `cp-build --finish` prints a one-line hint when the delivery text has signals (ADR-0027) |
 | `cp-ui` | Design system before code (`--design-system`: three directions, the operator chooses) and UI audit after code (`--audit`: static checks, optional visual audit, evidence checklist; `--verify` closes UI BUGs) (ADR-0022) |
 
 Full details are in [`skills/README.md`](skills/README.md) and in each skill's
@@ -234,7 +235,7 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 843 tests, ~45 s)
+├── tests/                    # Suite (no LLM, 858 tests, ~45 s)
 ├── eval/                     # Harnesses outside skills/ (their live path calls a model): pentest with/without the skill, and skill triggering
 ├── tools/validate.py         # Validator run in CI: names, links, secrets, banned terms
 ├── ROUTING.md                # Generated block that routes project work to cp-orchestrator (scripts/build_routing.py)

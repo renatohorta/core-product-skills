@@ -37,6 +37,7 @@ _Empty._
 - EP-007 [epic] Quadro no GitHub (Issues e Project)
 - EP-008 [epic] Fechar o ciclo do quadro: pull, importador do Jira e templates
 - EP-009 [epic] Turbinar o conjunto de skills: validar, medir disparo e rotear
+- EP-010 [epic] Escrita clara nos cartões e entregas (cp-writing)
 - ST-001 [story] cp-operation-pentest v1 — code security audit
 - ST-002 [story] cp-ui v1 — design system, UI audit, verify
 - ST-003 [story] Coletar PRs de uma org ou repositório
@@ -58,6 +59,7 @@ _Empty._
 - ST-019 [story] Validar as skills em CI
 - ST-020 [story] Medir se a descrição dispara a skill certa
 - ST-021 [story] Garantir regras críticas no corpo e roteamento automático
+- ST-022 [story] Escrever e checar texto de projeto
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -107,6 +109,7 @@ _Empty._
 - TK-047 [task] Implementar e testar: Validar as skills em CI
 - TK-048 [task] Implementar e testar: Medir se a descrição dispara a skill certa
 - TK-049 [task] Implementar e testar: Garantir regras críticas no corpo e roteamento automático
+- TK-050 [task] Implementar e testar cp-writing
 
 ## blocked
 

@@ -64,6 +64,7 @@
   "s.review": "Review with a spec verdict and a quality verdict.",
   "s.pentest": "Security audit of your own code, one bug per confirmed finding.",
   "s.ui": "A design system chosen by a person and a UI audit (accessibility, responsive).",
+  "s.writing": "Text that says who does what: point first, owner and date, and a check for filler (PT and EN).",
   "s.devreview": "Evaluates devs from the PRs of an org or repo, local and read-only.",
   "skills.docs": "RUP documents",
   "s.orchestrator": "The front door: routes the request, plans and estimates.",
@@ -120,7 +121,7 @@
 
   const EN_META = {
     title: "Core Product Skills · RUP for your coding agent",
-    description: "18 skills that bring the RUP to Claude Code, Kiro and Hermes: from idea to reviewed delivery, with tests that count and living documentation in the repository. Open source, no API key."
+    description: "19 skills that bring the RUP to Claude Code, Kiro and Hermes: from idea to reviewed delivery, with tests that count and living documentation in the repository. Open source, no API key."
   };
 
   const root = document.documentElement;

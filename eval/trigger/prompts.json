@@ -318,5 +318,21 @@
  {
   "prompt": "me dê uma receita de bolo de cenoura",
   "skill": "none"
+ },
+ {
+  "prompt": "escreva a descrição deste PR de forma clara",
+  "skill": "cp-writing"
+ },
+ {
+  "prompt": "reescreva essa mensagem para o time sem enrolação",
+  "skill": "cp-writing"
+ },
+ {
+  "prompt": "write the status update for the team",
+  "skill": "cp-writing"
+ },
+ {
+  "prompt": "my bug report reads like AI filler, tighten it",
+  "skill": "cp-writing"
  }
 ]

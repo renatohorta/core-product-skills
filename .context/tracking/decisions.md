@@ -986,3 +986,18 @@ where code is involved.
 
 **Not done**: a with/without benchmark for `cp-build`, `cp-review`, `cp-debug` (it exists only for `cp-operation-pentest`;
 it is costly and needs fixtures), and product skills (strategy, pricing, experimentation) as input to `cp-discover`.
+
+## ADR-0027: cp-writing, a generic writing skill (replaces a company-specific proposal)
+
+**Decision**: a pull request proposed a writing skill built on one company's Slack vocabulary. The project stays free of
+any employer's names, terms and data, so the PR is not merged. What was good in it is kept as a generic skill,
+`cp-writing`, written from scratch: the point first, one subject, an ask with one person and one date, explicit
+decisions, numbers over adjectives, formats by kind of text (card, bug, delivery/PR, decision, status, request,
+incident, release notes, question), a catalogue of filler in English and PT-BR, and a read-only checker
+(`--check`) that finds crutch words, empty phrases, calques, rhetorical headings, an ask without an addressee, a
+greeting as first line and a date that does not match its weekday. A signal is a hint, never a rule.
+Not carried over: the company glossary and "ambiguous words" lists, the "swap this word for ours" tables, the
+holiday calendar, and the copy detector against the skill's own examples.
+**Integration**: a `writing` route in `cp-orchestrator --route`; `cp-build --finish` prints one `✍` line when the
+"What was done" text has signals (never blocks). A person who wants a company-specific vocabulary keeps it in a
+private skill outside this repository, installed next to the cp-* skills.

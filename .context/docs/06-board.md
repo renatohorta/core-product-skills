@@ -36,6 +36,7 @@ _Empty._
 - EP-006 [epic] Landing page do projeto
 - EP-007 [epic] Quadro no GitHub (Issues e Project)
 - EP-008 [epic] Fechar o ciclo do quadro: pull, importador do Jira e templates
+- EP-009 [epic] Turbinar o conjunto de skills: validar, medir disparo e rotear
 - ST-001 [story] cp-operation-pentest v1 — code security audit
 - ST-002 [story] cp-ui v1 — design system, UI audit, verify
 - ST-003 [story] Coletar PRs de uma org ou repositório
@@ -54,6 +55,9 @@ _Empty._
 - ST-016 [story] Trazer a coluna do board para o cartão
 - ST-017 [story] Importar cartões de um CSV do Jira
 - ST-018 [story] Instalar templates de Issue, PR e CODEOWNERS
+- ST-019 [story] Validar as skills em CI
+- ST-020 [story] Medir se a descrição dispara a skill certa
+- ST-021 [story] Garantir regras críticas no corpo e roteamento automático
 - TK-001 [task] _shared/pentest.py — finding parsing, surface, coverage ledger
 - TK-002 [task] run.py — security-audit work packet
 - TK-003 [task] run.py --record — assessment to BUG cards
@@ -100,6 +104,9 @@ _Empty._
 - TK-044 [task] Implementar e testar: Trazer a coluna do board para o cartão
 - TK-045 [task] Implementar e testar: Importar cartões de um CSV do Jira
 - TK-046 [task] Implementar e testar: Instalar templates de Issue, PR e CODEOWNERS
+- TK-047 [task] Implementar e testar: Validar as skills em CI
+- TK-048 [task] Implementar e testar: Medir se a descrição dispara a skill certa
+- TK-049 [task] Implementar e testar: Garantir regras críticas no corpo e roteamento automático
 
 ## blocked
 

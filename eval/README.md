@@ -47,3 +47,13 @@ confirming decoys is not.
 
 The pure scoring core is covered by `tests/test_eval_oracle.py` and `tests/test_eval_run_mock.py`.
 The live agent run is manual.
+
+
+## Triggering: does a plain request reach the right skill?
+
+`python eval/run_trigger.py` scores 80 requests (four per skill, plus eight that no skill should take) against the
+skill descriptions. The offline picker is a word-overlap baseline (47% recall: descriptions are not keyword lists).
+`--live` asks the `claude` CLI to choose from the descriptions only. Last live run (haiku, `eval/trigger/results-live-haiku.json`):
+71 of 72 right, 0 of 8 false fires; the one miss sent a "where do I start" request to `cp-discover` instead of
+`cp-orchestrator`. Limits: the prompts were written by us, and picking from a menu is easier than the harness's
+real tool choice, so treat 99% as an upper bound.

@@ -348,7 +348,7 @@ cp-backlog --github sync --repo org/app \
            --project 7
 <span class="c"># cartão (arquivo) é a fonte;
 # Issue e Project são o espelho</span></pre>
-      <div class="card" style="margin-top:12px"><h3>Status</h3><p>Já existem: cartões em arquivos, quadro e roadmap gerados, revisão por PR o espelho em Issues e no Project (<code>cp-backlog --github plan|sync --project N --owner O</code>), validado no próprio repositório. O Project exige o escopo <code>project</code> no token do GitHub.</p></div>
+      <div class="card" style="margin-top:12px"><h3>Status</h3><p>Já existem: cartões em arquivos, quadro e roadmap gerados, revisão por PR o espelho em Issues e no Project (<code>cp-backlog --github plan|sync --project N --owner O</code>), validado no próprio repositório. Também existem <code>--github pull</code> (o que se move no board volta para o cartão), <code>--jira-import</code> (CSV do Jira vira cartões) e <code>--github-templates</code> (formulários de Issue, template de PR e CODEOWNERS). O Project exige o escopo <code>project</code> no token do GitHub.</p></div>
     </div>
   </div>
 </section>
@@ -391,6 +391,19 @@ cp-backlog --github sync --repo org/app \
     <tr><td><b>Semana 4</b></td><td>Retrospectiva e decisão: ampliar, ajustar ou parar</td><td>Go / no-go com números</td></tr>
   </table>
   <p style="margin-top:16px"><b>Como medimos o piloto:</b> tempo da ideia ao PR aprovado; % de entregas com teste vermelho comprovado; bugs com causa raiz registrada; retrabalho na revisão; satisfação do squad.</p>
+</section>
+
+<!-- qualidade -->
+<section class="slide">
+  <p class="kick">Qualidade</p>
+  <h2>As skills também são medidas, não só testadas.</h2>
+  <div class="cols c3" style="margin-top:14px">
+    <div class="card"><h3>Validação no CI</h3><p>Nome igual à pasta, links, segredos e lista local de termos proibidos. Nada da empresa vai para um repositório público.</p></div>
+    <div class="card"><h3>Disparo da skill</h3><p>80 pedidos em linguagem comum: o agente escolhe a skill certa em 71 de 72 (modelo pequeno) e não escolhe nenhuma em 8 de 8 perguntas fora do escopo.</p></div>
+    <div class="card"><h3>Com e sem a skill</h3><p>Na auditoria de segurança, o mesmo agente com e sem a skill, contra um gabarito com falhas plantadas e iscas. Mede acerto e falso positivo.</p></div>
+  </div>
+  <p style="margin-top:16px"><b>Regras que precisam valer sempre ficam no corpo da skill</b>, não em arquivo de referência que o agente pode não abrir. Um bloco de roteamento gerado manda qualquer pedido de projeto para o <code>cp-orchestrator</code>.</p>
+  <p style="margin-top:8px;font-size:14px;opacity:.75">Limite: os pedidos de teste são nossos e escolher de uma lista é mais fácil que a escolha real; 99% é teto, não promessa.</p>
 </section>
 
 <!-- 21 -->

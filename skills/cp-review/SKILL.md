@@ -7,7 +7,8 @@ description: "Use when a card sits in 4-review: review the delivery (criteria, f
 
 Reviews a card in `4-review` (delivered by `cp-build`) and records the verdict
 in the card. Needs the RUP standard authorized in `.context/` (exit 5 otherwise:
-see `cp-context`). The skill never runs your tests or git.
+see `cp-context`). The skill never runs your tests or git. What you could not verify is a
+`- Cannot verify:` finding, never a pass; never write a verdict you would have to hedge.
 
 ## Steps
 

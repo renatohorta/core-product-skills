@@ -54,7 +54,7 @@ is made here and propagated to the agents with `scripts/install.sh`.
 |-------|-----------|
 | `cp-context` | Check the project's `.context/`, ask the user, adopt the standard (`--init`), import existing docs |
 | `cp-discover` | Talk before building: problem, users, goals, non-goals, anti-goals |
-| `cp-backlog` | Create epics/stories/tasks, derive them from requirements, move cards, plan releases/iterations, generate the roadmap and board |
+| `cp-backlog` | Create epics/stories/tasks, derive them from requirements, move cards, plan releases/iterations, generate the roadmap and board; mirror the cards as GitHub Issues and a Project v2 column and bring board moves back (`--github plan\|sync\|pull`), import a Jira CSV (`--jira-import`), install Issue/PR templates and CODEOWNERS (`--github-templates`) (ADR-0024, ADR-0025) |
 | `cp-build` | Implement a task test-first, then deliver it with tests checked for value |
 | `cp-debug` | Open a bug card, pin it with a regression test, record the root cause before the fix |
 | `cp-review` | Review a card in `4-review` and record `approved` / `changes requested` |
@@ -234,8 +234,10 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 836 tests, ~45 s)
-├── eval/                     # Harness for cp-operation-pentest (outside skills/: its live path calls a model)
+├── tests/                    # Suite (no LLM, 843 tests, ~45 s)
+├── eval/                     # Harnesses outside skills/ (their live path calls a model): pentest with/without the skill, and skill triggering
+├── tools/validate.py         # Validator run in CI: names, links, secrets, banned terms
+├── ROUTING.md                # Generated block that routes project work to cp-orchestrator (scripts/build_routing.py)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 ├── site/                     # Landing page (static, PT-BR and EN) and its AWS hosting (CloudFormation + deploy.sh)
 │   └── deck/                 # Presentation deck (HTML + PDF): flows, templates, bugs, Jira x GitHub, pilot plan
@@ -288,6 +290,7 @@ uv pip install --python .venv -r requirements-dev.txt
 | `tests/test_skill_contract.py`, `tests/test_audit_closure.py` | Every `SKILL.md` (trigger-first description, size budget, exit codes); audit closure |
 | `tests/test_pentest_*.py`, `tests/test_scope_shared.py`, `tests/test_memory_shared.py`, `tests/test_eval_*.py` | cp-operation-pentest: packet, record to BUGs, closure gate, `--infra`, memory; eval oracle and mock run |
 | `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui: design system, directions, static audit, visual audit, verify, hooks, vendored data |
+| `tests/test_quality_gates.py` | validator, trigger scoring and prompt coverage, refusal rules in the skill body, routing block in sync |
 | `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview with a fake `gh`: collection (incremental, dry-run, rate limit, read-only guard), post-merge signals, metrics and scores, reports and secret redaction, sample, record, contest |
 | `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths in code |

@@ -46,6 +46,9 @@ jobs:
           CLAUDE_SKILLS_DIR: ${{ runner.temp }}/claude-skills
         run: bash scripts/install.sh --dry-run
 
+      - name: Validate skills and published files
+        run: python3 tools/validate.py
+
       - name: Test suite
         run: .venv/bin/python -m pytest -v
 

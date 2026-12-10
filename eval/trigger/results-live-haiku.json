@@ -1,0 +1,166 @@
+{
+ "mode": "live haiku",
+ "picks": {
+  "configurar o .context do projeto antes de começar": "cp-context",
+  "autorizar a escrita do .context": "cp-context",
+  "importar a documentação existente para o .context": "cp-context",
+  "check if the .context is set up": "cp-context",
+  "tenho uma ideia de produto mas ainda está confusa": "cp-discover",
+  "quero conversar sobre o problema antes de especificar": "cp-discover",
+  "start discovery for a new feature": "cp-discover",
+  "qual o problema, os usuários e o que fica fora do escopo?": "cp-discover",
+  "escreva os casos de uso e a visão do produto": "cp-requirements",
+  "preciso do documento de requisitos suplementares": "cp-requirements",
+  "write the glossary and use case packages": "cp-requirements",
+  "capture requirements for this iteration": "cp-requirements",
+  "quebre este épico em histórias": "cp-backlog",
+  "crie os cartões da próxima iteração": "cp-backlog",
+  "mova o cartão TK-012 para review": "cp-backlog",
+  "list the cards in the doing column": "cp-backlog",
+  "implemente o cartão TK-020 com TDD": "cp-build",
+  "comece a tarefa e abra a branch": "cp-build",
+  "finish the delivery with test evidence": "cp-build",
+  "vou codar a história ST-005 testando primeiro": "cp-build",
+  "achei um bug no login, abra um BUG": "cp-debug",
+  "isso quebrou depois do último deploy, reproduza": "cp-debug",
+  "write a failing regression test for this defect": "cp-debug",
+  "qual a causa raiz desse comportamento inesperado?": "cp-debug",
+  "revise a entrega do cartão que está em 4-review": "cp-review",
+  "registre o veredito da revisão": "cp-review",
+  "review the delivery against the acceptance criteria": "cp-review",
+  "aprove ou reprove a entrega com base nos critérios": "cp-review",
+  "monte o plano de testes": "cp-test",
+  "os testes realmente valem alguma coisa?": "cp-test",
+  "run mutation testing and triage the survivors": "cp-test",
+  "avalie a estratégia de testes do projeto": "cp-test",
+  "escolha o design system do front-end": "cp-ui",
+  "audite a acessibilidade da tela": "cp-ui",
+  "check the responsive layout against the design system": "cp-ui",
+  "a interface tem bugs visuais?": "cp-ui",
+  "desenhe a arquitetura do sistema": "cp-analysis-design",
+  "modele as classes e os subsistemas": "cp-analysis-design",
+  "design the database schema": "cp-analysis-design",
+  "precisamos do modelo de análise e design": "cp-analysis-design",
+  "entenda o negócio antes do sistema": "cp-business-modeling",
+  "modele os casos de uso de negócio": "cp-business-modeling",
+  "draft the domain model and business vision": "cp-business-modeling",
+  "faça o modelo de objetos do negócio": "cp-business-modeling",
+  "defina as ferramentas e diretrizes de desenvolvimento": "cp-environment",
+  "escreva o development case": "cp-environment",
+  "define the dev environment requirements": "cp-environment",
+  "quais processos e guidelines o time vai seguir?": "cp-environment",
+  "monte o plano de integração e build": "cp-implementation",
+  "defina a estrutura de componentes do código": "cp-implementation",
+  "write the implementation model": "cp-implementation",
+  "como vamos montar e integrar o código?": "cp-implementation",
+  "defina a política de versionamento e baselines": "cp-ccm",
+  "abra uma solicitação de mudança": "cp-ccm",
+  "write the configuration and change management plan": "cp-ccm",
+  "como tratamos defeitos e releases?": "cp-ccm",
+  "planeje o deploy e o rollout": "cp-deployment",
+  "escreva as release notes": "cp-deployment",
+  "produce the deployment plan and diagrams": "cp-deployment",
+  "preciso do material de suporte e instalação": "cp-deployment",
+  "avalie os desenvolvedores pelos PRs da organização": "cp-operation-devreview",
+  "gere feedback e plano de desenvolvimento por pessoa": "cp-operation-devreview",
+  "evaluate developers from their pull requests": "cp-operation-devreview",
+  "qual a qualidade dos PRs de cada dev no semestre?": "cp-operation-devreview",
+  "procure falhas de segurança no nosso código": "cp-operation-pentest",
+  "faça uma auditoria white-box de vulnerabilidades": "cp-operation-pentest",
+  "audit this project source for security holes": "cp-operation-pentest",
+  "nosso código vaza dados de usuário?": "cp-operation-pentest",
+  "tenho uma ideia nova, por onde começo?": "cp-discover",
+  "o que fazer agora no projeto?": "cp-orchestrator",
+  "run RUP for this product": "cp-orchestrator",
+  "planeje a iteração e gere as ordens de trabalho": "cp-orchestrator",
+  "explique como funciona o protocolo TCP": "none",
+  "qual a capital da Austrália?": "none",
+  "traduza este parágrafo para inglês": "none",
+  "write a haiku about autumn": "none",
+  "quanto é 17 vezes 23?": "none",
+  "resuma este artigo sobre mudanças climáticas": "none",
+  "how do I center a div in CSS?": "none",
+  "me dê uma receita de bolo de cenoura": "none"
+ },
+ "score": {
+  "recall": 0.9861111111111112,
+  "hits": 71,
+  "should": 72,
+  "false_fires": 0,
+  "none": 8,
+  "per_skill": {
+   "cp-context": [
+    4,
+    4
+   ],
+   "cp-discover": [
+    4,
+    4
+   ],
+   "cp-requirements": [
+    4,
+    4
+   ],
+   "cp-backlog": [
+    4,
+    4
+   ],
+   "cp-build": [
+    4,
+    4
+   ],
+   "cp-debug": [
+    4,
+    4
+   ],
+   "cp-review": [
+    4,
+    4
+   ],
+   "cp-test": [
+    4,
+    4
+   ],
+   "cp-ui": [
+    4,
+    4
+   ],
+   "cp-analysis-design": [
+    4,
+    4
+   ],
+   "cp-business-modeling": [
+    4,
+    4
+   ],
+   "cp-environment": [
+    4,
+    4
+   ],
+   "cp-implementation": [
+    4,
+    4
+   ],
+   "cp-ccm": [
+    4,
+    4
+   ],
+   "cp-deployment": [
+    4,
+    4
+   ],
+   "cp-operation-devreview": [
+    4,
+    4
+   ],
+   "cp-operation-pentest": [
+    4,
+    4
+   ],
+   "cp-orchestrator": [
+    3,
+    4
+   ]
+  }
+ }
+}

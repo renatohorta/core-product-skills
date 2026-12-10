@@ -968,3 +968,21 @@ Validated on this repository: templates installed, a card dragged on Project 1 c
 The Jira importer writes cards straight to their column (an export has thousands; going through `cards.create` re-scans the board per card). Run on the real Jira export of the company (5,523 rows, pt-BR headers and statuses): 5,518 cards, every column count equal to the Jira status counts, 5 sub-tasks whose parent is not a story skipped with a warning; re-running creates nothing.
 
 **Deferred**: publishing the landing page and deck on the personal AWS account (needs the account ID).
+
+## ADR-0026: measured quality of the skill set (validator, trigger eval, rules in the body, routing block)
+
+**Decision**: borrow four habits from a public product-skills repository (reviewed 2026-12-09) and keep ours stricter
+where code is involved.
+- `tools/validate.py` runs in CI: `name` equals the folder, links and named `references/` exist, no secret-looking
+  strings, no banned term from the local untracked `.staging/banned-terms.txt` (the place for company names).
+- `eval/run_trigger.py` scores whether a plain request reaches the right skill from the descriptions alone (80 prompts).
+  Live haiku: 71/72 right, 0/8 false fires; offline word-overlap baseline 47%. The prompts are ours and a menu pick is
+  easier than the real tool choice, so the number is an upper bound.
+- Rules that must always hold are in `SKILL.md`, not only in `references/` (an agent opens a reference in a minority
+  of runs): `cp-build` (never write a command or result not run) and `cp-review` (no hedged verdict) were promoted; a test
+  keeps the list from regressing.
+- `ROUTING.md` is generated from the skills (`scripts/build_routing.py`), a test fails when it is stale; it can be
+  pasted into CLAUDE.md/AGENTS.md or printed by a SessionStart hook.
+
+**Not done**: a with/without benchmark for `cp-build`, `cp-review`, `cp-debug` (it exists only for `cp-operation-pentest`;
+it is costly and needs fixtures), and product skills (strategy, pricing, experimentation) as input to `cp-discover`.

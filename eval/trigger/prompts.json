@@ -1,0 +1,322 @@
+[
+ {
+  "prompt": "configurar o .context do projeto antes de começar",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "autorizar a escrita do .context",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "importar a documentação existente para o .context",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "check if the .context is set up",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "tenho uma ideia de produto mas ainda está confusa",
+  "skill": "cp-discover"
+ },
+ {
+  "prompt": "quero conversar sobre o problema antes de especificar",
+  "skill": "cp-discover"
+ },
+ {
+  "prompt": "start discovery for a new feature",
+  "skill": "cp-discover"
+ },
+ {
+  "prompt": "qual o problema, os usuários e o que fica fora do escopo?",
+  "skill": "cp-discover"
+ },
+ {
+  "prompt": "escreva os casos de uso e a visão do produto",
+  "skill": "cp-requirements"
+ },
+ {
+  "prompt": "preciso do documento de requisitos suplementares",
+  "skill": "cp-requirements"
+ },
+ {
+  "prompt": "write the glossary and use case packages",
+  "skill": "cp-requirements"
+ },
+ {
+  "prompt": "capture requirements for this iteration",
+  "skill": "cp-requirements"
+ },
+ {
+  "prompt": "quebre este épico em histórias",
+  "skill": "cp-backlog"
+ },
+ {
+  "prompt": "crie os cartões da próxima iteração",
+  "skill": "cp-backlog"
+ },
+ {
+  "prompt": "mova o cartão TK-012 para review",
+  "skill": "cp-backlog"
+ },
+ {
+  "prompt": "list the cards in the doing column",
+  "skill": "cp-backlog"
+ },
+ {
+  "prompt": "implemente o cartão TK-020 com TDD",
+  "skill": "cp-build"
+ },
+ {
+  "prompt": "comece a tarefa e abra a branch",
+  "skill": "cp-build"
+ },
+ {
+  "prompt": "finish the delivery with test evidence",
+  "skill": "cp-build"
+ },
+ {
+  "prompt": "vou codar a história ST-005 testando primeiro",
+  "skill": "cp-build"
+ },
+ {
+  "prompt": "achei um bug no login, abra um BUG",
+  "skill": "cp-debug"
+ },
+ {
+  "prompt": "isso quebrou depois do último deploy, reproduza",
+  "skill": "cp-debug"
+ },
+ {
+  "prompt": "write a failing regression test for this defect",
+  "skill": "cp-debug"
+ },
+ {
+  "prompt": "qual a causa raiz desse comportamento inesperado?",
+  "skill": "cp-debug"
+ },
+ {
+  "prompt": "revise a entrega do cartão que está em 4-review",
+  "skill": "cp-review"
+ },
+ {
+  "prompt": "registre o veredito da revisão",
+  "skill": "cp-review"
+ },
+ {
+  "prompt": "review the delivery against the acceptance criteria",
+  "skill": "cp-review"
+ },
+ {
+  "prompt": "aprove ou reprove a entrega com base nos critérios",
+  "skill": "cp-review"
+ },
+ {
+  "prompt": "monte o plano de testes",
+  "skill": "cp-test"
+ },
+ {
+  "prompt": "os testes realmente valem alguma coisa?",
+  "skill": "cp-test"
+ },
+ {
+  "prompt": "run mutation testing and triage the survivors",
+  "skill": "cp-test"
+ },
+ {
+  "prompt": "avalie a estratégia de testes do projeto",
+  "skill": "cp-test"
+ },
+ {
+  "prompt": "escolha o design system do front-end",
+  "skill": "cp-ui"
+ },
+ {
+  "prompt": "audite a acessibilidade da tela",
+  "skill": "cp-ui"
+ },
+ {
+  "prompt": "check the responsive layout against the design system",
+  "skill": "cp-ui"
+ },
+ {
+  "prompt": "a interface tem bugs visuais?",
+  "skill": "cp-ui"
+ },
+ {
+  "prompt": "desenhe a arquitetura do sistema",
+  "skill": "cp-analysis-design"
+ },
+ {
+  "prompt": "modele as classes e os subsistemas",
+  "skill": "cp-analysis-design"
+ },
+ {
+  "prompt": "design the database schema",
+  "skill": "cp-analysis-design"
+ },
+ {
+  "prompt": "precisamos do modelo de análise e design",
+  "skill": "cp-analysis-design"
+ },
+ {
+  "prompt": "entenda o negócio antes do sistema",
+  "skill": "cp-business-modeling"
+ },
+ {
+  "prompt": "modele os casos de uso de negócio",
+  "skill": "cp-business-modeling"
+ },
+ {
+  "prompt": "draft the domain model and business vision",
+  "skill": "cp-business-modeling"
+ },
+ {
+  "prompt": "faça o modelo de objetos do negócio",
+  "skill": "cp-business-modeling"
+ },
+ {
+  "prompt": "defina as ferramentas e diretrizes de desenvolvimento",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "escreva o development case",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "define the dev environment requirements",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "quais processos e guidelines o time vai seguir?",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "monte o plano de integração e build",
+  "skill": "cp-implementation"
+ },
+ {
+  "prompt": "defina a estrutura de componentes do código",
+  "skill": "cp-implementation"
+ },
+ {
+  "prompt": "write the implementation model",
+  "skill": "cp-implementation"
+ },
+ {
+  "prompt": "como vamos montar e integrar o código?",
+  "skill": "cp-implementation"
+ },
+ {
+  "prompt": "defina a política de versionamento e baselines",
+  "skill": "cp-ccm"
+ },
+ {
+  "prompt": "abra uma solicitação de mudança",
+  "skill": "cp-ccm"
+ },
+ {
+  "prompt": "write the configuration and change management plan",
+  "skill": "cp-ccm"
+ },
+ {
+  "prompt": "como tratamos defeitos e releases?",
+  "skill": "cp-ccm"
+ },
+ {
+  "prompt": "planeje o deploy e o rollout",
+  "skill": "cp-deployment"
+ },
+ {
+  "prompt": "escreva as release notes",
+  "skill": "cp-deployment"
+ },
+ {
+  "prompt": "produce the deployment plan and diagrams",
+  "skill": "cp-deployment"
+ },
+ {
+  "prompt": "preciso do material de suporte e instalação",
+  "skill": "cp-deployment"
+ },
+ {
+  "prompt": "avalie os desenvolvedores pelos PRs da organização",
+  "skill": "cp-operation-devreview"
+ },
+ {
+  "prompt": "gere feedback e plano de desenvolvimento por pessoa",
+  "skill": "cp-operation-devreview"
+ },
+ {
+  "prompt": "evaluate developers from their pull requests",
+  "skill": "cp-operation-devreview"
+ },
+ {
+  "prompt": "qual a qualidade dos PRs de cada dev no semestre?",
+  "skill": "cp-operation-devreview"
+ },
+ {
+  "prompt": "procure falhas de segurança no nosso código",
+  "skill": "cp-operation-pentest"
+ },
+ {
+  "prompt": "faça uma auditoria white-box de vulnerabilidades",
+  "skill": "cp-operation-pentest"
+ },
+ {
+  "prompt": "audit this project source for security holes",
+  "skill": "cp-operation-pentest"
+ },
+ {
+  "prompt": "nosso código vaza dados de usuário?",
+  "skill": "cp-operation-pentest"
+ },
+ {
+  "prompt": "tenho uma ideia nova, por onde começo?",
+  "skill": "cp-orchestrator"
+ },
+ {
+  "prompt": "o que fazer agora no projeto?",
+  "skill": "cp-orchestrator"
+ },
+ {
+  "prompt": "run RUP for this product",
+  "skill": "cp-orchestrator"
+ },
+ {
+  "prompt": "planeje a iteração e gere as ordens de trabalho",
+  "skill": "cp-orchestrator"
+ },
+ {
+  "prompt": "explique como funciona o protocolo TCP",
+  "skill": "none"
+ },
+ {
+  "prompt": "qual a capital da Austrália?",
+  "skill": "none"
+ },
+ {
+  "prompt": "traduza este parágrafo para inglês",
+  "skill": "none"
+ },
+ {
+  "prompt": "write a haiku about autumn",
+  "skill": "none"
+ },
+ {
+  "prompt": "quanto é 17 vezes 23?",
+  "skill": "none"
+ },
+ {
+  "prompt": "resuma este artigo sobre mudanças climáticas",
+  "skill": "none"
+ },
+ {
+  "prompt": "how do I center a div in CSS?",
+  "skill": "none"
+ },
+ {
+  "prompt": "me dê uma receita de bolo de cenoura",
+  "skill": "none"
+ }
+]

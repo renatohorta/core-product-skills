@@ -18,7 +18,7 @@ generated_at: 2026-12-02T17:56:08
 ## Artifacts
 
 ## Problem
-O time não tem um jeito padronizado e baseado em evidência de avaliar a qualidade do trabalho de cada desenvolvedor nos PRs da organização `acme` (247 repositórios ativos). O feedback hoje depende de impressão pessoal e do que cada líder lembra, e sinais como revert, correção às pressas e bug que aponta para um PR não são cruzados com o autor.
+O time não tem um jeito padronizado e baseado em evidência de avaliar a qualidade do trabalho de cada desenvolvedor nos PRs da organização do GitHub (centenas de repositórios ativos). O feedback hoje depende de impressão pessoal e do que cada líder lembra, e sinais como revert, correção às pressas e bug que aponta para um PR não são cruzados com o autor.
 
 ## Users
 - Liderança técnica (Renato e líderes): roda a skill e lê o relatório da organização; decide ações de processo e conduz conversas de feedback.
@@ -57,7 +57,7 @@ O time não tem um jeito padronizado e baseado em evidência de avaliar a qualid
 - Premissas assumidas, sujeitas a veto: janela de 90 dias, só a liderança vê a organização, pesos 25/20/15/15/15/10, revisões feitas em PRs de outros como contexto sem nota.
 
 ## Open questions
-- O ciclo de avaliação da Acme é trimestral ou semestral (afeta a janela padrão)?
+- O ciclo de avaliação da empresa é trimestral ou semestral (afeta a janela padrão)?
 - Repositórios sem `.context/` precisam de Jira como fonte do card (v2 ou depois)?
 - Quem exatamente pode ver o relatório da organização e o de cada dev?
 - Como registrar uma contestação aceita pelo desenvolvedor.

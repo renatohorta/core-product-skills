@@ -61,10 +61,10 @@ source of truth and the only place agents read/write project context.
 9. **Git identity — personal profile, always**: this repository is a personal
    project. Commits are authored as `Renato Sacramento Horta
    <5257238+renatohorta@users.noreply.github.com>` and pushes authenticate as
-   the GitHub account `renatohorta`, never the Acme one. The repo-local config
+   the GitHub account `renatohorta`, never a work or employer account. The repo-local config
    already pins both (`user.name`/`user.email`, plus a local credential helper
    that reads `gh auth token --user renatohorta`), so do not switch
-   `gh auth` globally and do not commit as `noreply@example.com`.
+   `gh auth` globally and do not commit with a work e-mail.
 
 <!-- rup-skills:start -->
 ## RUP skills — which one to use

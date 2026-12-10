@@ -57,7 +57,7 @@ to the test-value audit.
 
 ## cp-test measures the value of the tests — ADR-0016 (2026-11-04)
 
-Source: `MELHORIAS-cp-testes.md` (acme-lawsuit session: 96% coverage, 76% mutation score).
+Source: `MELHORIAS-cp-testes.md` (another project's session: 96% coverage, 76% mutation score).
 
 | Change | Status | Date |
 |--------|--------|------|

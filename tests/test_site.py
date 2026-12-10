@@ -10,6 +10,12 @@ SITE = REPO_ROOT / "site"
 ALLOWED_HOSTS = ("github.com/renatohorta/core-product-skills",)
 
 
+def local_banned_terms():
+    """Names that must never be published, from the local untracked .staging/banned-terms.txt (if present)."""
+    f = REPO_ROOT / ".staging" / "banned-terms.txt"
+    return [t.strip().lower() for t in f.read_text(encoding="utf-8").splitlines() if t.strip()] if f.is_file() else []
+
+
 def read(name):
     return (SITE / name).read_text(encoding="utf-8")
 
@@ -141,7 +147,7 @@ def test_the_deck_is_published_and_fits_the_hosting_policy():
 def test_the_public_deck_carries_no_company_data():
     """The version for the repository must not name an organization or quote numbers taken from one."""
     text = "".join((DECK / n).read_text(encoding="utf-8") for n in ("index.html", "deck.css", "deck.js")).lower()
-    for forbidden in ("acme", "16.312", "221 repositórios", "910 prs", "37 achados", "373 →", "4.500"):
+    for forbidden in ("16.312", "221 repositórios", "910 prs", "37 achados", "373 →", "4.500", *local_banned_terms()):
         assert forbidden not in text, forbidden
 
 

@@ -40,7 +40,7 @@ ORG = {"incident": 0.0022, "hotfix": 0.069, "tests": 0.7, "desc": 0.45}      # t
 
 def test_correction_uses_the_rate_not_the_count():
     """ST-010/AC-1: 3 incidents and 57 rushed fixes in 679 PRs is no worse than 16 rushed fixes in 114 PRs."""
-    big = dr.score_correcao(679, 3, 57, ORG)       # renato-acme
+    big = dr.score_correcao(679, 3, 57, ORG)
     small = dr.score_correcao(114, 0, 16, ORG)     # labc-campos
     assert 3.8 <= big <= 4.2
     assert 4.0 <= small <= 4.6

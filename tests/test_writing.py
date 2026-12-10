@@ -60,7 +60,8 @@ def test_the_hint_is_one_quiet_line():
 
 def test_the_new_skill_carries_no_company_names():
     """The project stays free of any employer's vocabulary."""
-    banned = ("acme", "jusscore", "hubspot")
+    f = REPO_ROOT / ".staging" / "banned-terms.txt"
+    banned = [t.strip().lower() for t in f.read_text(encoding="utf-8").splitlines() if t.strip()] if f.is_file() else []
     for path in list((REPO_ROOT / "skills" / "cp-writing").rglob("*")) + [REPO_ROOT / "skills" / "_shared" / "writing.py"]:
         if path.is_file() and path.suffix in (".md", ".py"):
             assert not any(b in path.read_text(encoding="utf-8").lower() for b in banned), path

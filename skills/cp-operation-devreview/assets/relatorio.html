@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avaliação de PRs · Acme</title>
+<title>Avaliação de PRs</title>
 <style>
 :root{
-  --verde:#01ab7d;--verde-forte:#019970;--verde-tinta:#01563f;--menta:#e6f7f2;--menta-2:#f3fbf8;--menta-3:#d6f1e7;
+  --verde:#2563eb;--verde-forte:#1d4ed8;--verde-tinta:#1e3a8a;--menta:#e8effd;--menta-2:#f4f7fe;--menta-3:#d3e0fb;
   --tinta:#131313;--tinta-2:#5e5e60;--tinta-3:#838486;--fio:#e7e8ec;--fio-forte:#ceced2;--sup:#f4f5f9;--branco:#fff;
   --vermelho:#d83143;--laranja:#f35b08;--amarelo:#ffc700;--amarelo-texto:#8a5a00;--azul:#0182ab;--foco:#0182ab;
   --s1:#f8d3d6;--s2:#fbdcc8;--s3:#fff0b3;--s4:#c9ecd9;--s5:#a9e3cc;
   --sombra:0 18px 40px -28px rgba(1,86,63,.45);--sombra-forte:0 24px 56px -24px rgba(19,19,19,.32);
-  --fonte:'Noto Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  --fonte:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -133,7 +133,7 @@ footer{max-width:1280px;margin:0 auto;padding:8px 24px 40px;color:var(--tinta-3)
 <body>
 <header class="topo">
   <div class="in">
-    <div class="marca"><b>acme</b><span>Engenharia · avaliação por PRs</span></div>
+    <div class="marca"><b>PRs</b><span>Engenharia · avaliação por PRs</span></div>
     <h1 id="titulo">Avaliação de PRs</h1>
     <p id="subtitulo"></p>
     <nav class="abas" role="tablist" aria-label="Seções do relatório" id="abas"></nav>
@@ -201,7 +201,7 @@ const D = JSON.parse(document.getElementById('dados').textContent);
 const DIMS = ['correcao','testes','escopo','operacao','disciplina'];   // Revisão tem peso 0: só contexto
 const ROT = {correcao:'Correção',testes:'Testes que valem',escopo:'Escopo e clareza',revisao:'Revisão e colaboração',operacao:'Segurança de operação',disciplina:'Disciplina e regras'};
 const CURTO = {correcao:'Correção',testes:'Testes',escopo:'Escopo',revisao:'Revisão',operacao:'Operação',disciplina:'Disciplina'};
-const COR_NOTA = {1:'#d83143',2:'#f35b08',3:'#ffc700',4:'#56c189',5:'#01ab7d'};
+const COR_NOTA = {1:'#d83143',2:'#f35b08',3:'#ffc700',4:'#60a5fa',5:'#2563eb'};
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => n == null ? '–' : Number(n).toLocaleString('pt-BR');
@@ -391,7 +391,7 @@ function miniBarras(meses, m, chave){
   const vals = D.meses.map(x => (m[x] || [0, 0])[chave || 0]);
   const mx = Math.max(1, ...vals), w = 100 / vals.length;
   return '<svg viewBox="0 0 100 28" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true">' +
-    vals.map((v, i) => '<rect x="' + (i * w + 1) + '" y="' + (28 - 26 * v / mx) + '" width="' + (w - 2) + '" height="' + (26 * v / mx) + '" fill="#56c189"/>').join('') + '</svg>';
+    vals.map((v, i) => '<rect x="' + (i * w + 1) + '" y="' + (28 - 26 * v / mx) + '" width="' + (w - 2) + '" height="' + (26 * v / mx) + '" fill="#60a5fa"/>').join('') + '</svg>';
 }
 
 /* ── gaveta ── */
@@ -445,7 +445,7 @@ function gavetaDev(d){
     '<div class="sec"><h3>PRs com problema</h3>' + prob + '</div>' +
     '<p class="sub">Feedback e plano de desenvolvimento, nunca critério único de promoção, desligamento ou remuneração. O relatório completo está no arquivo do dev (.md).</p>');
   const ms = D.meses;
-  linhas($('#g-dev-nota'), ms, [{nome: 'Nota do mês', valores: ms.map(m => (d.nota_mes[m] || {}).nota), cor: '#01ab7d'}, {nome: 'Nota acumulada', valores: ms.map(m => (d.nota_acum[m] || {}).nota), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota mês a mês de ' + d.login});
+  linhas($('#g-dev-nota'), ms, [{nome: 'Nota do mês', valores: ms.map(m => (d.nota_mes[m] || {}).nota), cor: '#2563eb'}, {nome: 'Nota acumulada', valores: ms.map(m => (d.nota_acum[m] || {}).nota), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota mês a mês de ' + d.login});
 }
 function gavetaRepo(r){
   abrirGaveta('<header><div><h2 id="g-titulo">' + esc(r.nome) + '</h2>' + (r.ci_visivel ? '<span class="tag ok">CI visível</span>' : '<span class="tag alerta">sem CI visível</span>') + '</div><button class="btn" data-fechar aria-label="Fechar">✕</button></header>' +
@@ -475,11 +475,11 @@ function visaoGeral(){
   const ms = D.mes.map(x => x.mes);
   (function(){ const f = D.meta.ate.split('-'), ultimo = new Date(+f[0], +f[1], 0).getDate();
     if (+f[2] < ultimo) $('#parcial').textContent = 'Atenção: ' + mesRot(f[0] + '-' + f[1]) + ' é parcial, vai só até ' + f[2] + '/' + f[1] + '.'; })();
-  combo($('#g-abertos'), D.abertos_mes.map(x => x.mes), {nome: 'PRs abertos', valores: D.abertos_mes.map(x => x.prs_abertos), cor: '#56c189'}, {nome: 'Pessoas que abriram PRs', valores: D.abertos_mes.map(x => x.pessoas), cor: '#0182ab'}, {titulo: 'Pessoas que abriram PRs e PRs abertos por mês'});
-  barras($('#g-prs'), ms, [{nome: 'PRs com merge', valores: D.mes.map(x => x.prs_merged), cor: '#01ab7d'}], {titulo: 'PRs com merge por mês'});
+  combo($('#g-abertos'), D.abertos_mes.map(x => x.mes), {nome: 'PRs abertos', valores: D.abertos_mes.map(x => x.prs_abertos), cor: '#60a5fa'}, {nome: 'Pessoas que abriram PRs', valores: D.abertos_mes.map(x => x.pessoas), cor: '#0182ab'}, {titulo: 'Pessoas que abriram PRs e PRs abertos por mês'});
+  barras($('#g-prs'), ms, [{nome: 'PRs com merge', valores: D.mes.map(x => x.prs_merged), cor: '#2563eb'}], {titulo: 'PRs com merge por mês'});
   barras($('#g-inc'), ms, [{nome: 'Incidentes', valores: D.mes.map(x => x.incidentes), cor: '#d83143'}, {nome: 'Correções às pressas', valores: D.mes.map(x => x.hotfix), cor: '#ffc700'}], {titulo: 'Incidentes por mês'});
-  linhas($('#g-qual'), ms, [{nome: 'PRs de código com teste', valores: D.mes.map(x => x.codigo_com_teste), cor: '#01ab7d'}, {nome: 'CI verde na 1ª execução', valores: D.mes.map(x => x.ci_verde), cor: '#0182ab'}], {titulo: 'Qualidade por mês'});
-  linhas($('#g-nota'), ms, [{nome: 'Nota média do mês', valores: D.nota_media_mes.map(x => x.nota), cor: '#01ab7d'}, {nome: 'Nota média acumulada', valores: D.nota_media_mes.map(x => x.acum), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota média dos devs por mês'});
+  linhas($('#g-qual'), ms, [{nome: 'PRs de código com teste', valores: D.mes.map(x => x.codigo_com_teste), cor: '#2563eb'}, {nome: 'CI verde na 1ª execução', valores: D.mes.map(x => x.ci_verde), cor: '#0182ab'}], {titulo: 'Qualidade por mês'});
+  linhas($('#g-nota'), ms, [{nome: 'Nota média do mês', valores: D.nota_media_mes.map(x => x.nota), cor: '#2563eb'}, {nome: 'Nota média acumulada', valores: D.nota_media_mes.map(x => x.acum), cor: '#0182ab'}], {min: 1, max: 5, fmt: v => dec(v, 1), titulo: 'Nota média dos devs por mês'});
   const av = D.devs.filter(d => !d.insuficiente);
   $('#dist').innerHTML = av.length ? DIMS.map(dm => {
     const c = {1:0,2:0,3:0,4:0,5:0,x:0};

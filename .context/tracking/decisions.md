@@ -886,8 +886,8 @@ Rulings made while implementing:
   PR is its merge month, and monthly cells show counts, not scores (a month rarely has 5 PRs per dev).
 - **Report page (added 2026-12-04)**: `visoes/index.html` is a template (`assets/relatorio.html`) filled with
   embedded JSON and plain inline JavaScript (no external resource): tabs, filters, sorting, pagination, CSV
-  export, a detail drawer and shareable state in the URL hash. Colors and font come from the Acme design system
-  (`colors.designSystem`, Noto Sans).
+  export, a detail drawer and shareable state in the URL hash. The palette is neutral (a blue accent, system font stack), with no brand of any
+  organization.
 - **Monthly scores**: each dev gets the automatic score of the month's merged PRs and a cumulative score up to
   the month, both with the 5-PR minimum (below it the score is empty and the PR count is shown); only the
   three automatic dimensions (Correção, Testes, Escopo), since the deep read is per PR. Also in `nota_dev_mes.csv` and in each dev report.
@@ -923,7 +923,7 @@ Rulings made while implementing:
   change undercount PRs by that margin.
 - **Archived repositories and the year view (2026-12-07)**: `--incluir-arquivados` brings in repositories archived
   later, because the work done there is still work (they held ~130 PRs of the first ten months). With them, PRs opened
-  and people per month match a year of PRs downloaded by hand earlier (`acme-pr-metrics`) exactly from January to
+  and people per month match a year of PRs downloaded by hand earlier (a hand-made export) exactly from January to
   October, and the overview has a chart of people who opened PRs against PRs opened per month (created month, no
   bots). The deep read of the first half used the same rules as the second (365 PRs, 32 serious findings, 24
   confirmed, 2 plausible, 6 refuted).

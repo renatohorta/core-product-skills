@@ -62,7 +62,7 @@ def report_json(path):
 
 
 def test_report_embeds_the_data_the_page_needs(views_world, python_cmd):
-    """ST-008/AC-1: dev, team, repository and month data are embedded, with the Acme palette in the page."""
+    """ST-008/AC-1: dev, team, repository and month data are embedded, with the neutral palette in the page."""
     r, v = views(views_world, python_cmd, "--times", "github")
     data = report_json(v / "index.html")
     assert set(data) >= {"meta", "meses", "org", "mes", "devs", "times", "repos"}
@@ -74,7 +74,7 @@ def test_report_embeds_the_data_the_page_needs(views_world, python_cmd):
     assert {t["nome"] for t in data["times"]} == {"backend", "engenharia", "sem time"}
     assert data["org"]["prs_merged"] == 13
     html = (v / "index.html").read_text(encoding="utf-8")
-    assert "#01ab7d" in html and "Noto Sans" in html          # Acme green and font
+    assert "#2563eb" in html and "Segoe UI" in html           # neutral blue and system font
 
 
 def test_report_data_cannot_break_out_of_its_script_tag():

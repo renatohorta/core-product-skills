@@ -13,7 +13,7 @@ Usage:
   python run.py --derive [--phase P]       (read-only; default phase Elaboration)
   python run.py --roadmap                  (regenerate docs/06-roadmap.md, 06-board.md)
   python run.py --list [--column C] [--type T] [--context-dir D]
-  python run.py --jira-import CSV [--yes]
+  python run.py --jira-import CSV [--open-only] [--yes]
   python run.py --github-templates DIR [--owners @a,@b] [--yes]
   python run.py --github plan|sync|pull --repo OWNER/NAME [--yes] [--expect-user U] [--only IDS] [--project N --owner LOGIN]
 """
@@ -114,6 +114,7 @@ def main(argv=None) -> int:
                    help="mirror the cards as GitHub Issues: `plan` shows what would happen (writes nothing), "
                         "`sync --yes` does it (needs --repo); `pull` brings the Project board's column back into the cards")
     p.add_argument("--jira-import", metavar="CSV", help="import cards from a Jira CSV export (dry-run unless --yes)")
+    p.add_argument("--open-only", action="store_true", help="with --jira-import: only items not done, plus the parents they hang from")
     p.add_argument("--github-templates", metavar="DIR", help="copy Issue forms, PR template and CODEOWNERS into DIR/.github (dry-run unless --yes)")
     p.add_argument("--owners", help="CODEOWNERS owners, comma-separated (@login or @org/team), with --github-templates")
     p.add_argument("--repo", help="OWNER/NAME of the GitHub repository (with --github)")
@@ -135,7 +136,7 @@ def main(argv=None) -> int:
 
     if args.jira_import:
         try:
-            jiraimport.run(context_dir, args.jira_import, yes=args.yes)
+            jiraimport.run(context_dir, args.jira_import, yes=args.yes, open_only=args.open_only)
         except jiraimport.JiraImportError as e:
             fail(str(e))
         return EXIT_OK

@@ -63,7 +63,8 @@ mudou só no board. Se o cartão e o board mudaram desde o último sync, é conf
 Sem `--yes` mostra o que seria criado. Com `--yes` cria épicos, histórias, tarefas (sub-tarefas) e bugs, com pai,
 prioridade e coluna conforme o status do Jira; a origem fica em `source: jira:CHAVE`, então reimportar não duplica.
 O Jira não tem critérios de aceite nem arquivos-alvo: esses campos entram como "a refinar (importado do Jira)".
-Histórias sem épico vão para o épico "Importado do Jira (sem épico)".
+Histórias sem épico vão para o épico "Importado do Jira (sem épico)". Com `--open-only` entra só o que não está concluído,
+mais os pais de que depende (útil antes de espelhar no GitHub: milhares de itens concluídos viram milhares de Issues).
 
 ## Templates para o repositório (`--github-templates DIR`)
 

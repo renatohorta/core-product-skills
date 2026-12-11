@@ -101,10 +101,20 @@ def _single(text, limit=900):
     return t[:limit] + ("…" if len(t) > limit else "")
 
 
-def build(context_dir, csv_path) -> dict:
+def build(context_dir, csv_path, open_only=False) -> dict:
     """The plan: what would be created, skipped (already imported) or warned about."""
     rows = [r for r in _read(csv_path) if KEY.match(r["key"])]
     by_key = {r["key"]: r for r in rows}
+    if open_only:                                 # what is not done, plus the parents it hangs from
+        keep = set()
+        for r in rows:
+            if r["column"] != "7-done":
+                k = r["key"]
+                while k in by_key and k not in keep:
+                    keep.add(k)
+                    k = by_key[k]["parent"]
+        rows = [r for r in rows if r["key"] in keep]
+        by_key = {r["key"]: r for r in rows}
     have = {c.meta.get("source", ""): c.id for c in cards.load_all(context_dir).values()}
     todo, skipped, warnings = [], [], []
     for r in rows:
@@ -210,8 +220,8 @@ def apply(context_dir, plan, out=print) -> dict:
     return made
 
 
-def run(context_dir, csv_path, *, yes=False, out=print) -> dict:
-    plan = build(context_dir, csv_path)
+def run(context_dir, csv_path, *, yes=False, out=print, open_only=False) -> dict:
+    plan = build(context_dir, csv_path, open_only)
     out(format_plan(plan))
     if not yes:
         out("Nada foi escrito. Rode de novo com --yes para aplicar.")

@@ -80,3 +80,16 @@ def test_a_portuguese_export_with_its_own_headers_and_statuses(ctx, tmp_path):
     assert s["jira:FT-1"].status == "7-done" and s["jira:FT-2"].status == "2-todo" and s["jira:FT-2"].meta["priority"] == "Must"
     assert s["jira:FT-3"].status == "4-review" and s["jira:FT-4"].status == "blocked"
     assert s["jira:FT-3"].meta["parent"] == s["jira:FT-2"].id
+
+
+def test_open_only_keeps_what_is_not_done_and_the_parents_it_needs(ctx, tmp_path):
+    """ST-017: a done story stays when an open sub-task hangs from it; a done leaf is left out."""
+    p = tmp_path / "o.csv"
+    p.write_text("Summary,Issue key,Issue Type,Status,Priority,Description,Parent\n"
+                 "Epic A,ACME-1,Epic,Done,Medium,d,\n"
+                 "Story A,ACME-2,Story,Done,Medium,d,ACME-1\n"
+                 "Open sub,ACME-3,Sub-task,In Progress,Medium,d,ACME-2\n"
+                 "Done story,ACME-4,Story,Done,Medium,d,ACME-1\n"
+                 "Done epic,ACME-5,Epic,Done,Medium,d,\n", encoding="utf-8")
+    ji.run(ctx, p, yes=True, open_only=True, out=lambda *_: None)
+    assert set(by_source(ctx)) == {"jira:ACME-1", "jira:ACME-2", "jira:ACME-3"}

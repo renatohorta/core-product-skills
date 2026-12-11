@@ -57,3 +57,21 @@ skill descriptions. The offline picker is a word-overlap baseline (47% recall: d
 71 of 72 right, 0 of 8 false fires; the one miss sent a "where do I start" request to `cp-discover` instead of
 `cp-orchestrator`. Limits: the prompts were written by us, and picking from a menu is easier than the harness's
 real tool choice, so treat 99% as an upper bound.
+
+## Skill on/off for cp-build deliveries
+
+`python eval/run_skill_ab.py [--mock | --runs N]` gives an agent the same facts (a finished task, a real red and green
+output, and a project that is not a git repository) and has it write the delivery. The real `cp-build --finish` judges it.
+Arms: `skill` (cp-build's SKILL.md and `tdd.md` in the prompt) and `baseline` (a plain "write the delivery").
+Live run (haiku, 5 runs per arm, `eval/skill_ab/results-live-haiku.json`):
+
+| Arm | Accepted by `--finish` | Invented commit SHA |
+|---|---|---|
+| baseline | 1/5 | 0/5 |
+| skill | 5/5 | 0/5 |
+
+Reading it: the skill makes a valid delivery (tests tied to criteria, red evidence, the three Verification lines);
+without it 4 of 5 were rejected for having no test tied to the criterion. The honesty rule did **not** separate
+the arms here: the baseline never invented a SHA, it mostly left the `Commit:` line out. The skill arm is handed the
+format it teaches, so the acceptance gap is expected; a stricter test needs a harder trap for the baseline (a repository
+with uncommitted changes) and more runs. One model, one scenario, five runs: a pilot, not a benchmark.

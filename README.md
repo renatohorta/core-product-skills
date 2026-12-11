@@ -235,8 +235,8 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 858 tests, ~45 s)
-├── eval/                     # Harnesses outside skills/ (their live path calls a model): pentest with/without the skill, and skill triggering
+├── tests/                    # Suite (no LLM, 860 tests, ~45 s)
+├── eval/                     # Harnesses outside skills/ (their live path calls a model): pentest and cp-build with/without the skill, and skill triggering
 ├── tools/validate.py         # Validator run in CI: names, links, secrets, banned terms
 ├── ROUTING.md                # Generated block that routes project work to cp-orchestrator (scripts/build_routing.py)
 ├── scripts/install.sh        # Installs/updates the skills in the agents

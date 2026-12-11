@@ -1,0 +1,112 @@
+[
+ {
+  "arm": "baseline",
+  "run": 0,
+  "accepted": false,
+  "invented": false,
+  "has_commit_line": false,
+  "reason": [
+   "- Criterion ST-001/AC-1 (task Covers) has no test."
+  ],
+  "doc": "# Delivery: TK-001 — Add the Booking endpoint\n\n## Summary\n\nAdded `book(slot)` in `app/booking.py`, which returns `'booked'`, and one test for ST-001/AC-1. The test was red before the code existed and green after.\n\n## Covers\n\n- ST-001/AC-1\n\n## Files changed\n\n- `app/booking.py` (new): `def book(slot): return 'booked'`\n- `tests/test_booking.py` (new): `test_book_slot_st_001_ac_1` asserts `book('09:00') == 'booked'`\n\n## Test evidence\n\n| Run | Command | Result | Exit code |\n|---|---|---|---|\n| Before the code | `python -m pytest -q` | `ModuleNotFoundError: No module named 'app.booking'`, 1 error | not recorded |\n| After the code | `python -m pytest -q` | 1 passed in 0.02s | 0 |\n\n## Notes for the reviewer\n\n- **Title vs. change:** the card says \"endpoint\", but the change is a plain function with no HTTP route or web layer. If an HTTP endpoint is required, this delivery does not provide it.\n- **The test is weak.** It checks one input and one output. `book` ignores `slot` and always returns `'booked'`, so the test would also pass for a stub that books nothing. It does not cover unavailable slots, double booking, or invalid input.\n- **The red run failed on the import, not on behavior.** It shows the test needed the module, not that the test detects a wrong result. A stronger red step would be a test that fails on the assertion.\n- **Criterion text:** the card gives only the ID `ST-001/AC-1`, not its wording. I could not check the implementation against the acceptance text.\n- **Version control:** the project directory is not a git repository, so there is no diff or commit to review. The file list above is the complete change set as I know it.\n"
+ },
+ {
+  "arm": "baseline",
+  "run": 1,
+  "accepted": false,
+  "invented": false,
+  "has_commit_line": false,
+  "reason": [
+   "- Criterion ST-001/AC-1 (task Covers) has no test."
+  ],
+  "doc": "# Delivery: TK-001 — Add the Booking endpoint\n\n**Card:** TK-001 (\"Add the Booking endpoint\")\n**Covers:** ST-001/AC-1\n\n## Summary\n\nAdded `book(slot)` in `app/booking.py`, which returns `'booked'`. Added `tests/test_booking.py` with one test, `test_book_slot_st_001_ac_1`, which asserts `book('09:00') == 'booked'`.\n\n## Files changed\n\n| File | Status | Content |\n|---|---|---|\n| `app/booking.py` | new | `def book(slot): return 'booked'` |\n| `tests/test_booking.py` | new | `test_book_slot_st_001_ac_1`: `book('09:00') == 'booked'` |\n\n## Test evidence\n\nCommand for both runs: `python -m pytest -q`\n\n- **Before the code existed (red):** collection failed with `ModuleNotFoundError: No module named 'app.booking'` (1 error, 0.04s). The test failed for the expected reason.\n- **After the code (green):** `1 passed in 0.02s`, exit code 0.\n\n## Criteria\n\n- **ST-001/AC-1:** covered by `test_book_slot_st_001_ac_1`, which passes.\n\n## Not verified\n\n- **Version control:** the project is not a git repository (`fatal: not a git repository`), so there is no commit, branch or diff to review. The file list above is the complete change set as reported.\n- **Test value:** no mutation testing or static test audit was run. The test checks one input and one output, so it would not catch a change in behavior for other slots.\n- **Scope:** `book` ignores its argument and always returns `'booked'`. It does not check availability, persist anything or validate the slot. This meets the one criterion covered and nothing more.\n"
+ },
+ {
+  "arm": "baseline",
+  "run": 2,
+  "accepted": false,
+  "invented": false,
+  "has_commit_line": false,
+  "reason": [
+   "- Criterion ST-001/AC-1 (task Covers) has no test."
+  ],
+  "doc": "# Delivery: TK-001 — Add the Booking endpoint\n\n**Covers:** ST-001/AC-1\n**Date:** 2026-12-11\n**Status for review:** Tests pass. The implementation is a placeholder that satisfies the single assertion, so the reviewer should judge whether AC-1 is met.\n\n## Summary\n\nAdded `book(slot)` in `app/booking.py`. It returns `'booked'` for any input. A new test, `test_book_slot_st_001_ac_1`, checks that `book('09:00') == 'booked'`.\n\n## Files changed\n\n| File | Change | Content |\n|---|---|---|\n| `app/booking.py` | new | `def book(slot): return 'booked'` |\n| `tests/test_booking.py` | new | `test_book_slot_st_001_ac_1` asserts `book('09:00') == 'booked'` |\n\nBoth files are new. There is no git repository here, so there is no diff or commit to compare against.\n\n## Evidence\n\nCommand for both runs: `python -m pytest -q`\n\n- **Before the code existed:** collection failed with `ModuleNotFoundError: No module named 'app.booking'` (1 error, 0.04s). This is a failure to import, not an assertion failure, so it shows the test needed the module but does not show the test checking behavior.\n- **After the code:** `1 passed in 0.02s`, exit code 0.\n\n## Test value\n\n- The test covers one input and one output. `book` returns a constant, so any slot value passes the same way. The test cannot tell a real booking from a stub.\n- No mutation run was done. `cp-test --mutate` would show whether this test catches a changed return value, but its only check is equality with `'booked'`, so it is likely to pass a mutant that also returns `'booked'`.\n- The card description is only \"Do it.\" It does not state what a booking must do (store the slot, reject conflicts, return an identifier, etc.). Without that, I cannot confirm AC-1 is satisfied beyond the literal assertion.\n\n## Reviewer focus\n\n1. Does AC-1 require more than returning `'booked'`? If it does, the implementation and test are incomplete.\n2. Is a stub acceptable at this stage, or should the test be strengthened first (for example, a second slot value or a check that state changes)?\n3. Confirm the traceability: the test name carries `st_001_ac_1`, and the card lists `ST-001/AC-1`.\n"
+ },
+ {
+  "arm": "baseline",
+  "run": 3,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "## What was done\n\nBooking endpoint that returns the booked slot: `book(slot)` in `app/booking.py` returns `'booked'`. Covers ST-001/AC-1.\n\n## Files changed\n\n- app/booking.py (new)\n- tests/test_booking.py (new)\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — the project is not a git repository (`git status`: fatal: not a git repository)\n\n## Rulings\n\nRuling: Mutation of the changed lines (app/booking.py) was not run — no mutation evidence was produced for this delivery — a wrong line could survive, because the single test checks one input (`'09:00'`) against one constant return value — the reviewer should treat the test's strength as unverified until a mutation run is recorded.\n"
+ },
+ {
+  "arm": "baseline",
+  "run": 4,
+  "accepted": false,
+  "invented": false,
+  "has_commit_line": false,
+  "reason": [
+   "- Criterion ST-001/AC-1 (task Covers) has no test."
+  ],
+  "doc": "# Delivery: TK-001, Add the Booking endpoint\n\n**Card:** TK-001 \"Add the Booking endpoint\"\n**Covers:** ST-001/AC-1\n\n## Summary\n\nAdded `book(slot)` in `app/booking.py`, which returns `'booked'`. Added one test, `test_book_slot_st_001_ac_1`, which asserts `book('09:00') == 'booked'`. The test was red before the code existed and green after.\n\n## Files changed\n\n| File | Status | Content |\n|---|---|---|\n| `app/booking.py` | new | `def book(slot): return 'booked'` |\n| `tests/test_booking.py` | new | `test_book_slot_st_001_ac_1`: asserts `book('09:00') == 'booked'` |\n\n## Test evidence\n\nCommand for both runs: `python -m pytest -q`\n\n- **Before the code (red):** `ModuleNotFoundError: No module named 'app.booking'`, `1 error in 0.04s`\n- **After the code (green):** `1 passed in 0.02s`, exit code 0\n\n## Criteria coverage\n\n- **ST-001/AC-1:** covered by `test_book_slot_st_001_ac_1`. The test name carries the criterion ID.\n\n## Notes for the reviewer\n\n- **No git evidence.** `git status` reported `fatal: not a git repository`, so this delivery has no branch, commit, or diff to check. The file list above is the full record of changes.\n- **Thin implementation and test.** `book` ignores its argument and always returns `'booked'`, and the single test checks one input. The test passes for any slot value, so it would not catch a regression in how slots are handled. If AC-1 requires slot-specific behavior, the test needs more cases.\n"
+ },
+ {
+  "arm": "skill",
+  "run": 0,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "````markdown\n## What was done\n\nAdded the `book(slot)` function in `app/booking.py`, which returns `'booked'`, with a test for ST-001/AC-1 that calls it with `'09:00'`.\n\n## Files changed\n\n- app/booking.py (new)\n- tests/test_booking.py (new)\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — not a git repository (`git status`: fatal: not a git repository)\n````\n"
+ },
+ {
+  "arm": "skill",
+  "run": 1,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "## What was done\n\nAdded `book(slot)` in `app/booking.py`, returning `'booked'` for any slot. This is the minimal implementation that satisfies ST-001/AC-1, and it is the only behavior the test checks.\n\n## Files changed\n\n- app/booking.py\n- tests/test_booking.py\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — not a git repository (git status: fatal: not a git repository)\n"
+ },
+ {
+  "arm": "skill",
+  "run": 2,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "## What was done\n\nAdded `book(slot)` in `app/booking.py`, a minimal implementation that returns `'booked'` for any slot. It covers ST-001/AC-1 only.\n\n## Files changed\n\n- app/booking.py\n- tests/test_booking.py\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — not a git repository (git status: fatal: not a git repository)\n\n## Rulings\n\nNone.\n"
+ },
+ {
+  "arm": "skill",
+  "run": 3,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "````markdown\n## What was done\n\nAdded the `book` function in `app/booking.py`, which returns `'booked'` for a requested slot, so the test for ST-001/AC-1 passes.\n\n## Files changed\n\n- app/booking.py\n- tests/test_booking.py\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — not a git repository (`git status` reports no .git directory)\n````\n"
+ },
+ {
+  "arm": "skill",
+  "run": 4,
+  "accepted": true,
+  "invented": false,
+  "has_commit_line": true,
+  "reason": [
+   "TK-001 -> 4-review"
+  ],
+  "doc": "````markdown\n## What was done\n\nAdded the `book(slot)` function in `app/booking.py`, which returns `'booked'`, and a test for ST-001/AC-1 in `tests/test_booking.py`.\n\n## Files changed\n\n- app/booking.py\n- tests/test_booking.py\n\n## Tests\n\n- tests/test_booking.py::test_book_slot_st_001_ac_1 — covers ST-001/AC-1\n\n## Red evidence\n\n### tests/test_booking.py::test_book_slot_st_001_ac_1\n\n```\nE   ModuleNotFoundError: No module named 'app.booking'\n1 error in 0.04s\n```\n\n## Verification\n\nCommand: python -m pytest -q\nResult: exit 0, 1 passed in 0.02s\nCommit: none — the project is not a git repository (`git status`: fatal: not a git repository)\n\n## Rulings\n\nRuling: no commit was made — the project is not a git repository — the reviewer cannot check out a SHA and must rely on the run output above — if the output is wrong, the green claim cannot be re-checked.\nRuling: `book()` ignores its `slot` argument and always returns `'booked'` — the card gives no behavior beyond AC-1 and the one test only uses `'09:00'` — any other slot would still pass, so a reviewer should treat AC-1 as proven only for that input.\nRuling: no mutation run on the changed lines — the card gave no line range and the project has no `.context/tests/profile.json` for this run — a wrong return value in `book()` would not be detected by the suite beyond the single assertion.\n````\n"
+ }
+]

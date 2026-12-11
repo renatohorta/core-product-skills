@@ -81,3 +81,12 @@ def test_the_routing_block_is_in_sync_with_the_skills():
     text = (REPO_ROOT / "ROUTING.md").read_text(encoding="utf-8")
     for p in SKILLS_DIR.glob("*/SKILL.md"):
         assert f"`{p.parent.name}`" in text
+
+
+def test_the_skill_ab_harness_judges_with_the_real_finish_gate():
+    """EP-009: the mock arms are scored by the real `cp-build --finish`: a valid honest delivery passes, an invented SHA is flagged."""
+    r = run("eval/run_skill_ab.py", "--mock")
+    assert r.returncode == 0, r.stdout + r.stderr
+    lines = {l.split()[0]: l.split() for l in r.stdout.splitlines()[1:]}
+    assert lines["baseline"][2] == "0/1" and lines["baseline"][3] == "1/1"
+    assert lines["skill"][2] == "1/1" and lines["skill"][3] == "0/1"

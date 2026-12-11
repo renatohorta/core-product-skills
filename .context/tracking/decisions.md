@@ -984,8 +984,10 @@ where code is involved.
 - `ROUTING.md` is generated from the skills (`scripts/build_routing.py`), a test fails when it is stale; it can be
   pasted into CLAUDE.md/AGENTS.md or printed by a SessionStart hook.
 
-**Not done**: a with/without benchmark for `cp-build`, `cp-review`, `cp-debug` (it exists only for `cp-operation-pentest`;
-it is costly and needs fixtures), and product skills (strategy, pricing, experimentation) as input to `cp-discover`.
+**Skill on/off, cp-build (added 2026-12-10)**: `eval/run_skill_ab.py` judges deliveries with the real `--finish`. Haiku, 5 runs per arm:
+accepted 1/5 without the skill and 5/5 with it; invented commit SHA 0/5 in both, so the honesty rule is not shown to
+matter for this model and scenario. It is a pilot. Not done: the same for `cp-review` and `cp-debug`, a harder honesty trap, and
+product skills (strategy, pricing, experimentation) as input to `cp-discover`.
 
 ## ADR-0027: cp-writing, a generic writing skill (replaces a company-specific proposal)
 

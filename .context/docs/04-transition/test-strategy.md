@@ -4,14 +4,14 @@
 
 ## Status
 
-- [x] Done — suite green: **858 passed**, ~75 s, no LLM, no third-party runtime
+- [x] Done — suite green: **860 passed**, ~75 s, no LLM, no third-party runtime
 
 ## Current state
 
 | Metric | Value |
 |--------|-------|
 | `cp-*` skills | 18: 9 document (orchestrator + 8 disciplines, 21 roles) + 9 execution |
-| Automated tests | 858 |
+| Automated tests | 860 |
 | CI pipeline | ✅ GitHub Actions on `main` + PRs (Linux 3.12/3.13 blocking, Windows informative) |
 | Dependencies | runtime: none · dev: `pytest` |
 | Linter/formatter | ❌ None |

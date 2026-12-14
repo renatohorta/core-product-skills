@@ -40,6 +40,9 @@ def scan(root) -> list:
             m = MARK.search(line)
             if not m:
                 continue
+            before = line[:m.start()]
+            if before.count('"') % 2 or before.count("'") % 2 or before.count("`") % 2:   # inside a string, not a comment
+                continue
             text = m.group(1)
             ceiling, _, upgrade = text.partition(",")
             rows.append({"file": str(path.relative_to(root)), "line": n, "text": text,

@@ -195,3 +195,22 @@
 | 2026-12-10T18:55:16 | — | `cp-backlog` | moved TK-050 1-backlog → 7-done: built test-first; full suite green |
 | 2026-12-10T18:55:16 | — | `cp-backlog` | moved ST-022 1-backlog → 7-done: roll-up: all children done |
 | 2026-12-10T18:55:16 | — | `cp-backlog` | moved EP-010 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created EP-011 (epic) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created ST-023 (story) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created TK-051 (task) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created ST-024 (story) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created TK-052 (task) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created ST-025 (story) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created TK-053 (task) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created ST-026 (story) in 1-backlog |
+| 2026-12-14T14:56:59 | — | `cp-backlog` | created TK-054 (task) in 1-backlog |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved TK-051 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved ST-023 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved EP-011 1-backlog → 3-doing: roll-up: ST-023 started |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved TK-052 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved ST-024 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved TK-053 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved ST-025 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved TK-054 1-backlog → 7-done: built test-first; full suite green |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved ST-026 1-backlog → 7-done: roll-up: all children done |
+| 2026-12-14T14:57:14 | — | `cp-backlog` | moved EP-011 3-doing → 7-done: roll-up: all children done |

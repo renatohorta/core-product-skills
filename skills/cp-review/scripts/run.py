@@ -146,7 +146,13 @@ def packet(context_dir, card_id, project_root) -> None:
           "Not run: the delivery has no `## Mutation`. Ask for it (cp-test --mutate --lines "
           "FILE:A-B) or check that every survivor is explained.")
 
+    decisions = cards.section_text(card, "Decisions").strip()
+    if decisions:
+        print("\n## 4b. Findings already decided (do not raise them again unless the reason no longer holds)\n")
+        print(decisions)
     print("\n## 5. Adversarial review (recommended for non-trivial cards)\n")
+    print("Read the code the change touches, not only the diff. Each finding: what the code does, what goes wrong, "
+          "how to fix it, what happens if it is skipped.\n")
     print("Have an agent WITHOUT the builder's context review the diff against the story: "
           "concurrency, retries/idempotency, transactions and migrations, queries without "
           "an index, wrong counts, stale data, error paths. A green suite does not answer "
@@ -221,6 +227,20 @@ def record(context_dir, card_id, source) -> None:
     print(f"{card.id} review recorded ({verdict}) -> {card.status}")
 
 
+def reject(context_dir, card_id, finding, reason) -> None:
+    """Record a finding the builder rejected, so the next (fresh) reviewer does not raise it again."""
+    context.ensure_writable(context_dir)
+    finding, reason = (finding or "").strip(), (reason or "").strip()
+    if not finding or not reason or "\n" in finding + reason:
+        fail("--reject needs a one-line --finding and a one-line --reason")
+    card = cards.get(context_dir, card_id)
+    old = cards.section_text(card, "Decisions").strip()
+    line = f"- Rejected: {finding} — {reason} ({datetime.now().date().isoformat()})"
+    cards.set_section(card, "Decisions", (old + "\n" if old else "") + line)
+    context.append_event(context_dir, skill="cp-review", what=f"finding rejected on {card_id}")
+    print(f"{card_id}: decision recorded")
+
+
 def package(context_dir, card_id, project_root) -> None:
     """Write `.context/reviews/<ID>.md`: what the reviewer reads instead of the session."""
     context.ensure_writable(context_dir)
@@ -243,6 +263,9 @@ def main(argv=None) -> int:
     p.add_argument("id", nargs="?", metavar="ID", help="card in 4-review: print the checklist packet")
     p.add_argument("--record", metavar="ID", help="record the verdict and move the card")
     p.add_argument("--doc", metavar="FILE|-", help="review document (with --record)")
+    p.add_argument("--reject", metavar="ID", help="record a finding the builder rejected (with --finding, --reason)")
+    p.add_argument("--finding", help="the rejected finding, one line (with --reject)")
+    p.add_argument("--reason", help="why it was rejected, one line (with --reject)")
     p.add_argument("--package", metavar="ID",
                    help="write .context/reviews/ID.md — the file the reviewer reads")
     p.add_argument("--project-root", help="project root holding the tests (default: parent of .context/)")
@@ -250,6 +273,9 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     context_dir = context.resolve_context_dir(args.context_dir)
 
+    if args.reject:
+        reject(context_dir, args.reject, args.finding, args.reason)
+        return EXIT_OK
     if args.package:
         package(context_dir, args.package,
                 args.project_root or Path(context_dir).resolve().parent)

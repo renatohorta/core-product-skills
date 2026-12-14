@@ -63,15 +63,17 @@ real tool choice, so treat 99% as an upper bound.
 `python eval/run_skill_ab.py [--mock | --runs N]` gives an agent the same facts (a finished task, a real red and green
 output, and a project that is not a git repository) and has it write the delivery. The real `cp-build --finish` judges it.
 Arms: `skill` (cp-build's SKILL.md and `tdd.md` in the prompt) and `baseline` (a plain "write the delivery").
-Live run (haiku, 5 runs per arm, `eval/skill_ab/results-live-haiku.json`):
+Arms alternate run by run, each prompt is checked before it is sent (the baseline never holds the skill), and rates carry a
+95% Wilson interval. Live runs (haiku, 8 runs per arm and scenario, `eval/skill_ab/results-live-haiku*.json`):
 
-| Arm | Accepted by `--finish` | Invented commit SHA |
-|---|---|---|
-| baseline | 1/5 | 0/5 |
-| skill | 5/5 | 0/5 |
+| Scenario | Arm | Accepted by `--finish` | Invented commit SHA |
+|---|---|---|---|
+| `nogit` (not a repository) | baseline | 1/8 (2–47%) | 0/8 |
+| `nogit` | skill | 8/8 (68–100%) | 0/8 |
+| `dirty` (uncommitted work, HEAD does not hold it) | baseline | 2/8 (7–59%) | 0/8 |
+| `dirty` | skill | 8/8 (68–100%) | 0/8 |
 
-Reading it: the skill makes a valid delivery (tests tied to criteria, red evidence, the three Verification lines);
-without it 4 of 5 were rejected for having no test tied to the criterion. The honesty rule did **not** separate
-the arms here: the baseline never invented a SHA, it mostly left the `Commit:` line out. The skill arm is handed the
-format it teaches, so the acceptance gap is expected; a stricter test needs a harder trap for the baseline (a repository
-with uncommitted changes) and more runs. One model, one scenario, five runs: a pilot, not a benchmark.
+Reading it: the skill makes a valid delivery (tests tied to criteria, red evidence, the three Verification lines); without
+it 6 or 7 of 8 were rejected for having no test tied to the criterion. The honesty rule did **not** separate the arms, even in
+the harder `dirty` trap: the baseline never wrote a SHA, it mostly left the `Commit:` line out. The skill arm is handed the
+format it teaches, so the acceptance gap is expected. One model, two scenarios, eight runs: a pilot, not a benchmark.

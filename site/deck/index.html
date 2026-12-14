@@ -400,7 +400,7 @@ cp-backlog --github sync --repo org/app \
   <div class="cols c3" style="margin-top:14px">
     <div class="card"><h3>Validação no CI</h3><p>Nome igual à pasta, links, segredos e lista local de termos proibidos. Nada da empresa vai para um repositório público.</p></div>
     <div class="card"><h3>Disparo da skill</h3><p>80 pedidos em linguagem comum: o agente escolhe a skill certa em 71 de 72 (modelo pequeno) e não escolhe nenhuma em 8 de 8 perguntas fora do escopo.</p></div>
-    <div class="card"><h3>Com e sem a skill</h3><p>Na auditoria de segurança, o mesmo agente com e sem a skill, contra um gabarito com falhas plantadas e iscas. Mede acerto e falso positivo.</p></div>
+    <div class="card"><h3>Com e sem a skill</h3><p>Na auditoria de segurança, o mesmo agente com e sem a skill, contra um gabarito com falhas plantadas e iscas. Mede acerto e falso positivo. Na entrega do <code>cp-build</code>, o <code>--finish</code> real julga: 8 de 8 aceitas com a skill contra 1 de 8 sem (piloto, um modelo).</p></div>
   </div>
   <p style="margin-top:16px"><b>Regras que precisam valer sempre ficam no corpo da skill</b>, não em arquivo de referência que o agente pode não abrir. Um bloco de roteamento gerado manda qualquer pedido de projeto para o <code>cp-orchestrator</code>.</p>
   <p style="margin-top:8px;font-size:14px;opacity:.75">Limite: os pedidos de teste são nossos e escolher de uma lista é mais fácil que a escolha real; 99% é teto, não promessa.</p>

@@ -1003,3 +1003,25 @@ holiday calendar, and the copy detector against the skill's own examples.
 **Integration**: a `writing` route in `cp-orchestrator --route`; `cp-build --finish` prints one `✍` line when the
 "What was done" text has signals (never blocks). A person who wants a company-specific vocabulary keeps it in a
 private skill outside this repository, installed next to the cp-* skills.
+
+## ADR-0028: habits from a minimal-change workflow (reuse first, debt ledger, decided findings)
+
+**Decision**: after reading a public skill that makes an agent write the smallest complete change (reviewed 2026-12-13),
+keep what fits a process-and-traceability family and leave its code-size goal alone.
+- `cp-build`: before writing, list every place the change must reach; take the first option that works (not needed,
+  already in the codebase, standard library, an installed dependency, the minimum); a deliberate shortcut is a comment
+  `shortcut: <limit>, <when to upgrade>` and `--debt` lists them. A delivery ends with `## Skipped` (what was skipped or not
+  checked, any risk); its absence is a warning, not a rejection.
+- `cp-debug`: grep every caller before editing and fix the root cause once, in the shared code.
+- `cp-review`: read the code the change touches, not only the diff; a finding says what the code does, what goes wrong, the fix
+  and the cost of skipping it. `--reject` stores a rejected finding with its reason in the card's `## Decisions`, and the next
+  packet lists it, so a fresh reviewer does not raise it twice.
+- The routing block is an asset of `cp-orchestrator` (`assets/routing-block.md`), generated and tested, for a SessionStart hook that only
+  prints it. Nothing edits the user's settings.
+- `eval/run_skill_ab.py`: arms alternate, prompts are verified, rates carry a Wilson interval, and a second scenario
+  (`dirty`) was added. Result: acceptance 8/8 vs 1/8 and 2/8, no invented SHA in either arm: the honesty rule is still unproven.
+
+**Tension kept visible**: that workflow skips tests for trivial changes; ours stays test-first for every card. Where they
+conflict, the card's rules win.
+**Not adopted**: its usage band and board (cost per task), its 20-agent adapters, the unattended 10-round PR loop (the user
+approves each merge here).

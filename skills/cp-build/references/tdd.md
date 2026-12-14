@@ -16,6 +16,8 @@
 
 ## Delivery document
 
+`## Skipped` (recommended): one or two lines on what was not done or not checked, and any risk.
+
 Required sections: `What was done`, `Files changed`, `Tests`, `Red evidence`,
 `Verification`. Recommended: `Mutation` and `Rulings` (shown to the reviewer; their
 absence is a warning).

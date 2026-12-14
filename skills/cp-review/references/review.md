@@ -26,7 +26,7 @@ never a pass. Never write a verdict you would have to hedge.
 2. **Files.** Changes stay inside `Target files`. Each file outside needs a reason; each target not changed needs one too.
 3. **Tests.** The packet's `Test checks` line is `OK`. Read the tests: real assertions, calling project code, red evidence plausible.
 4. **Mutation.** The delivery's `## Mutation` covers the changed lines; every survivor has a test that kills it or a reason (cp-test `references/triage.md`). Missing → ask for it on logic that matters.
-5. **Adversarial review.** For non-trivial cards, an agent without the builder's context reviews the diff against the story (concurrency, retries, transactions/migrations, unindexed queries, wrong counts, error paths). Each real finding starts with a test that reproduces it.
+5. **Adversarial review.** The reviewer reads the code the change touches, not only the diff. A finding says what the code does, what goes wrong, the fix and what happens if skipped; findings the builder rejected (with the reason, `--reject`) are listed and not raised twice. For non-trivial cards, an agent without the builder's context reviews the diff against the story (concurrency, retries, transactions/migrations, unindexed queries, wrong counts, error paths). Each real finding starts with a test that reproduces it.
 6. **Traceability.** The card links to its story and epic; the work matches the story's intent and the epic's scope.
 7. **Quality.** Minimal change, no dead code, no unrelated refactors; the full suite is green.
 8. **Integration.** Merge the branch yourself, then run the full suite **on the

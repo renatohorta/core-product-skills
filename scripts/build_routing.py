@@ -19,6 +19,7 @@ BLOCK = """## Software project work (cp-* skills)
   Skills: {skills}
 - Everything lives in `.context/`; nothing is written until `cp-context` records the user's consent (exit 5).
 - Work is a card (`cp-backlog`): no card, no delivery. A card moves by its file, and the board mirrors it.
+- Reuse before writing: list what a change must reach, use what the codebase already has, end a delivery with what was skipped.
 - Test first; show the failing run before the fix. Never write a command or result you did not run.
 - A verdict is never hedged: what could not be verified is "Cannot verify", not a pass.
 - Stop for the user's approval before anything is published, pushed, sent, deployed or written to GitHub (`--yes`).
@@ -34,8 +35,11 @@ In Claude Code the same block can be printed at the start of every session, and 
 compaction, with a `SessionStart` hook in `.claude/settings.json`:
 
 ```json
-{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "cat /path/to/ROUTING-BLOCK.md"}]}]}}
+{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "cat ~/.claude/skills/cp-orchestrator/assets/routing-block.md"}]}]}}
 ```
+
+That file ships with `cp-orchestrator` (`skills/cp-orchestrator/assets/routing-block.md`), so `install.sh` puts it in
+place; nothing here edits your settings for you. For Kiro, point the hook at `~/.kiro/skills/...` the same way.
 
 The block, to paste:
 
@@ -51,13 +55,18 @@ def render() -> str:
     return HEAD + "```markdown\n" + BLOCK.format(skills=skills) + "```\n"
 
 
+def block() -> str:
+    return BLOCK.format(skills=", ".join(f"`{n}`" for n in skill_names()))
+
+
 def main(argv) -> int:
-    target = ROOT / "ROUTING.md"
-    text = render()
+    targets = {ROOT / "ROUTING.md": render(), ROOT / "skills" / "cp-orchestrator" / "assets" / "routing-block.md": block()}
     if "--check" in argv:
-        return 0 if target.is_file() and target.read_text(encoding="utf-8") == text else 1
-    target.write_text(text, encoding="utf-8")
-    print(f"wrote {target}")
+        return 0 if all(t.is_file() and t.read_text(encoding="utf-8") == text for t, text in targets.items()) else 1
+    for target, text in targets.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target}")
     return 0
 
 

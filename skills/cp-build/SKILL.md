@@ -11,6 +11,22 @@ that prove its acceptance criteria. Needs the RUP standard authorized in
 tests or git; it checks what you declare. Never write a command or a result you did
 not run (`Commit: none — <why>` when there is no commit).
 
+## Before you write
+
+Read the card and the code it touches, then list every place the change must reach: callers, tests, fixtures, config,
+exports, and what it could break for users (data it would destroy or expose). That list is the scope; extra features
+are not. Then take the first option that fully works:
+
+1. Does it need to exist? Skip what nobody asked for, and say so.
+2. Is it already in this codebase (helper, component, service, pattern)? Use it the way the surrounding code does.
+3. The standard library or a platform feature? Use it, unless the project has its own.
+4. A dependency already installed? Use it. Never add one for a few lines.
+5. Otherwise the minimum code that works. Never cut validation at trust boundaries, error handling that prevents
+   data loss, security or accessibility.
+
+A deliberate shortcut with a known limit gets a comment `shortcut: <the limit>, <when to upgrade>`;
+`--debt` lists them so "later" does not become "never".
+
 ## Steps
 
 1. Start: `python scripts/run.py --start TK-001`. The card moves to `3-doing`,
@@ -20,7 +36,8 @@ not run (`Commit: none — <why>` when there is no commit).
    fail (save the output), implement, run it again (green), commit.
 3. Write the delivery document (format in `references/tdd.md`). It needs
    `## Verification` — `Command:`, `Result:` and `Commit:` of the green run — and
-   a `## Rulings` line for every deviation (`what — why — what it costs`).
+   a `## Rulings` line for every deviation (`what — why — what it costs`). End it with `## Skipped`: what you skipped or
+   could not check and any risk the reviewer must know (`nothing skipped` is valid; its absence is a warning).
 4. Finish: `python scripts/run.py --finish TK-001 --delivery FILE|-`. Problems
    are printed under `Delivery rejected:` and nothing is written (exit 1): fix
    and rerun. On success the card gets `## Delivery` and moves to `4-review`.
@@ -34,6 +51,7 @@ and reviewing its result.
 ## Commands
 
 - `--start ID` — task/bug in `1-backlog`, `2-todo` or `blocked`.
+- `--debt [--project-root DIR]` — read-only ledger of every `shortcut:` comment (file, line, limit, upgrade trigger).
 - `--status [ID]` — read-only: what is in `3-doing`, with delivery, verification and
   mutation state, and the next command (the resume map after a compaction).
 - `--finish ID --delivery FILE|- [--project-root DIR]` — card in `3-doing`;

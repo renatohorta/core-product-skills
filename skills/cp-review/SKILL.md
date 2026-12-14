@@ -15,7 +15,10 @@ see `cp-context`). The skill never runs your tests or git. What you could not ve
 1. Print the packet: `python scripts/run.py TK-001 [--project-root DIR]`. It
    lists criteria covered, files changed vs target files, a fresh test check,
    traceability (source, parent chain, iteration) and integration steps.
-2. Review the code and tests against it (`references/review.md`).
+2. Review the code and tests against it (`references/review.md`). Read the code the change touches (callers, shared
+   helpers, the files that import what changed), not only the diff: a rename can break a file nobody edited.
+   Each finding says what the code does, what goes wrong, how to fix it and what happens if it is skipped.
+   A finding the builder rejects goes to `--reject` with the reason, so the next reviewer does not raise it again.
 3. Write a document with `## Verdict` (first line `approved` or `changes
    requested`), `## Spec` (first line `pass` or `gap`), `## Quality` (first line
    `approved` or `changes`) and `## Findings` (`none` is fine when approved).
@@ -32,6 +35,8 @@ see `cp-context`). The skill never runs your tests or git. What you could not ve
 
 - `ID [--project-root DIR]` — checklist packet; the card must be in `4-review`.
 - `--record ID --doc FILE|-` — verdict; appends to `## Review` (earlier reviews kept).
+- `--reject ID --finding T --reason R` — record a finding the builder rejected, in the card's `## Decisions`; the next
+  packet and package list it ("already decided, do not raise again unless the reason no longer holds").
 - `--package ID` — writes `.context/reviews/ID.md` (card, delivery, checks, evidence):
   hand that file to the reviewer instead of the session.
 - `--context-dir D` — another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).

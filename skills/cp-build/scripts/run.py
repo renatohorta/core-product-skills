@@ -4,6 +4,7 @@ cp-build — start and finish a task (or bug) the test-first way.
 
 Usage:
   python run.py --start ID [--context-dir D]
+  python run.py --debt [--project-root DIR]     (read-only: list the `shortcut:` markers)
   python run.py --finish ID --delivery FILE|- [--project-root DIR] [--context-dir D]
 """
 
@@ -20,7 +21,7 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import cards, context, roadmap, testcheck, uicheck, uikit, writing  # noqa: E402
+from _shared import cards, context, debt, roadmap, testcheck, uicheck, uikit, writing  # noqa: E402
 from _shared.discipline import cmdline, fail, prior_artifacts, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 
@@ -175,6 +176,9 @@ def finish(context_dir, card_id, source, project_root) -> None:
         sys.exit(1)
     for warning in testcheck.delivery_warnings(delivery, Path(project_root)):
         print(f"⚠️ {warning}")
+    if not delivery.section("Skipped").strip():
+        print("⚠ no `## Skipped` section: say what you skipped or could not check, and any risk the reviewer should know "
+              "(`nothing skipped` is a valid answer).")
     if not delivery.section("Mutation").strip():
         print("⚠️ no `## Mutation` section: the changed lines were not mutated, so nothing "
               "shows the tests would catch a wrong line (cp-test --mutate --lines FILE:A-B).")
@@ -198,6 +202,8 @@ def finish(context_dir, card_id, source, project_root) -> None:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="RUP build — start and finish a task test-first")
+    p.add_argument("--debt", action="store_true",
+                   help="read-only: list every `shortcut: <limit>, <when to upgrade>` comment in the project")
     p.add_argument("--start", metavar="ID", help="start a task/bug: move to 3-doing, print the packet")
     p.add_argument("--status", nargs="?", const="", metavar="ID",
                    help="read-only: what is in 3-doing, its delivery/verification/mutation state")
@@ -208,6 +214,9 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     context_dir = context.resolve_context_dir(args.context_dir)
 
+    if args.debt:
+        print(debt.format_ledger(debt.scan(args.project_root or Path(context_dir).resolve().parent)))
+        return EXIT_OK
     if args.status is not None:
         status(context_dir, args.status or None)
         return EXIT_OK

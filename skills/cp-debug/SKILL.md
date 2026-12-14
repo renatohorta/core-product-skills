@@ -22,7 +22,9 @@ runs your tests or git.
    --diagnose BUG-001 --doc FILE|-` with a `## Root cause` that also carries an
    `Evidence:` line — the log line, failing input or component boundary that
    proved it (ADR-0019). The card moves to `3-doing`.
-4. Fix, get the test green, then deliver with
+4. Before you edit, grep every caller of the function you touch, then fix the root cause once, in the shared code,
+   not in each caller. Code you move keeps its validation and error handling.
+   Fix, get the test green, then deliver with
    `cp-build --finish BUG-001 --delivery FILE|-`. `cp-build` refuses a bug
    without `## Root cause` and requires a test that references the bug ID.
 

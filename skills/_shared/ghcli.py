@@ -61,6 +61,8 @@ class GhError(Exception):
 
 def _command() -> list:
     raw = os.environ.get("DEVREVIEW_GH", "").strip()
+    if raw.startswith("["):                       # a JSON list: exact on every OS (Windows paths have backslashes)
+        return [str(x) for x in json.loads(raw)]
     return shlex.split(raw) if raw else ["gh"]
 
 

@@ -551,7 +551,7 @@ def run(profile, *, project_root, out_dir, files, lines=None, workers=None,
 
     def one(job):
         f, c = job
-        if deadline and time.time() > deadline:
+        if deadline and time.time() >= deadline:
             with lock:
                 counts["skipped_budget"] += 1
             return

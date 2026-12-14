@@ -153,7 +153,7 @@ def test_orchestrator_discipline_rejects_record(clean_env, python_cmd, tmp_path)
 def test_auto_prints_the_protocol_in_rup_order(clean_env, python_cmd):
     r = run_skill(ORCHESTRATOR, BRIEFING + ["--auto", "--phase", "Inception"], clean_env, python_cmd)
     assert r.returncode == EXIT_OK, r.stdout + r.stderr
-    out = r.stdout
+    out = r.stdout.replace("\\", "/")
     assert "are the LLM" in out and "in order" in out
     order = [ORCHESTRATOR] + [d["skill"] for d in DISCIPLINES.values()]
     positions = [out.index(f"{s}/scripts/run.py") for s in order]

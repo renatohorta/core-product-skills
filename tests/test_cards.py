@@ -422,8 +422,8 @@ def test_derive_cli_prints_commands(ctx_env, python_cmd, tmp_path):
     assert "Not yet derived" in r.stdout and "Already derived" in r.stdout
     assert "Orphan cards" in r.stdout
     assert "--new epic --title Billing" in r.stdout
-    assert "--new story --title 'Book a visit'" in r.stdout
-    assert "--source 'cp-requirements#Book a visit'" in r.stdout
+    assert any(f"--new story --title {q}Book a visit{q}" in r.stdout for q in ("'", '"'))   # quoting is per OS
+    assert any(f"--source {q}cp-requirements#Book a visit{q}" in r.stdout for q in ("'", '"'))
     assert "<epic ID>" in r.stdout
 
 

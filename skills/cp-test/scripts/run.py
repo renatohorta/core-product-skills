@@ -121,9 +121,9 @@ SPEC["instructions"] = [
     "verdict, which were waived and why (`--waive`), and which were never audited. Never "
     "present a score over a subset as a statement about the code it did not touch.",
 ]
-SPEC["context_files"] = [str(TESTS_DIR / "baseline.md"), str(TESTS_DIR / "static-audit.md"),
-                         str(MUTATION_DIR / "report.md"), str(MUTATION_DIR / "triage.md"),
-                         str(TESTS_DIR / auditclosure.REPORT)]
+SPEC["context_files"] = [(TESTS_DIR / "baseline.md").as_posix(), (TESTS_DIR / "static-audit.md").as_posix(),
+                         (MUTATION_DIR / "report.md").as_posix(), (MUTATION_DIR / "triage.md").as_posix(),
+                         (TESTS_DIR / auditclosure.REPORT).as_posix()]
 
 # ═════════════════════════════════════════════════════════════════════════
 # Test-value audit (ADR-0016) + audit closure (ADR-0018): protocol A0–A9

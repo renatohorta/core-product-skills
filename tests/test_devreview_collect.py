@@ -46,7 +46,7 @@ def gh_env(tmp_path, ctx_env):
     path = tmp_path / "gh.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     env = dict(ctx_env)
-    env.update({"DEVREVIEW_GH": f"{sys.executable} {shlex.quote(str(FAKE))}", "FAKE_GH_DATA": str(path),
+    env.update({"DEVREVIEW_GH": json.dumps([sys.executable, str(FAKE)]), "FAKE_GH_DATA": str(path),
                 "FAKE_GH_LOG": str(tmp_path / "calls.log"), "DEVREVIEW_SLEEP": "0",
                 "DEVREVIEW_TODAY": "2026-12-01"})
     env["_DATA"] = str(path)

@@ -22,7 +22,7 @@ def board(ctx_env, tmp_path):
     write_card(ctx, "TK-001", "task", "Endpoint", "2-todo", parent="ST-001", body="## Description\nd\n## Target files\nf\n## Covers\nST-001/AC-1\n")
     state = tmp_path / "gh.json"
     state.write_text(json.dumps({"user": "renatohorta", "repo": "o/r", "labels": [], "milestones": [], "issues": []}))
-    env = dict(ctx_env, CP_GH=f"{sys.executable} {shlex.quote(str(FAKE))}", FAKE_GHW_STATE=str(state))
+    env = dict(ctx_env, CP_GH=json.dumps([sys.executable, str(FAKE)]), FAKE_GHW_STATE=str(state))
     env["_STATE"] = str(state)
     return env, ctx, state
 

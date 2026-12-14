@@ -65,7 +65,12 @@ def assert_allowed(args) -> None:
 
 class Gh:
     def __init__(self, cmd=None):
-        self.cmd = cmd or shlex.split(os.environ.get("CP_GH", "")) or ["gh"]
+        raw = os.environ.get("CP_GH", "").strip()
+        if raw.startswith("["):                   # a JSON list: exact on every OS (Windows paths have backslashes)
+            raw_cmd = [str(x) for x in json.loads(raw)]
+        else:
+            raw_cmd = shlex.split(raw) if raw else []
+        self.cmd = cmd or raw_cmd or ["gh"]
 
     def run(self, args, input_text=None) -> str:
         assert_allowed(args)

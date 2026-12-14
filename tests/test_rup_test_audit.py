@@ -538,6 +538,7 @@ def test_parse_budget_units():
         mutation.parse_budget("two hours")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="relies on the venv's relative python, which a Windows venv cannot resolve from a copied workdir")
 def test_each_worker_gets_its_own_env_and_a_relative_python(project):
     root, out = project
     # The suite refuses to run without a per-worker DB name: isolation is applied.

@@ -24,11 +24,11 @@ def plan(assets: Path, target: Path, owners=None) -> list:
         text = f.read_text(encoding="utf-8")
         if rel.name == "CODEOWNERS":
             if not owners:
-                out.append((str(Path(".github") / rel), "skip", "falta --owners @login[,@outro]"))
+                out.append(((Path(".github") / rel).as_posix(), "skip", "falta --owners @login[,@outro]"))
                 continue
             text = text.replace("@OWNER", " ".join(owners))
         dest = Path(target) / ".github" / rel
-        out.append((str(Path(".github") / rel), "exists" if dest.exists() else "create", text))
+        out.append(((Path(".github") / rel).as_posix(), "exists" if dest.exists() else "create", text))
     return out
 
 

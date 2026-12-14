@@ -12,11 +12,28 @@ Parameters:
     Type: String
     Default: ""
     Description: ACM certificate for DomainName. It must live in us-east-1. Required when DomainName is set.
+  AlternateDomainName:
+    Type: String
+    Default: ""
+    Description: Optional second name on the same site (for example www.example.com). The certificate must cover it.
+  HostedZoneId:
+    Type: String
+    Default: ""
+    Description: Optional Route 53 hosted zone of the domain. When set, the stack creates the A and AAAA alias records itself.
 
 Conditions:
   HasDomain: !And
     - !Not [!Equals [!Ref DomainName, ""]]
     - !Not [!Equals [!Ref CertificateArn, ""]]
+  HasAlternate: !And
+    - !Condition HasDomain
+    - !Not [!Equals [!Ref AlternateDomainName, ""]]
+  HasZone: !And
+    - !Condition HasDomain
+    - !Not [!Equals [!Ref HostedZoneId, ""]]
+  HasZoneAlternate: !And
+    - !Condition HasAlternate
+    - !Condition HasZone
 
 Resources:
   SiteBucket:
@@ -82,7 +99,7 @@ Resources:
         HttpVersion: http2and3
         PriceClass: PriceClass_100
         IPV6Enabled: true
-        Aliases: !If [HasDomain, [!Ref DomainName], !Ref "AWS::NoValue"]
+        Aliases: !If [HasDomain, !If [HasAlternate, [!Ref DomainName, !Ref AlternateDomainName], [!Ref DomainName]], !Ref "AWS::NoValue"]
         ViewerCertificate: !If
           - HasDomain
           - AcmCertificateArn: !Ref CertificateArn
@@ -103,11 +120,63 @@ Resources:
           Compress: true
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6   # Managed-CachingOptimized
           ResponseHeadersPolicyId: !Ref SecurityHeaders
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt DirectoryIndex.FunctionARN
         CustomErrorResponses:
           - ErrorCode: 403
             ResponseCode: 404
             ResponsePagePath: /index.html
             ErrorCachingMinTTL: 60
+
+  # S3 has no "directory index": /deck/ would be a 404. This maps a path ending in / to its index.html.
+  DirectoryIndex:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-directory-index"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Serve index.html for paths that end in a slash
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          if (request.uri.endsWith('/')) { request.uri += 'index.html'; }
+          return request;
+        }
+
+  ApexA:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZone
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: {HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName}
+  ApexAAAA:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZone
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: {HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName}
+  AlternateA:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZoneAlternate
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref AlternateDomainName
+      Type: A
+      AliasTarget: {HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName}
+  AlternateAAAA:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZoneAlternate
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref AlternateDomainName
+      Type: AAAA
+      AliasTarget: {HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName}
 
   BucketPolicy:
     Type: AWS::S3::BucketPolicy

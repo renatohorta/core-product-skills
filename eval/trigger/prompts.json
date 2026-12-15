@@ -334,5 +334,29 @@
  {
   "prompt": "my bug report reads like AI filler, tighten it",
   "skill": "cp-writing"
+ },
+ {
+  "prompt": "audite o CLAUDE.md e o AGENTS.md do projeto",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "audit the context my agents read: instruction files and skills",
+  "skill": "cp-context"
+ },
+ {
+  "prompt": "deixe o app fácil de subir e verificável por um agente (um comando para iniciar, testes de sistema)",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "make this repo verifiable: a start command and a verify profile",
+  "skill": "cp-environment"
+ },
+ {
+  "prompt": "revisar o card verificando o app rodando, com print como prova",
+  "skill": "cp-review"
+ },
+ {
+  "prompt": "review the delivery against the running app and attach the proof",
+  "skill": "cp-review"
  }
 ]

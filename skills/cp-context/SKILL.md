@@ -1,6 +1,6 @@
 ---
 name: cp-context
-description: "Use when a project needs its .context/ set up, checked, authorized, or existing docs imported — the step before any other cp-* skill is allowed to write."
+description: "Use when a project needs its .context/ set up, checked, authorized, or existing docs imported, or the context the agents read (CLAUDE.md, AGENTS.md, skills) audited — the step before any other cp-* skill is allowed to write."
 ---
 
 # cp-context — adopt the RUP standard in `.context/`
@@ -28,12 +28,30 @@ It never overwrites or deletes existing files.
    created; an existing one gets an appended `<!-- rup-import ... -->` block
    (existing lines untouched). An invalid section aborts with nothing written.
 
+## Audit the context the agents read
+
+`--audit` reads the project, never writes to it, and prints a packet: every `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
+copilot-instructions and `SKILL.md` with its size, the weight loaded in every session, and what a script can find:
+a root file longer than 150 lines (a manual, not a map), many absolute directives (NEVER, ALWAYS), the same line in
+several files, and paths in backticks that do not exist. Verify each mechanical finding before you report it. Then do
+the part only you can: conflicts between instructions, rules that should be judgment, facts that are no longer true and
+knowledge the team has but never wrote down (the packet carries the rubric).
+
+Write ONE report with `## Summary`, `## Findings` (`- [high|medium|low] [shift N|conflict|stale|missing] path:line —
+text`, or `none`), `## Rewrites` and `## Open questions`, and record it with `--record-audit FILE|-`
+(`.context/audit/context-<date>.md`). Change nothing in the project until the user approves specific fixes.
+
+A good root file is a **map**: one-line overview, the few rules whose violation is costly, and a "where to look" table
+that points to docs loaded on demand. The pointer note that `--init` adds follows that shape.
+
 ## Commands
 
 - `--status` — report `context_dir`, `exists`, `authorized`, `missing`, `other doc dirs` (exit 0).
 - `--init --authorized-by "<who>"` — create the missing standard tree, write the marker, add the pointer note.
 - `--import` — import packet (needs authorization, exit 5 otherwise); "nothing to import" when no other doc dirs.
 - `--record-import FILE|-` — validate and write the import document (exit 1 on unknown target or missing `Source:`).
+- `--audit [--project-root DIR]` — context-audit packet; read-only on the project, no authorization needed.
+- `--record-audit FILE|-` — validate the report and write `.context/audit/` (needs authorization, exit 1 on an invalid report).
 - `--context-dir D` — target another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).
 
 Exit codes: 0 ok · 1 usage (e.g. `--init` without `--authorized-by`, or project root missing) · 4 not writable · 5 not authorized.

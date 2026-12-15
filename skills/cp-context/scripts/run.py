@@ -12,6 +12,8 @@ Usage:
   python run.py --init --authorized-by "Ana" [--context-dir D]
   python run.py --import [--context-dir D]            (packet; needs authorization)
   python run.py --record-import FILE|- [--context-dir D]
+  python run.py --audit [--project-root DIR]            (packet: audit the context the agents read; read-only)
+  python run.py --record-audit FILE|- [--context-dir D] (needs authorization)
 """
 
 import argparse
@@ -27,8 +29,8 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import consent, context, roadmap  # noqa: E402
-from _shared.discipline import cmdline, read_document  # noqa: E402
+from _shared import consent, context, contextaudit, roadmap  # noqa: E402
+from _shared.discipline import cmdline, fail, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, EXIT_USAGE, setup_console  # noqa: E402
 
 
@@ -79,9 +81,31 @@ def main(argv=None) -> int:
                    help="print the import packet for the existing doc dirs")
     p.add_argument("--record-import", metavar="FILE|-",
                    help="validate the import document and write it into .context/")
+    p.add_argument("--audit", action="store_true",
+                   help="print the context-audit packet (CLAUDE.md, AGENTS.md, skills): read-only")
+    p.add_argument("--record-audit", metavar="FILE|-",
+                   help="validate the audit report and write it to .context/audit/")
+    p.add_argument("--project-root", help="project root to audit (default: parent of .context/)")
     p.add_argument("--context-dir", help="target .context/ (default: auto-detect)")
     args = p.parse_args(argv)
     context_dir = context.resolve_context_dir(args.context_dir)
+
+    if args.audit:
+        root = Path(args.project_root).resolve() if args.project_root else Path(context_dir).resolve().parent
+        record_cmd = cmdline([sys.executable, Path(__file__).resolve(), "--record-audit", "FILE|-"])
+        print(contextaudit.packet(root, record_cmd))
+        return EXIT_OK
+
+    if args.record_audit:
+        context.ensure_writable(context_dir)
+        text = read_document(args.record_audit)
+        problems = contextaudit.validate_report(text)
+        if problems:
+            fail("the audit report is invalid, nothing was written:\n" + "\n".join(f"- {x}" for x in problems))
+        path = contextaudit.record(context_dir, text)
+        context.append_event(context_dir, skill="cp-context", what=f"context audit recorded: {path.name}")
+        print(f"audit report written: {path}")
+        return EXIT_OK
 
     if args.init:
         if not args.authorized_by:

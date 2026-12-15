@@ -65,6 +65,9 @@ MUST_BE_IN_THE_BODY = [
     ("cp-review", "never write a verdict you would have to hedge"),
     ("cp-operation-pentest", "Redact secrets"),
     ("cp-build", "exit 5"),
+    ("cp-review", "this skill never starts a server"),
+    ("cp-context", "Change nothing in the project until the user approves"),
+    ("cp-build", "Never loosen or delete an assertion"),
 ]
 
 

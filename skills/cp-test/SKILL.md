@@ -100,7 +100,7 @@ copies of the project: the original is never written, git is never run, and the
 run refuses to continue if the code under test changed. Python mutants are
 generated here; other languages use their ecosystem tool with the same protocol.
 Rules: `references/audit.md` (protocol, profile, runner pitfalls) and
-`references/triage.md` (survivor classes).
+`references/triage.md` (survivor classes). A test that goes red in a delivery is a different triage: `## Red triage` in `cp-build` (bug, stale or flaky).
 
 ## CLI contract
 

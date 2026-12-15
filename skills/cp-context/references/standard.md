@@ -18,6 +18,9 @@
   tracking/          progress.md, decisions.md  (+ rup-log.md, written on use)
 ```
 
+Written on use, not by `--init`: `audit/` (`cp-context --record-audit`), `verify/profile.json` and `verify/evidence/`
+(`cp-environment --record-profile`, proof kept by the reviewer), `reviews/`, `ui/`, `tests/`.
+
 Also added to the project root (text kept, block added once): `CLAUDE.md` and
 `AGENT.md` get a "RUP skills — which one to use" block between
 `<!-- rup-skills:start -->` and `<!-- rup-skills:end -->`.

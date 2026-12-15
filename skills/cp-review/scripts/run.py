@@ -4,7 +4,7 @@ cp-review — review a delivered task (or bug) and record the verdict.
 
 Usage:
   python run.py ID [--project-root DIR] [--context-dir D]
-  python run.py --record ID --doc FILE|- [--context-dir D]
+  python run.py --record ID --doc FILE|- [--project-root DIR] [--context-dir D]
 """
 
 import argparse
@@ -24,7 +24,7 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import cards, context, testcheck, uicheck, uikit  # noqa: E402
+from _shared import cards, context, testcheck, uicheck, uikit, verifyprofile  # noqa: E402
 from _shared.discipline import cmdline, fail, missing_artifacts, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 
@@ -32,6 +32,7 @@ REVIEW_COLUMN = "4-review"
 VERDICTS = ("approved", "changes requested")
 SPEC_VERDICTS = ("pass", "gap")
 QUALITY_VERDICTS = ("approved", "changes")
+RUNTIME_VERDICTS = ("pass", "fail", "not-applicable")
 REQUIRED = ["Verdict", "Findings", "Spec", "Quality"]
 
 
@@ -67,6 +68,30 @@ def parent_chain(context_dir, card) -> list:
         seen.add(cur.id)
         cur = all_cards.get(cur.meta.get("parent"))
     return chain
+
+
+def runtime_packet(context_dir, card, project_root) -> None:
+    """How to exercise the running app for this card; the skill never starts it."""
+    profile = verifyprofile.load(context_dir)
+    if profile is None:
+        print("No verify profile (`.context/verify/profile.json`): `## Runtime` is optional. To verify against the "
+              "running app, run `cp-environment --executable` once.")
+        return
+    required = profile.get("required") is True
+    print(f"Start: `{profile['start']}`" + (f" · stop: `{profile['stop']}`" if profile.get("stop") else ""))
+    if profile.get("url"):
+        print(f"Answers at: {profile['url']}")
+    print(f"Driver: {profile['driver']}")
+    if profile.get("checks"):
+        print("Project regression commands: " + "; ".join(f"`{c}`" for c in profile["checks"]))
+    print(f"Proof goes to: {profile.get('evidence_dir', verifyprofile.DEFAULT_EVIDENCE_DIR)}")
+    print(f"`## Runtime` is {'REQUIRED for an approval' if required else 'optional'}. Start the app yourself "
+          "(this skill never does), exercise each criterion of the card through the real interface, save the proof "
+          "(screenshot, video, trace or response log) and write:\n")
+    print("    ## Runtime\n\n    pass            <- or: fail, or: not-applicable: <why>\n\n"
+          "    - Evidence: path/to/proof.png\n")
+    print("`fail` forces `changes requested`. `not-applicable` needs a reason (for example a change with no "
+          "user-visible behaviour). What you could not exercise is a `- Cannot verify:` finding, never a pass.")
 
 
 def packet(context_dir, card_id, project_root) -> None:
@@ -159,6 +184,16 @@ def packet(context_dir, card_id, project_root) -> None:
           "these. Each real finding is a `changes requested` item that starts with a test "
           "that reproduces it.")
 
+    print("\n## 5b. Existing tests that changed\n")
+    touched = [f for f in changed if testcheck.looks_like_test_file(f)]
+    print("Test files in `Files changed`: " + (", ".join(touched) or "none"))
+    print("A test that was edited or deleted needs a line in the delivery's `## Red triage` "
+          "(`bug`, `stale` or `flaky`, with the reason). Loosening or removing an assertion only to go green is "
+          "`changes requested`, unless the card's contract changed and the diff shows it.")
+
+    print("\n## 5c. Runtime verification (the running app)\n")
+    runtime_packet(context_dir, card, project_root)
+
     print("\n## 6. Traceability\n")
     print(f"Source: {card.meta.get('source') or '(none)'}")
     print("Parent chain: " + (" -> ".join(f"{c.id} ({c.title})" for c in chain) or "(none)"))
@@ -187,8 +222,41 @@ def _first_line(section: str) -> str:
     return next((l.strip().strip("`*").lower() for l in (section or "").splitlines() if l.strip()), "")
 
 
-def record(context_dir, card_id, source) -> None:
+def runtime_check(context_dir, parsed, verdict, project_root) -> str:
+    """Validate the optional `## Runtime` section; returns the line stored in the card ('' when absent)."""
+    body = parsed.section("Runtime").strip() if "Runtime" in parsed.sections else ""
+    required = verifyprofile.is_required(context_dir)
+    if not body:
+        if required and verdict == "approved":
+            fail("this project requires `## Runtime` for an approval (`.context/verify/profile.json`): exercise the "
+                 "running app and record `pass` with `- Evidence: <file>`, or `not-applicable: <why>`")
+        return ""
+    first = _first_line(body)
+    kind = first.split(":", 1)[0].strip()
+    if kind not in RUNTIME_VERDICTS:
+        fail(f"the first line of `## Runtime` must be `pass`, `fail` or `not-applicable: <why>`, got {first!r}")
+    if kind == "not-applicable":
+        reason = first.partition(":")[2].strip()
+        if len(reason.split()) < 2:
+            fail("`not-applicable` needs a reason of at least two words, for example "
+                 "`not-applicable: internal refactor, no user-visible behaviour`")
+        return f"not-applicable — {reason}"
+    if kind == "fail":
+        if verdict == "approved":
+            fail("`## Runtime` is `fail` but the verdict is `approved`: the running app did not do what the card asks")
+        return "fail"
+    evidence = [m[1] for m in (re.match(r"^\s*[-*]\s+Evidence:\s*(.+?)\s*$", l, re.I)
+                               for l in body.splitlines()) if m]
+    evidence = [e.strip("`") for e in evidence]
+    problems = verifyprofile.evidence_problems(evidence, project_root)
+    if problems:
+        fail("`## Runtime` pass is not backed by proof:\n" + "\n".join(f"- {p}" for p in problems))
+    return "pass — " + ", ".join(evidence)
+
+
+def record(context_dir, card_id, source, project_root=None) -> None:
     context.ensure_writable(context_dir)
+    project_root = project_root or Path(context_dir).resolve().parent
     card = in_review(context_dir, card_id)
     text = read_document(source)
     parsed = testcheck.parse_delivery(text)
@@ -214,9 +282,13 @@ def record(context_dir, card_id, source) -> None:
         fail(f"`## Verdict` says approved but `## Spec` is {spec!r} and `## Quality` is "
              f"{quality!r}: an approval needs spec pass AND quality approved (ADR-0019)")
 
+    runtime_line = runtime_check(context_dir, parsed, verdict, project_root)
+
     stamp = datetime.now().isoformat(timespec="seconds")
     previous = cards.section_text(card, "Review")
     entry = f"### {stamp} — {verdict}\n\n{findings}"
+    if runtime_line:
+        entry += f"\n\nRuntime: {runtime_line}"
     card = cards.set_section(card, "Review", f"{previous}\n\n{entry}" if previous else entry)
     if verdict == "approved":
         card = cards.move(context_dir, card_id, "5-testing", "review approved")
@@ -283,7 +355,7 @@ def main(argv=None) -> int:
     if args.record:
         if not args.doc:
             fail("--record needs --doc FILE|-")
-        record(context_dir, args.record, args.doc)
+        record(context_dir, args.record, args.doc, args.project_root)
         return EXIT_OK
     if args.id:
         packet(context_dir, args.id, args.project_root or Path(context_dir).resolve().parent)

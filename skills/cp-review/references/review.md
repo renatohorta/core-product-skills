@@ -29,7 +29,9 @@ never a pass. Never write a verdict you would have to hedge.
 5. **Adversarial review.** The reviewer reads the code the change touches, not only the diff. A finding says what the code does, what goes wrong, the fix and what happens if skipped; findings the builder rejected (with the reason, `--reject`) are listed and not raised twice. For non-trivial cards, an agent without the builder's context reviews the diff against the story (concurrency, retries, transactions/migrations, unindexed queries, wrong counts, error paths). Each real finding starts with a test that reproduces it.
 6. **Traceability.** The card links to its story and epic; the work matches the story's intent and the epic's scope.
 7. **Quality.** Minimal change, no dead code, no unrelated refactors; the full suite is green.
-8. **Integration.** Merge the branch yourself, then run the full suite **on the
+8. **Running app.** When the project has a verify profile, exercise the real app for each criterion and save proof; record it in `## Runtime` (`pass` + `- Evidence: <file>`, `fail`, or `not-applicable: <why>`). A passing test suite does not show that the screen works. With `required: true` in the profile, no approval without it.
+9. **Changed tests.** An existing test that was edited or deleted has a `## Red triage` line in the delivery: `bug` (the product broke, the code was fixed), `stale` (the contract changed on purpose; the diff shows it) or `flaky` (environment, timing, data; the cause is named). An assertion loosened or removed only to go green is `changes requested`.
+10. **Integration.** Merge the branch yourself, then run the full suite **on the
    merged result** — a green branch plus a green main does not prove the merge is
    green. Only then move the card through `5-testing` / `6-staging` to `7-done`.
    Do the work in a worktree if the project allows it, so the branch you review is
@@ -56,6 +58,7 @@ approved            <- or: changes
 - <more findings; write `none` when approved with nothing to report>
 ```
 
+- Optional `## Runtime`: first line `pass`, `fail` or `not-applicable: <why>`; `pass` lists `- Evidence: <file>` lines that exist and are not empty; `fail` cannot go with `approved`.
 - The first non-empty line of `## Verdict` is exactly `approved` or `changes requested`.
 - `approved` moves the card to `5-testing`; `changes requested` moves it back to `3-doing` with the first finding as reason.
 - Reviews accumulate in the card's `## Review` section, newest last.

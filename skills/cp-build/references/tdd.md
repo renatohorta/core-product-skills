@@ -74,6 +74,22 @@ E   ImportError: cannot import name 'book' from 'app.booking'
 exist (cp-backlog `references/cards.md`). Read them before writing the first test:
 exact names, signatures and values come from there, not from memory.
 
+## Red triage (optional, checked when present)
+
+One line per existing test that went red or that the delivery edited or deleted:
+
+```
+## Red triage
+
+- tests/test_booking.py::test_book_slot: bug — the slot was booked twice; the code was fixed, the test stands
+- tests/test_login.py: stale — the login route moved to /session on purpose (TK-004)
+- e2e/checkout.spec.ts: flaky — the mail server was not up when the test started
+```
+
+`bug`: the product broke. `stale`: the contract changed on purpose; the reason says what changed. `flaky`: environment,
+timing or data; the reason names the cause. The reason has at least three words. A test is never loosened or deleted
+just to go green: `cp-review` sends the card back when it finds that.
+
 ## Mutation of the changed lines
 
 With `.context/tests/profile.json` in place (cp-test `--audit`, step A0), run the

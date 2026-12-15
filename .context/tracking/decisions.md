@@ -1025,3 +1025,28 @@ keep what fits a process-and-traceability family and leave its code-size goal al
 conflict, the card's rules win.
 **Not adopted**: its usage band and board (cost per task), its 20-agent adapters, the unattended 10-round PR loop (the user
 approves each merge here).
+
+## ADR-0029: verify against the running app, executable environment, context audit, red-test triage
+
+**Decision**: after reading a public skill set about "loop engineers" and codebase harnesses (reviewed 2026-12-15), keep four
+ideas that fit a process-and-traceability family, rewritten from scratch (the source has no license file): no new skill, so the
+skill count and the routing stay as they are.
+- `cp-review` verifies the **running app**, not only the tests. `.context/verify/profile.json` records how the app starts, where
+  it answers, how it is driven, the project's regression commands and where proof goes. A review document may carry `## Runtime`
+  (`pass` with `- Evidence: <file>` that exists and has content, `fail`, or `not-applicable: <why>`). `fail` forces `changes
+  requested`. With `required: true` in the profile, an approval without `## Runtime` is refused. Default is optional.
+- `cp-environment --executable` prints the steps to make the app startable and verifiable (inventory first, one start command,
+  system tests, red-test triage); `--record-profile` validates the JSON and writes the profile. The Development Case still
+  describes the environment; this part makes it run.
+- `cp-context --audit` audits the context the agents read (CLAUDE.md, AGENTS.md, skills): a script inventories sizes, the
+  always-loaded weight, directives, duplicates and paths that do not exist, and prints the six-point rubric; the agent finds
+  conflicts and missing knowledge; `--record-audit` stores the report in `.context/audit/`. Read-only on the project. A root
+  file over 150 lines is flagged as a manual, not a map.
+- `cp-build --finish` checks an optional `## Red triage`: `- <test>: bug|stale|flaky — <why>`; `cp-review` lists the test files a
+  delivery changed and sends the card back when an assertion was loosened only to go green.
+
+**Boundaries kept**: the skills never start or stop a server and never run the profile's commands (ADR-0022 holds): they print
+them and check the proof the agent saved. A profile with a secret is refused.
+**Not adopted**: per-agent cloud boxes (third-party service), delegation through tmux, recurring loops with triggers (no
+scheduler here), media skills. SEO and marketing are a product discipline this family does not have yet: to decide in `cp-discover`.
+

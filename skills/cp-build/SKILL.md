@@ -38,6 +38,10 @@ A deliberate shortcut with a known limit gets a comment `shortcut: <the limit>, 
    `## Verification` — `Command:`, `Result:` and `Commit:` of the green run — and
    a `## Rulings` line for every deviation (`what — why — what it costs`). End it with `## Skipped`: what you skipped or
    could not check and any risk the reviewer must know (`nothing skipped` is valid; its absence is a warning).
+   If an existing test went red or you edited or deleted one, add `## Red triage` with one line per test:
+   `- <test or file>: bug|stale|flaky — <why>`. `bug`: the product broke and the code was fixed. `stale`: the contract
+   changed on purpose, and the reason says what changed. `flaky`: environment, timing or data, and the reason names the
+   cause. Never loosen or delete an assertion only to make a test pass. A line without a class or a real reason is rejected.
 4. Finish: `python scripts/run.py --finish TK-001 --delivery FILE|-`. Problems
    are printed under `Delivery rejected:` and nothing is written (exit 1): fix
    and rerun. On success the card gets `## Delivery` and moves to `4-review`.

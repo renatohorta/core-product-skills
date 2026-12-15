@@ -143,6 +143,39 @@ def rulings_problems(body: str) -> list:
     return out
 
 
+def looks_like_test_file(path: str) -> bool:
+    """A path that names a test file by the common conventions (test_*.py, *.test.ts, *_test.go, tests/ ...)."""
+    p = path.replace("\\", "/").lower()
+    name = p.rsplit("/", 1)[-1]
+    return (name.startswith("test_") or name.endswith(("_test.py", "_test.go", "_spec.rb", "_test.rb"))
+            or bool(re.search(r"\.(test|spec)\.[cm]?[jt]sx?$", name))
+            or any(seg in ("tests", "test", "__tests__", "e2e") for seg in p.split("/")[:-1]))
+
+
+TRIAGE_CLASSES = ("bug", "stale", "flaky")
+_TRIAGE = re.compile(r"^\s*[-*]\s+(.+)$", re.M)
+
+
+def triage_problems(body: str) -> list:
+    """`## Red triage` (optional): one line per existing test that went red or was edited.
+
+    `- <test or file>: bug|stale|flaky — <why>`. `bug` = the product broke (the code was
+    fixed, the test stands); `stale` = the contract changed on purpose (the reason names
+    what changed); `flaky` = environment, timing or data (the reason names the cause). A
+    test is never loosened or deleted just to go green."""
+    body = (body or "").strip()
+    if not body:
+        return []
+    out = []
+    for line in _TRIAGE.findall(body):
+        head, _, reason = line.partition(" — ")
+        label = head.rpartition(":")[2].strip().lower()
+        if label not in TRIAGE_CLASSES or len(reason.split()) < 3:
+            out.append("`## Red triage` line needs `<test or file>: bug|stale|flaky — <why, 3+ words>`: "
+                       + line[:80])
+    return out
+
+
 def verification_problems(body: str) -> list:
     """`## Verification` must carry the green run itself: command, result and commit.
 
@@ -275,6 +308,7 @@ def check_delivery(delivery: Delivery, task: Card, story, project_root: Path,
                         + ", ".join(f"## {m}" for m in missing))
     problems += verification_problems(delivery.section("Verification"))
     problems += rulings_problems(delivery.section("Rulings"))
+    problems += triage_problems(delivery.section("Red triage"))
     problems += [f"Unrecognised line in ## Tests (expected `- <path>::<test> — covers <ID>`): {u}"
                  for u in delivery.unparsed]
     if not delivery.tests and not waive:

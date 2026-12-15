@@ -25,7 +25,7 @@ source of truth and the only place agents read/write project context.
 2. **`_shared` is not a skill** — helpers (`rup.py`, `discipline.py`,
    `context.py`, `consent.py`, `frontmatter.py`, `cards.py`, `roadmap.py`,
    `testcheck*.py`, `testaudit.py`, `mutation.py`, `auditclosure.py`, `router.py`,
-   `pentest.py`, `uikit.py`, `uicheck.py`, `devreview.py`, `ghcli.py`); it goes to the agent's skills root, not to the category.
+   `pentest.py`, `uikit.py`, `uicheck.py`, `devreview.py`, `ghcli.py`, `verifyprofile.py`, `contextaudit.py`); it goes to the agent's skills root, not to the category.
    Every `run.py` looks for it next to the skill and one level up (Hermes).
 3. **Skill protocol** — `run.py "<briefing>" [--input F] [--phase P]
    [--context-dir D]` prints the work packet; the agent writes one document with
@@ -52,7 +52,8 @@ source of truth and the only place agents read/write project context.
    `.context/tests/profile.json` in disposable copies of the project (ADR-0016),
    and `cp-ui --audit --visual` (and `--verify --visual`), which runs the single
    command declared as `visual_audit.command` in `.context/ui/profile.json`, opt-in
-   per call, with a timeout; it never starts or stops servers (ADR-0022). `cp-operation-devreview`
+   per call, with a timeout; it never starts or stops servers (ADR-0022). The verify profile (`.context/verify/profile.json`, `cp-environment --record-profile`) only records how the app
+   is started and exercised; `cp-review` prints those commands and checks the proof files, it never runs them (ADR-0029). `cp-operation-devreview`
    calls the GitHub CLI (`gh`) by subprocess, read-only: `_shared/ghcli.py` refuses any write (ADR-0023).
    Its tests use a fake `gh` (`DEVREVIEW_GH`); never point them at the real one.
 7. **Windows**: the skills force UTF-8 on stdout/stderr (`setup_console`).

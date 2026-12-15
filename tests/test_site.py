@@ -63,6 +63,20 @@ def test_every_skill_is_presented():
     assert lists["execution"] == skills - DOCUMENT_SKILLS
 
 
+def test_changelog_is_dated_newest_first_and_written_for_the_business():
+    """The changelog covers the project since its creation, in plain business language and without internal jargon."""
+    html = page()
+    block = html.split("const changelog = [")[1].split("] as const;")[0]
+    entries = re.findall(r'\["(\d{4}-\d{2}-\d{2})", "([^"]+)", "([^"]+)", "([^"]+)"\]', block)
+    assert len(entries) >= 6
+    dates = [e[0] for e in entries]
+    assert dates == sorted(dates, reverse=True) and dates[-1] == "2026-08-18"
+    assert 'id="changelog"' in html and 'href="#changelog"' in html
+    text = " ".join(" ".join(e[2:]) for e in entries).lower()
+    for jargon in ("adr-", "pull request", "commit", "refactor", "ci/cd", "tdd", "python", "mutation", *local_banned_terms()):
+        assert jargon not in text, jargon
+
+
 def test_the_install_commands_are_the_ones_of_the_readme():
     """ST-012/AC-1: what the page tells people to run is what the README says."""
     html, readme = page(), (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -85,6 +99,11 @@ def test_nothing_is_loaded_from_outside():
     for text in (page(), ROOT_ROUTE.read_text(encoding="utf-8")):
         for url in re.findall(r"https?://[^\"'\s)<>{}]+", text):
             assert any(host in url for host in ALLOWED_HOSTS) or url == "https://coreproduct.io/og.png", url
+
+
+def test_the_build_never_inlines_assets_as_data_uris():
+    """The hosting policy (font-src 'self') blocks data: fonts, so the build must emit files."""
+    assert "assetsInlineLimit: 0" in (LANDING / "vite.config.ts").read_text(encoding="utf-8")
 
 
 def test_page_metadata_for_search_and_sharing():

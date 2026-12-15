@@ -54,6 +54,17 @@ const evidence = [
 const execution = ["cp-context", "cp-discover", "cp-backlog", "cp-build", "cp-debug", "cp-review", "cp-operation-pentest", "cp-ui", "cp-writing", "cp-operation-devreview"];
 const rup = ["cp-orchestrator", "cp-environment", "cp-business-modeling", "cp-requirements", "cp-analysis-design", "cp-implementation", "cp-test", "cp-ccm", "cp-deployment"];
 
+const changelog = [
+  ["2026-12-14", "14 dez 2026", "Entregas com menos retrabalho", "As skills de construção, correção e revisão passaram a reaproveitar o que o projeto já tem antes de criar algo novo. Elas também registram os atalhos tomados e o que ficou de fora, então quem revisa vê o que foi deixado de lado. O conjunto agora também é testado no Windows."],
+  ["2026-12-11", "9 a 11 dez 2026", "Do Jira para o GitHub", "Os cards do backlog podem virar tarefas no GitHub, com a coluna do quadro no Projects, e voltar de lá. Também dá para importar um export do Jira, só com os cards em aberto se preferir: milhares de cards em segundos. O time acompanha o trabalho no GitHub, sem outra ferramenta."],
+  ["2026-12-10", "10 dez 2026", "Textos claros e conjunto sob controle", "Nova skill de escrita: descrições de card, relatórios de bug, resumos de entrega e comunicados com o ponto principal primeiro, responsável e prazo, e uma checagem de texto com cara de máquina. Cada skill passa por validação automática antes de entrar, e o conjunto chegou a 19 skills."],
+  ["2026-12-08", "3 a 8 dez 2026", "Avaliação de desenvolvedores pelos PRs", "A partir dos PRs abertos em uma organização do GitHub, a skill gera a avaliação de cada pessoa, mês a mês: qualidade, testes, revisão e segurança de operação. Cada avaliação vira devolutiva e plano de desenvolvimento. Cobre o ano inteiro e só lê o GitHub."],
+  ["2026-11-19", "19 nov 2026", "Segurança e interface entram no processo", "Nova auditoria de segurança do código, com 17 tipos de falha. Cada achado confirmado vira um bug no backlog, e a skill mede acertos e falsos alarmes. Outra skill escolhe o design system antes do código e confere acessibilidade e responsividade depois."],
+  ["2026-11-16", "16 nov 2026", "Aprovação só com prova", "Entrega sem evidência passa a ser recusada. A auditoria de testes fecha módulo a módulo: cada módulo recebe um veredicto, é dispensado com motivo ou aparece como nunca auditado."],
+  ["2026-11-04", "3 e 4 nov 2026", "Nova base: o processo RUP completo", "O conjunto foi refeito em torno do RUP: descoberta, requisitos, backlog, construção, correção e revisão. O agente que você já usa é o modelo, sem chave de API, e tudo fica registrado em .context/ só depois da sua autorização. Uma skill mede se os testes valem algo, e o orquestrador vira a porta de entrada: você pede em palavras simples. Licença MIT."],
+  ["2026-08-18", "ago a out 2026", "Origem", "O projeto nasceu em 18 de agosto de 2026 como uma fábrica de software baseada em agentes. Em setembro ganhou versão em inglês e, em outubro, passou a seguir o RUP."],
+] as const;
+
 const faq = [
   ["Precisa de API key ou chama algum modelo?", "Não. As skills são scripts Python que imprimem pacotes de trabalho e validam documentos. O agente que você já usa escreve, com a própria sessão e contexto."],
   ["O que ele escreve no meu projeto?", "Só a pasta .context/, e só depois da sua autorização. Documentos curados nunca são sobrescritos."],
@@ -75,6 +86,7 @@ function Index() {
           <nav className="hidden gap-8 text-sm text-muted-foreground md:flex">
             <a href="#como" className="hover:text-foreground">Como funciona</a>
             <a href="#skills" className="hover:text-foreground">Skills</a>
+            <a href="#changelog" className="hover:text-foreground">Changelog</a>
             <a href="#faq" className="hover:text-foreground">FAQ</a>
           </nav>
           <div className="flex items-center gap-3"><ThemeToggle /><a href="#instalar" className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Instalar</a></div>
@@ -185,6 +197,25 @@ function Index() {
                 </ul>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="changelog" className="border-y border-border bg-card/40">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <Eyebrow>Changelog</Eyebrow>
+            <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight">O que mudou desde a criação.</h2>
+            <div className="mt-12 space-y-10 border-l border-border pl-8">
+              {changelog.map(([iso, label, title, text], i) => (
+                <Reveal key={title} delay={i * 60}>
+                  <article className="relative">
+                    <span className="absolute -left-[2.45rem] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
+                    <time dateTime={iso} className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">{label}</time>
+                    <h3 className="mt-1 font-display text-xl font-semibold">{title}</h3>
+                    <p className="mt-2 max-w-3xl text-muted-foreground">{text}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -240,7 +240,8 @@ core-product-skills/
 ├── tools/validate.py         # Validator run in CI: names, links, secrets, banned terms
 ├── ROUTING.md                # Generated block that routes project work to cp-orchestrator (scripts/build_routing.py)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
-├── site/                     # Landing page (static, PT-BR and EN) and its AWS hosting (CloudFormation + deploy.sh)
+├── landing/                  # Landing page (TanStack Start, prerendered to static files)
+├── site/                     # What is published around it (deck, share image) and the AWS hosting (CloudFormation + deploy.sh)
 │   └── deck/                 # Presentation deck (HTML + PDF): flows, templates, bugs, Jira x GitHub, pilot plan
 └── skills/
     ├── README.md

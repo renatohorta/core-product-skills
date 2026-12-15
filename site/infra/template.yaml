@@ -20,6 +20,10 @@ Parameters:
     Type: String
     Default: ""
     Description: Optional Route 53 hosted zone of the domain. When set, the stack creates the A and AAAA alias records itself.
+  ScriptHashes:
+    Type: String
+    Default: ""
+    Description: "SHA-256 hashes ('sha256-...') of the inline scripts of the page, space separated. Filled in by deploy.sh."
 
 Conditions:
   HasDomain: !And
@@ -69,7 +73,7 @@ Resources:
         SecurityHeadersConfig:
           ContentSecurityPolicy:
             Override: true
-            ContentSecurityPolicy: "default-src 'none'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            ContentSecurityPolicy: !Sub "default-src 'none'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self' ${ScriptHashes}; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
           StrictTransportSecurity:
             Override: true
             AccessControlMaxAgeSec: 31536000

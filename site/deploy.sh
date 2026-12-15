@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes the landing page: creates/updates the CloudFormation stack, uploads site/ and invalidates the cache.
+# Publishes the landing page: builds landing/, creates/updates the CloudFormation stack, uploads the build + deck and invalidates the cache.
 #
 #   EXPECTED_ACCOUNT=<12-digit account id> AWS_PROFILE=<profile> bash site/deploy.sh
 #
@@ -26,20 +26,25 @@ if [[ "${ACCOUNT}" != "${EXPECTED_ACCOUNT}" ]]; then
   exit 1
 fi
 
+# Build the landing page (landing/) and assemble what is published: the build, the deck and the share image.
+BUILD="$(mktemp -d)"; trap 'rm -rf "${BUILD}"' EXIT
+(cd "${HERE}/../landing" && npm ci --no-audit --no-fund && npm run build)
+rsync -a "${HERE}/../landing/.output/public/" "${BUILD}/"
+rsync -a "${HERE}/deck" "${HERE}/og.png" "${BUILD}/"
+
+# The page has inline scripts (React hydration, theme). The CSP allows each one by its SHA-256 hash, never 'unsafe-inline'.
+SCRIPT_HASHES="$(python3 "${HERE}/tools/csp_hashes.py" "${BUILD}/index.html")"
+
 aws cloudformation deploy --region "${REGION}" --stack-name "${STACK}" \
   --template-file "${HERE}/infra/template.yaml" \
   --parameter-overrides "DomainName=${DOMAIN_NAME:-}" "CertificateArn=${CERTIFICATE_ARN:-}" \
   "AlternateDomainName=${ALT_DOMAIN_NAME:-}" "HostedZoneId=${HOSTED_ZONE_ID:-}" \
+  "ScriptHashes=${SCRIPT_HASHES}" \
   --no-fail-on-empty-changeset
 
 out() { aws cloudformation describe-stacks --region "${REGION}" --stack-name "${STACK}" \
   --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 BUCKET="$(out BucketName)"; DIST="$(out DistributionId)"; URL="$(out SiteUrl)"
-
-# Social previews need absolute URLs: write the real address into a copy, never into the repository.
-BUILD="$(mktemp -d)"; trap 'rm -rf "${BUILD}"' EXIT
-rsync -a --exclude infra --exclude tools --exclude deploy.sh --exclude README.md "${HERE}/" "${BUILD}/"
-sed -i.bak "s#content=\"og.png\"#content=\"${URL}/og.png\"#g" "${BUILD}/index.html" && rm -f "${BUILD}/index.html.bak"
 
 aws s3 sync "${BUILD}/" "s3://${BUCKET}/" --delete --exclude "*.html" --cache-control "public, max-age=86400"
 aws s3 sync "${BUILD}/" "s3://${BUCKET}/" --exclude "*" --include "*.html" --cache-control "no-cache"

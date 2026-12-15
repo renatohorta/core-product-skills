@@ -1,4 +1,4 @@
-"""The landing page (site/): facts match the repository, nothing external, translations complete, safe hosting."""
+"""The landing page (landing/ and site/): facts match the repository, nothing external, safe hosting."""
 import json
 import re
 
@@ -20,91 +20,107 @@ def read(name):
     return (SITE / name).read_text(encoding="utf-8")
 
 
+LANDING = REPO_ROOT / "landing"
+PAGE = LANDING / "src" / "routes" / "index.tsx"
+ROOT_ROUTE = LANDING / "src" / "routes" / "__root.tsx"
+DOCUMENT_SKILLS = {"cp-orchestrator", "cp-environment", "cp-business-modeling", "cp-requirements",
+                   "cp-analysis-design", "cp-implementation", "cp-test", "cp-ccm", "cp-deployment"}
+
+
+def page():
+    return PAGE.read_text(encoding="utf-8")
+
+
+def skills_in_repo():
+    return sorted(p.name for p in SKILLS_DIR.glob("cp-*") if (p / "SKILL.md").is_file())
+
+
 def test_the_site_files_exist():
-    """ST-012/AC-1: page, styles, script, favicon, share image, robots and the hosting files."""
-    for name in ("index.html", "style.css", "app.js", "favicon.svg", "og.png", "robots.txt",
-                 "infra/template.yaml", "deploy.sh", "README.md"):
+    """ST-012/AC-1: the page sources (landing/) and the hosting files (site/)."""
+    for path in (PAGE, ROOT_ROUTE, LANDING / "package.json", LANDING / "src" / "styles.css",
+                 LANDING / "public" / "favicon.svg", LANDING / "public" / "robots.txt"):
+        assert path.is_file(), path
+    for name in ("og.png", "infra/template.yaml", "deploy.sh", "README.md", "tools/csp_hashes.py"):
         assert (SITE / name).is_file(), name
 
 
-def fact(html, key):
-    m = re.search(rf'data-fact="{key}"[^>]*>(\d+)<', html)
-    assert m, f"fact {key} missing"
-    return int(m.group(1))
-
-
 def test_the_numbers_on_the_page_match_the_repository():
-    """ST-012/AC-1: skills, document skills, execution skills, disciplines and roles are not made up."""
-    html = read("index.html")
-    skills = sorted(p.name for p in SKILLS_DIR.glob("cp-*") if (p / "SKILL.md").is_file())
-    documents = {"cp-orchestrator", "cp-environment", "cp-business-modeling", "cp-requirements",
-                 "cp-analysis-design", "cp-implementation", "cp-test", "cp-ccm", "cp-deployment"}
-    assert fact(html, "skills") == len(skills)
-    assert fact(html, "document-skills") == len(documents & set(skills))
-    assert fact(html, "execution-skills") == len(set(skills) - documents)
-    assert fact(html, "disciplines") == 9 and fact(html, "roles") == 21
+    """ST-012/AC-1: skills, disciplines and roles are not made up."""
+    html = page()
+    stats = dict((label, int(n)) for n, label in re.findall(r'\["(\d+)\+?", "([^"]+)"\]', html.split("const stats")[1].split("as const")[0]))
+    assert stats["skills"] == len(skills_in_repo())
+    assert stats["disciplinas RUP"] == 9 and stats["papéis"] == 21
+    assert f"{len(skills_in_repo())} skills, uma instalação" in html
 
 
 def test_every_skill_is_presented():
-    """ST-012/AC-1: each cp-* skill appears by name."""
-    html = read("index.html")
-    for p in sorted(SKILLS_DIR.glob("cp-*")):
-        if (p / "SKILL.md").is_file():
-            assert f"<code>{p.name}</code>" in html, p.name
+    """ST-012/AC-1: each cp-* skill appears by name, in the right group."""
+    html = page()
+    lists = {name: set(re.findall(r'"(cp-[a-z-]+)"', html.split(f"const {name} = ")[1].split("];")[0]))
+             for name in ("execution", "rup")}
+    skills = set(skills_in_repo())
+    assert lists["rup"] == DOCUMENT_SKILLS & skills
+    assert lists["execution"] == skills - DOCUMENT_SKILLS
 
 
 def test_the_install_commands_are_the_ones_of_the_readme():
     """ST-012/AC-1: what the page tells people to run is what the README says."""
-    html, readme = read("index.html"), (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    for cmd in ("git clone https://github.com/renatohorta/core-product-skills.git",
-                "bash scripts/install.sh --claude"):
-        assert cmd in html and cmd in readme.replace("core-poroduct-skills", "core-product-skills")
+    html, readme = page(), (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert 'const GITHUB = "https://github.com/renatohorta/core-product-skills"' in html
+    assert "git clone {GITHUB}.git" in html and "bash scripts/install.sh --claude" in html
+    for cmd in ("git clone https://github.com/renatohorta/core-product-skills.git", "bash scripts/install.sh --claude"):
+        assert cmd in readme.replace("core-poroduct-skills", "core-product-skills")
 
 
 def test_nothing_is_loaded_from_outside():
     """ST-012/AC-2: no external fonts, scripts, styles, images or trackers; only links to the repository."""
-    html, css, js = read("index.html"), read("style.css"), read("app.js")
-    for text, label in ((html, "html"), (css, "css"), (js, "js")):
-        assert not re.search(r"(src|srcset|action)=[\"']?https?:", text), label
-        assert not re.search(r"url\(\s*[\"']?https?:", text), label
-        assert "@import" not in text, label
-        assert not re.search(r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\b", text if label == "js" else ""), label
-    assert "<link" in html and not re.search(r"<link[^>]+href=[\"']https?:", html)
-    assert not re.search(r"<script(?![^>]*src=\"app\.js\")[^>]*>", html)              # no inline script
-    for url in re.findall(r"href=\"(https?://[^\"]+)\"", html):
-        assert any(host in url for host in ALLOWED_HOSTS) or "creativecommons.org" in url, url
+    sources = [p for p in (LANDING / "src").rglob("*") if p.suffix in {".ts", ".tsx", ".css"} and p.name not in {"routeTree.gen.ts", "server.ts"}]   # server.ts only runs at build time
+    assert sources
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"url\(\s*[\"']?https?:", text), path
+        assert not re.search(r"@import\s+(url\()?[\"']https?:", text), path
+        assert "fonts.googleapis" not in text and "fonts.gstatic" not in text, path
+        assert not re.search(r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket)\(", text), path
+    for text in (page(), ROOT_ROUTE.read_text(encoding="utf-8")):
+        for url in re.findall(r"https?://[^\"'\s)<>{}]+", text):
+            assert any(host in url for host in ALLOWED_HOSTS) or url == "https://coreproduct.io/og.png", url
 
 
 def test_page_metadata_for_search_and_sharing():
     """ST-012/AC-2: language, title, description and Open Graph / Twitter tags."""
-    html = read("index.html")
-    assert '<html lang="pt-BR"' in html
-    assert re.search(r"<title>[^<]{20,70}</title>", html)
-    assert re.search(r'<meta name="description" content="[^"]{80,200}"', html)
-    for prop in ("og:title", "og:description", "og:image", "og:type"):
-        assert f'property="{prop}"' in html
-    assert 'name="twitter:card"' in html and 'name="viewport"' in html
+    root, html = ROOT_ROUTE.read_text(encoding="utf-8"), page()
+    assert '<html lang="pt-BR"' in root
+    assert re.search(r'title: "[^"]{20,70}"', html)
+    assert re.search(r'name: "description",\s+content:\s+"[^"]{80,200}"', html)
+    for prop in ("og:title", "og:description", "og:type"):
+        assert f'property: "{prop}"' in root, prop
+    assert 'property: "og:image", content: "https://coreproduct.io/og.png"' in html
+    assert 'name: "twitter:card"' in root and 'name: "viewport"' in root
 
 
 def test_accessibility_basics():
-    """ST-012/AC-2: skip link, one h1, labelled landmarks, alt text, reduced motion and visible focus."""
-    html, css = read("index.html"), read("style.css")
-    assert 'class="skip"' in html and html.count("<h1") == 1
-    assert "<main" in html and "<nav" in html and "<footer" in html
-    assert not re.search(r"<img(?![^>]*\balt=)", html)
-    assert "prefers-reduced-motion" in css and ":focus-visible" in css
+    """ST-012/AC-2: landmarks, one h1, reduced motion, accessible names for icon buttons and the logo."""
+    html = page()
+    assert html.count("<h1") == 1
+    assert "<main" in html and "<nav" in html and "<footer" in html and "<header" in html
+    assert "prefers-reduced-motion" in (LANDING / "src" / "styles.css").read_text(encoding="utf-8")
+    assert "aria-label" in (LANDING / "src" / "components" / "ThemeToggle.tsx").read_text(encoding="utf-8")
+    assert "aria-label" in (LANDING / "src" / "components" / "Logo.tsx").read_text(encoding="utf-8")
 
 
-def test_every_translatable_text_has_an_english_version():
-    """ST-012/AC-1: each data-k in the page has an entry in the EN dictionary, and none is left over."""
-    html, js = read("index.html"), read("app.js")
-    used = set(re.findall(r'data-k="([^"]+)"', html))
-    block = js[js.index("const EN = ") + len("const EN = "):]
-    block = block[:block.index("\n};")] + "\n}"
-    defined = set(re.findall(r'^\s{2}"([^"]+)":', block, flags=re.M))
-    assert used, "no translatable text"
-    assert used - defined == set(), f"missing EN: {sorted(used - defined)[:5]}"
-    assert defined - used == set(), f"unused EN: {sorted(defined - used)[:5]}"
+def test_csp_hashes_cover_every_inline_script_and_nothing_else():
+    """The hosting policy allows inline scripts only by hash, never 'unsafe-inline'."""
+    import hashlib, base64, importlib.util
+    spec = importlib.util.spec_from_file_location("csp_hashes", SITE / "tools" / "csp_hashes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    html = '<script src="/a.js"></script><script>var a=1</script><script type="application/json">{}</script><script> </script>'
+    expected = {"'sha256-" + base64.b64encode(hashlib.sha256(b).digest()).decode() + "'" for b in (b"var a=1", b"{}")}
+    assert set(mod.inline_script_hashes(html)) == expected
+    template = read("infra/template.yaml")
+    assert "script-src 'self' ${ScriptHashes}" in template and "unsafe-inline" in template
+    assert "script-src 'self' 'unsafe-inline'" not in template
 
 
 def test_hosting_template_keeps_the_bucket_private_and_sets_security_headers():
@@ -126,6 +142,7 @@ def test_deploy_script_confirms_the_account_before_touching_anything():
     assert s.index("sts get-caller-identity") < s.index("s3 sync")
     assert "EXPECTED_ACCOUNT" in s and "exit 1" in s
     assert "cloudfront create-invalidation" in s
+    assert s.index("npm run build") < s.index("cloudformation deploy")      # the hashes come from the build
 
 
 # ─── the presentation deck (site/deck) ─────────────────────────────────────

@@ -12,6 +12,7 @@ export const Route = createFileRoute("/")({
         content:
           "A Core Product oferece à comunidade o Core Product Skills: o RUP dentro do agente de código que você já usa. Open source, MIT.",
       },
+      { property: "og:image", content: "https://coreproduct.io/og.png" },
     ],
   }),
   component: Index,

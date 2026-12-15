@@ -8,7 +8,7 @@ import { nitro } from "nitro/vite";
 export default defineConfig({
   plugins: [
     tsConfigPaths(),
-    tanstackStart({ server: { entry: "server" } }),
+    tanstackStart({ server: { entry: "server" }, prerender: { enabled: true } }),
     viteReact(),
     tailwindcss(),
     nitro(),

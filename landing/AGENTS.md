@@ -1,0 +1,1 @@
+- Keep the brand's sequential bar animation shared between Logo hover/focus and LogoLoading in src/components/Logo.tsx and src/styles.css so loading and branding stay consistent; respect reduced motion.

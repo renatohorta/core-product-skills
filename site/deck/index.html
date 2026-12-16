@@ -14,7 +14,7 @@
   <div class="logo"><svg viewBox="0 0 32 32" width="40" height="40"><rect width="32" height="32" rx="8" fill="#34d399"/><path d="M9 11l5 5-5 5M17 21h7" fill="none" stroke="#04130d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Core Product Skills</div>
   <p class="kick">Apresentação · dezembro de 2026</p>
   <h1>Do pedido à entrega revisada,<br>com o seu agente de código.</h1>
-  <p style="max-width:900px;font-size:26px">O ciclo de vida de software inteiro, conduzido por skills: descoberta, requisitos, quadro, construção com testes que valem, revisão, bugs. E o quadro vivendo no GitHub, no lugar do Jira.</p>
+  <p style="max-width:900px;font-size:26px">O ciclo de vida de software inteiro, conduzido por skills: descoberta, requisitos, quadro, construção com testes que valem, revisão, bugs, lançamento e medição. E o quadro vivendo no GitHub, no lugar do Jira.</p>
   <p class="note" style="position:absolute;bottom:40px">Renato Sacramento Horta · github.com/renatohorta/core-product-skills · MIT</p>
 </section>
 
@@ -69,7 +69,7 @@
 <span class="c">  ... o agente escreve o teste, vê falhar, implementa, vê passar ...</span>
 <span class="c">$ cp-build --finish TK-012 --delivery entrega.md</span>
 <span class="r">Delivery rejected:</span> tests/test_login.py::test_ok: no red evidence</pre>
-  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 21 skills, mais de 1.050 testes automatizados. Nada sai da máquina.</p>
+  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 21 skills, mais de 1.050 testes automatizados. Nada sai da máquina, exceto a leitura de dados que o dono aprova (Google Sheets, Metabase), somente leitura.</p>
 </section>
 
 <!-- 6 -->
@@ -83,12 +83,19 @@
     <div class="step"><b>build</b><span>TDD com evidência</span></div>
     <div class="step"><b>review</b><span>Spec + qualidade</span></div>
     <div class="step"><b>entrega</b><span>Release, notas, plano</span></div>
+    <div class="step"><b>lançar · medir</b><span>Plano, campanha, análise</span></div>
   </div>
   <div class="cols c4">
     <div class="card"><h3>cp-debug</h3><p>Bug com causa raiz e teste de regressão</p></div>
     <div class="card"><h3>cp-test --audit</h3><p>Os testes pegam bugs? Mutação e fechamento</p></div>
     <div class="card"><h3>cp-operation-pentest</h3><p>Segurança do próprio código, 1 bug por achado</p></div>
     <div class="card"><h3>cp-ui</h3><p>Design system escolhido por pessoa e auditoria de UI</p></div>
+  </div>
+  <div class="cols c4" style="margin-top:14px">
+    <div class="card"><h3>cp-product-marketing</h3><p>Lançamento e campanhas; o trabalho dentro do produto vira cartões</p></div>
+    <div class="card"><h3>cp-analytics</h3><p>O teste ganhou? Por que a métrica mudou? Lê Sheets e Metabase</p></div>
+    <div class="card"><h3>cp-discover --triage</h3><p>Pedido que acabou de chegar: classifica, pontua, escolhe o caminho</p></div>
+    <div class="card"><h3>cp-context --audit</h3><p>Audita o que os agentes leem: CLAUDE.md, AGENTS.md e skills</p></div>
   </div>
   <p class="note" style="margin-top:14px">"quero login com Google" · "o checkout quebrou" · "revisa o TK-012" · "e agora?"</p>
 </section>
@@ -131,13 +138,16 @@
 <section class="slide">
   <p class="kick">Fluxo 3 · Nova demanda</p>
   <h2>Grande ou pequena, o caminho é curto e deixa rastro.</h2>
-  <div class="cols c2" style="margin-top:18px">
+  <div class="cols c3" style="margin-top:18px">
     <div class="card"><h3>Feature ou épico novo</h3>
       <p>"quero exportar relatórios em PDF"</p>
       <ul style="font-size:18px"><li><code>cp-discover</code> (conversa, 1 pergunta por vez)</li><li><code>cp-requirements</code> (delta de requisitos)</li><li><code>cp-backlog --derive</code> e confirmação dos cartões</li><li><code>cp-build</code> por tarefa, <code>cp-review</code> por entrega</li></ul></div>
     <div class="card"><h3>Mudança pequena e clara</h3>
       <p>"troca o texto do botão de pagar"</p>
       <ul style="font-size:18px"><li><code>cp-backlog --new task</code> sob a história existente</li><li><code>cp-build</code> com teste vermelho primeiro</li><li><code>cp-review</code></li><li>Sem discovery</li></ul></div>
+    <div class="card"><h3>Pedido que acabou de chegar</h3>
+      <p>"dá pra puxar rapidinho o churn?"</p>
+      <ul style="font-size:18px"><li><code>cp-discover --triage</code>: classe, 5 perguntas, prioridade</li><li>Sem decisão por trás: vira exploração e volta com perguntas</li><li>Fila: <code>--triage-queue</code></li></ul></div>
   </div>
   <p style="margin-top:20px"><b>Quem decide:</b> Produto confirma a descoberta e os cartões gerados; Desenvolvimento só constrói o que foi confirmado.</p>
   <p class="note">O orquestrador (<code>cp-orchestrator --route</code>) lê o estado do projeto e sugere o próximo passo quando você pergunta "e agora?".</p>
@@ -158,6 +168,24 @@
     <div class="card"><h3>De onde vêm os bugs</h3><p>Usuário, suporte, produção, <b>auditoria de segurança</b> (1 BUG por achado), <b>auditoria de UI</b> e lacunas de teste.</p></div>
     <div class="card"><h3>O que o portão exige</h3><p>Sem causa raiz com evidência, a entrega do bug é recusada. Bug de UI fecha com nova auditoria (<code>--verify</code>).</p></div>
     <div class="card"><h3>O que o time vê</h3><p>Quadro com bugs por coluna, histórico de cada movimento e a causa registrada no próprio cartão.</p></div>
+  </div>
+</section>
+
+<!-- fluxo 5 -->
+<section class="slide">
+  <p class="kick">Fluxo 5 · Lançar e medir</p>
+  <h2>Do lançamento ao insight, e de volta à descoberta.</h2>
+  <div class="flow" style="margin:22px 0;font-size:14px">
+    <div class="step"><b>1 · Plano</b><span><code>cp-product-marketing</code> em modo lançamento ou campanha: posicionamento, público, mensagens, métricas com meta e data</span></div>
+    <div class="step"><b>2 · Cartões</b><span><code>--cards</code>: aviso, tour, banner e changelog dentro do produto viram histórias no quadro</span></div>
+    <div class="step"><b>3 · Construir</b><span><code>cp-build</code> e <code>cp-review</code>, como qualquer cartão</span></div>
+    <div class="step"><b>4 · Medir</b><span><code>cp-analytics</code>: tamanho e leitura do teste, por que a métrica mudou (mix × taxa), funil</span></div>
+    <div class="step"><b>5 · Aprender</b><span>O insight vira pedido (<code>--triage</code>) ou uma nova descoberta</span></div>
+  </div>
+  <div class="cols c3">
+    <div class="card"><h3>Nada é enviado</h3><p>Texto de e-mail e de anúncio fica no documento para uma pessoa publicar. Não há integração com canais de marketing.</p></div>
+    <div class="card"><h3>Dados com recibo</h3><p>Lê Google Sheets e Metabase, só leitura, depois que o dono aprova a fonte. A chave fica numa variável de ambiente. Cada número traz fonte, hora, linhas e hash.</p></div>
+    <div class="card"><h3>Meta tem número</h3><p>Métrica sem número e item de produto sem critérios são recusados na gravação. A skill não aceita "melhorar a ativação".</p></div>
   </div>
 </section>
 
@@ -328,7 +356,7 @@ tests/test_checkout.py::test_bug_007</pre>
     <div class="card"><h3>Testes que valem</h3><p>Auditoria por mutação: o teste nota uma linha errada? 96% de cobertura pegou 76% dos mutantes.</p></div>
     <div class="card"><h3>Fechamento</h3><p>Nenhum módulo sem veredito: auditado, dispensado com motivo, bloqueado ou nunca auditado.</p></div>
   </div>
-  <p style="margin-top:26px">Também: <code>cp-review --package</code> entrega ao revisor um arquivo com cartão, entrega e evidências, em vez da sessão do agente.</p>
+  <p style="margin-top:26px">Também: <code>cp-review --package</code> entrega ao revisor um arquivo com cartão, entrega e evidências, em vez da sessão do agente. Novo: a revisão pode exigir <b>prova do app rodando</b> (print, vídeo ou log em <code>## Runtime</code>), e teste editado só passa com <b>triagem</b> (bug, teste obsoleto ou instável): afrouxar uma asserção só para passar é devolvido.</p>
 </section>
 
 <!-- 17 -->
@@ -385,7 +413,7 @@ cp-backlog --github sync --repo org/app \
   <h2>Um piloto de duas a quatro semanas, com critérios claros.</h2>
   <table style="margin-top:14px">
     <tr><th style="width:16%">Quando</th><th>O que acontece</th><th style="width:34%">Resultado</th></tr>
-    <tr><td><b>Semana 0</b></td><td>Instalar as skills; escolher 1 squad e 1 a 2 repositórios; criar o Project; combinar convenção de labels e IDs</td><td>Ambiente pronto, <code>.context/</code> autorizado</td></tr>
+    <tr><td><b>Semana 0</b></td><td>Instalar as skills (plugin do Claude Code em duas linhas, ou o script); escolher 1 squad e 1 a 2 repositórios; criar o Project; combinar convenção de labels e IDs</td><td>Ambiente pronto, <code>.context/</code> autorizado</td></tr>
     <tr><td><b>Semanas 1–2</b></td><td>Novas demandas e bugs do squad nascem no fluxo (discovery → cartões → build → review); Jira só de leitura nesses itens</td><td>20+ cartões e 5+ bugs com causa raiz</td></tr>
     <tr><td><b>Semana 3</b></td><td>Auditoria de testes por mutação e, se desejado, de segurança nos repositórios do piloto</td><td>Linha de base e lacunas viram cartões</td></tr>
     <tr><td><b>Semana 4</b></td><td>Retrospectiva e decisão: ampliar, ajustar ou parar</td><td>Go / no-go com números</td></tr>
@@ -398,7 +426,7 @@ cp-backlog --github sync --repo org/app \
   <p class="kick">Qualidade</p>
   <h2>As skills também são medidas, não só testadas.</h2>
   <div class="cols c3" style="margin-top:14px">
-    <div class="card"><h3>Validação no CI</h3><p>Nome igual à pasta, links, segredos e lista local de termos proibidos. Nada da empresa vai para um repositório público.</p></div>
+    <div class="card"><h3>Validação no CI</h3><p>Nome igual à pasta, links, flags citados que existem no script, seção de armadilhas em toda skill, segredos e lista local de termos proibidos. Nada da empresa vai para um repositório público.</p></div>
     <div class="card"><h3>Disparo da skill</h3><p>80 pedidos em linguagem comum: o agente escolhe a skill certa em 71 de 72 (modelo pequeno) e não escolhe nenhuma em 8 de 8 perguntas fora do escopo.</p></div>
     <div class="card"><h3>Com e sem a skill</h3><p>Na auditoria de segurança, o mesmo agente com e sem a skill, contra um gabarito com falhas plantadas e iscas. Mede acerto e falso positivo. Na entrega do <code>cp-build</code>, o <code>--finish</code> real julga: 8 de 8 aceitas com a skill contra 1 de 8 sem (piloto, um modelo).</p></div>
   </div>
@@ -458,13 +486,15 @@ cp-debug --diagnose BUG-001</pre>
 │  └─ 7-done/ST-004.md
 ├─ roadmap/R1-I2.md
 ├─ reviews/TK-012.md
+├─ analytics/  fontes, dados, estudos
+├─ inbox/requests/  pedidos triados
 └─ tracking/
    ├─ decisions.md  ADRs
    └─ rup-log.md    log</pre>
     <div style="font-size:16px">
-      <p style="font-size:16px;margin:2px 0"><b>Execução (10):</b> <code>cp-context</code> <code>cp-discover</code> <code>cp-backlog</code> <code>cp-build</code> <code>cp-debug</code> <code>cp-review</code> <code>cp-operation-pentest</code> <code>cp-ui</code> <code>cp-operation-devreview</code> <code>cp-writing</code></p>
+      <p style="font-size:16px;margin:2px 0"><b>Execução (12):</b> <code>cp-context</code> <code>cp-discover</code> <code>cp-backlog</code> <code>cp-build</code> <code>cp-debug</code> <code>cp-review</code> <code>cp-operation-pentest</code> <code>cp-ui</code> <code>cp-operation-devreview</code> <code>cp-writing</code> <code>cp-analytics</code> <code>cp-product-marketing</code></p>
       <p style="font-size:16px;margin:8px 0"><b>Documentos RUP (9):</b> <code>cp-orchestrator</code> <code>cp-environment</code> <code>cp-business-modeling</code> <code>cp-requirements</code> <code>cp-analysis-design</code> <code>cp-implementation</code> <code>cp-test</code> <code>cp-ccm</code> <code>cp-deployment</code></p>
-      <p style="font-size:16px;margin:8px 0">Instalação: <code>bash scripts/install.sh --claude</code> (Claude Code), <code>--hermes</code>, ou Kiro apontando <code>CLAUDE_SKILLS_DIR</code>.</p>
+      <p style="font-size:16px;margin:8px 0">Instalação: plugin do Claude Code (<code>/plugin marketplace add renatohorta/core-product-skills</code>), ou <code>bash scripts/install.sh --claude</code>, <code>--hermes</code>, ou Kiro apontando <code>CLAUDE_SKILLS_DIR</code>.</p>
     </div>
   </div>
 </section>
@@ -474,8 +504,8 @@ cp-debug --diagnose BUG-001</pre>
   <p class="kick">Apêndice · Perguntas frequentes</p>
   <h2>Segurança, custo e compatibilidade.</h2>
   <div class="cols c2" style="margin-top:14px">
-    <div class="card"><h3>Dados saem da máquina?</h3><p>Não. As skills são scripts locais e não chamam modelo nem serviço externo. Quem lê o código é o agente que a sua organização já usa e aprovou.</p></div>
-    <div class="card"><h3>Precisa de chave de API?</h3><p>Não. Custo extra de licença: zero. O custo é o do agente que já se usa.</p></div>
+    <div class="card"><h3>Dados saem da máquina?</h3><p>Não, por padrão. As skills são scripts locais e não chamam modelo. Quem lê o código é o agente que a sua organização já usa e aprovou. A exceção é a leitura de Google Sheets e Metabase pelo <code>cp-analytics</code>: só leitura, só de fontes que o dono aprovou, com a chave em variável de ambiente. Nada é enviado nem publicado.</p></div>
+    <div class="card"><h3>Precisa de chave de API?</h3><p>Não para rodar as skills. Custo extra de licença: zero. Só a leitura do Metabase usa a chave dele, que fica no seu ambiente.</p></div>
     <div class="card"><h3>O que é escrito no projeto?</h3><p>Só <code>.context/</code>, após autorização. As skills não rodam git nem os testes do projeto (a mutação roda em cópias descartáveis).</p></div>
     <div class="card"><h3>Dados pessoais e avaliação de pessoas?</h3><p>Relatórios ficam locais, sem ranking por padrão, com contestação registrada. O uso é feedback, nunca critério único de decisão de pessoal.</p></div>
   </div>

@@ -224,11 +224,22 @@ function Index() {
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 className="font-display text-4xl font-semibold tracking-tight">Instale em um minuto.</h2>
-              <p className="mt-4 opacity-80">Precisa de Python 3.10+, git e bash. Abra uma nova sessão e digite <code className="font-mono">/cp-</code> para ver as skills. Depois é só pedir em palavras simples.</p>
+              <p className="mt-4 opacity-80">Precisa de Python 3.10+ e git. No Claude Code, são duas linhas e o plugin traz as 20 skills e um revisor independente. Em outro agente, clone o repositório e rode o script. Depois abra uma nova sessão e digite <code className="font-mono">/cp-</code> para ver as skills, ou peça em palavras simples.</p>
             </div>
-            <pre className="overflow-x-auto rounded-xl bg-background p-6 font-mono text-sm leading-relaxed text-foreground">
+            <div className="grid gap-4">
+              <div>
+                <p className="mb-2 font-mono text-xs uppercase tracking-[0.15em] opacity-80">Claude Code (plugin)</p>
+                <pre className="overflow-x-auto rounded-xl bg-background p-6 font-mono text-sm leading-relaxed text-foreground">
+/plugin marketplace add renatohorta/core-product-skills{"\n"}/plugin install core-product-skills@core-product
+                </pre>
+              </div>
+              <div>
+                <p className="mb-2 font-mono text-xs uppercase tracking-[0.15em] opacity-80">Kiro, Hermes ou Claude Code (clone)</p>
+                <pre className="overflow-x-auto rounded-xl bg-background p-6 font-mono text-sm leading-relaxed text-foreground">
 git clone {GITHUB}.git{"\n"}cd core-product-skills{"\n"}bash scripts/install.sh --claude
-            </pre>
+                </pre>
+              </div>
+            </div>
           </div>
         </section>
 

@@ -86,6 +86,17 @@ def test_the_install_commands_are_the_ones_of_the_readme():
         assert cmd in readme.replace("core-poroduct-skills", "core-product-skills")
 
 
+def test_the_plugin_install_lines_are_the_ones_of_the_readme():
+    """The two-line plugin install shown on the page is what the README says, and the marketplace names match."""
+    html, readme = page(), (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    market = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    plugin = json.loads((REPO_ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    add = "/plugin marketplace add renatohorta/core-product-skills"
+    install = f"/plugin install {plugin['name']}@{market['name']}"
+    for cmd in (add, install):
+        assert cmd in html and cmd in readme, cmd
+
+
 def test_nothing_is_loaded_from_outside():
     """ST-012/AC-2: no external fonts, scripts, styles, images or trackers; only links to the repository."""
     sources = [p for p in (LANDING / "src").rglob("*") if p.suffix in {".ts", ".tsx", ".css"} and p.name not in {"routeTree.gen.ts", "server.ts"}]   # server.ts only runs at build time

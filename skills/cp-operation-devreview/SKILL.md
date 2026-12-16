@@ -52,3 +52,11 @@ no cache yet. The skill never writes to GitHub: it refuses anything but reads.
 `references/rubrica.md` — the six dimensions, weights and 1–5 anchors. `references/prompt-revisor.md`
 and `references/prompt-verificador.md` — the two reading passes. `references/sinais-pos-merge.md` — how
 revert, rushed fix and "bug apontado" are detected, and their limits.
+
+## Common traps
+
+- Using the reports as a ranking or as the only input to promotion, dismissal or pay. They are for feedback and process, and `--ranking` is opt-in.
+- Judging an author with fewer than 5 merged PRs, which is reported as "amostra insuficiente", or counting a bot as a developer.
+- Recording a `critico` or `alto` finding without checking it with `references/prompt-verificador.md` and setting `verificacao`. Unverified serious findings are the ones that damage trust.
+- Running `--collect` on a large org without `--dry-run` first. It only counts and writes nothing, so run it before pulling thousands of PRs.
+- Pasting an individual report into chat or sending it anywhere without the user's explicit OK. Show the organization summary and the list of files.

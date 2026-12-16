@@ -36,3 +36,11 @@ runs your tests or git.
 - `--context-dir D` — another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).
 
 Exit codes: 0 ok · 1 usage/invalid document · 4 not writable · 5 not authorized.
+
+## Common traps
+
+- Fixing the symptom where it shows up. Diagnose first, record `## Root cause` with an `Evidence:` line (log line, failing input or component boundary) and only then edit.
+- Writing a regression test that never fails, or one that does not name the bug (`BUG-001`) in its name or a comment above it. `cp-build --finish` requires a test that references the bug ID.
+- Patching each caller of a shared function separately. Grep every caller, fix the cause once in the shared code, and keep the validation and error handling of the code you move.
+- Running `--diagnose` on a card that is already past `3-doing`, or re-running it and expecting history to stay: it replaces the root cause and logs `root cause updated`.
+- Opening a bug without `## Symptom` and `## Reproduction`: the document is invalid and exits 1.

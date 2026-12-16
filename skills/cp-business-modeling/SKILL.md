@@ -71,3 +71,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Writing system features (screens, endpoints, tables) into `## Business Use-Case Model` or `## Business Entities`. This discipline describes the organization and its processes, and the system comes later in `cp-requirements`.
+- Missing one `## <Artifact>` heading such as `## Business Glossary` or `## Business Rules`: `--record` exits 1, lists the missing ones and writes nothing.
+- Naming business actors and workers differently in each section. The Business Glossary is the single source, and later disciplines reuse its names.
+- Recording a document for only one of the two roles: each run regenerates `.context/docs/<NN-phase>/cp-business-modeling.md`, so the document must hold both the analyst's and the designer's sections.
+- Treating the briefing as the Business Vision Document. The briefing is input, and the artifact is the section you write.

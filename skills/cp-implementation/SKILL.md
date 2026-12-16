@@ -71,3 +71,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Missing a heading such as `## Integration Build Plan` or `## Test Stubs & Testability Elements`: `--record` exits 1 and nothing is written.
+- Listing Implementation Elements with file or component names that do not exist in the design. Reuse the subsystem and interface names from `cp-analysis-design`, so the build plan traces to them.
+- Writing an Integration Build Plan as one big-bang step. Order the builds by subsystem and say what each one verifies.
+- Treating this document as the code delivery: the code and its tests go through `cp-backlog` cards and `cp-build`, and this skill only records the plan and structure.
+- Recording one role only: each run regenerates `.context/docs/<NN-phase>/cp-implementation.md`, so include both the integrator's and the implementer's sections.

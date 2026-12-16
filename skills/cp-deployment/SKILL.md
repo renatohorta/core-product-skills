@@ -71,3 +71,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Writing release notes or a Deployment Plan from the briefing alone. Use the version, features and known issues already in the earlier artifacts and say where something is unknown.
+- Leaving out a heading such as `## Installation Material` or `## Training Material`: `--record` exits 1 and writes nothing. Use "not applicable, because ..." under the heading.
+- Describing rollout steps (commands, order, rollback) that nobody ran or checked. The skill does not deploy anything, so mark untested steps as untested.
+- Recording only the user documentation: each run regenerates `.context/docs/<NN-phase>/cp-deployment.md` with both the manager's and the writer's sections.
+- Recording before the user authorized `.context/`: exit 5. Do not bypass it by writing into `.context/docs` yourself.

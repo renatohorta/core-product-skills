@@ -51,3 +51,11 @@ see `cp-context`). The skill never runs your tests or git. What you could not ve
 - `--context-dir D` — another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).
 
 Exit codes: 0 ok · 1 usage/invalid document · 4 not writable · 5 not authorized.
+
+## Common traps
+
+- Approving when the spec is `gap` or the quality verdict is `changes`: `approved` requires spec `pass` and quality `approved`.
+- Writing `pass` in `## Runtime` without `- Evidence: <file>` lines whose files exist and have content (paths are relative to the project root). The record is rejected, and `fail` forces `changes requested`.
+- Skipping `## Runtime` when the verify profile says `required: true`: the approval is refused. Start the app yourself, since the skill never starts a server.
+- Reviewing only the diff. Read callers and shared helpers too, because a rename can break a file nobody edited.
+- Writing a silent pass for something you could not check: use `- Cannot verify:`. Record a finding the builder rejected with `--reject`, so the next reviewer does not raise it again.

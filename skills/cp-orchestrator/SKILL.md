@@ -156,3 +156,11 @@ excerpt) and is regenerated per run (history in git). Curated docs
 
 Lifecycle, phases, milestones and the artifact matrix: `references/lifecycle.md`.
 Sizing techniques and the UCP formulas: `references/sizing-estimation.md`.
+
+## Common traps
+
+- Answering the user with "call cp-xxx". Run `--route`, follow the packet and chain the skills yourself. Stop only at the gates: authorization, the discovery conversation, card confirmation, a real ambiguity and anything destructive.
+- Recording a discipline's document with the orchestrator's `run.py`. Each discipline is recorded with its own skill's `run.py`.
+- Computing Use Case Points yourself. Fill `--sizing-template` and let `--estimate` do the arithmetic, then copy its numbers into the governance document.
+- Running `--auto` out of order. Each packet embeds what earlier steps recorded in `.context/`, and `--status` shows the next pending step.
+- Leaving out a `## <Artifact>` heading in the governance document: exit 1, nothing written. Each run regenerates `cp-orchestrator.md`, so record the whole document.

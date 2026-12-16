@@ -66,3 +66,11 @@ and reviewing its result.
 - `--context-dir D` — another `.context/` (default: auto-detect or `RUP_CONTEXT_DIR`).
 
 Exit codes: 0 ok · 1 usage/rejected delivery · 4 not writable · 5 not authorized.
+
+## Common traps
+
+- Writing the test after the code: the red evidence is then invented or missing, and `--finish` rejects the delivery.
+- Listing a test that asserts only constants or never calls project code: the test check flags it as trivial.
+- Loosening or deleting an assertion only to get green, or leaving the edit out of `## Red triage`: classify each edited test as `bug`, `stale` or `flaky` with a real reason, and fix the code when the product broke.
+- Writing `Command:`, `Result:` or `Commit:` for a run you did not make. The skill never runs your tests or git, so use `Commit: none — <why>` when there is no commit.
+- Adding a feature or dependency the card did not ask for. Record deliberate shortcuts as `shortcut: <limit>, <when to upgrade>` so `--debt` lists them, and name unfinished work under `## Skipped`.

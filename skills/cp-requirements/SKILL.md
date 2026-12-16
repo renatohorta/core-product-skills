@@ -71,3 +71,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Missing a heading such as `## Use Cases` or `## Supplementary Specifications (FURPS)`: `--record` exits 1, lists what is missing and writes nothing.
+- Writing use cases that describe screens or database fields. They describe actor goals and observable behavior, and the design belongs to `cp-analysis-design`.
+- Giving the same actor or term two names across the Glossary, the System Actors and the use cases. Reuse the names from the business and discovery artifacts in the packet.
+- Using the briefing text as the Vision Document. State assumptions explicitly and list what you could not confirm.
+- Recording only the use cases after the vision changed: each run regenerates `.context/docs/<NN-phase>/cp-requirements.md`, so record both roles' sections. Use `cp-backlog --derive` afterwards to turn them into cards.

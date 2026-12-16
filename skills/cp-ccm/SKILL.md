@@ -71,3 +71,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Writing a Change Request without the `## Change Request (CR)` heading, or a plan without `## Configuration Management Plan`: `--record` exits 1 and nothing is written.
+- Defining baselines with no identifiable content (which artifacts, which commit or tag, who approved). Name them using the IDs and artifacts already recorded in `.context/`.
+- Using this skill to open a bug or a task: bugs go through `cp-debug` and cards through `cp-backlog`. A CR here records a change to a baselined item and its impact.
+- Recording one new CR and expecting the earlier ones to remain: each run regenerates `.context/docs/<NN-phase>/cp-ccm.md`, so repeat the CRs you want to keep.
+- Recording before the user authorized `.context/`: it exits 5, so run `cp-context` and wait for the user's approval.

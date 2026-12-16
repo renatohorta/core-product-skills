@@ -1050,3 +1050,32 @@ them and check the proof the agent saved. A profile with a secret is refused.
 **Not adopted**: per-agent cloud boxes (third-party service), delegation through tmux, recurring loops with triggers (no
 scheduler here), media skills. SEO and marketing are a product discipline this family does not have yet: to decide in `cp-discover`.
 
+## ADR-0030: analytics, request triage, plugin packaging, reviewer agent, "Common traps" (from a data-analytics skill library)
+
+**Decision**: after reviewing a public data-analytics skill library (MIT, reviewed 2026-12-15), take what fits a product and
+delivery family and rewrite it in our own words and in the standard library.
+- **`cp-analytics`** (the 20th skill, an execution skill): `--plan` (sample size and duration of an experiment, two-proportion
+  test, Bonferroni for more than two variants), `--read` (z-test, interval, warns on an early stop and on uneven groups),
+  `--explain` (a rate's change split into mix and rate effect by segment, exact to the decimal, flags a flat metric and a
+  segment that exists in one period only), `--funnel` (step and overall conversion, flags a step larger than the one before),
+  `--record` (a decision document in `.context/analytics/`: `ship`, `iterate`, `stop` or `inconclusive`, with figures).
+  The arithmetic is the script's; no pandas, no network. The source's scripts need pandas, so none was copied.
+- **Request triage in `cp-discover`**: `--triage` / `--record-triage` / `--triage-queue`. Six classes, five questions (decision,
+  audience, definition, precision, deadline), a score value x urgency / effort, four paths. No decision behind the request
+  means `exploration` and `scope-first`, enforced by the recorder. Written to `.context/inbox/requests/REQ-NNN.md`.
+- **Routes** in `cp-orchestrator --route` for triage, analytics and context audit; the routing block is regenerated.
+- **Validator**: `tools/validate.py` now fails when a `SKILL.md` shows a `--flag` that no script defines, when a description
+  exceeds 1024 characters, when a skill has no `## Common traps`, and when the plugin manifests or the agent are malformed.
+- **`## Common traps`** at the end of every `SKILL.md`: the mistakes an agent realistically makes with that skill, each grounded
+  in a rule the skill enforces.
+- **Claude Code plugin** (`.claude-plugin/plugin.json`, `marketplace.json`): `/plugin marketplace add
+  renatohorta/core-product-skills`, then `/plugin install core-product-skills@core-product`. `claude plugin validate .` passes;
+  the plugin loads 20 skills and one agent. `install.sh` stays for Hermes and for Kiro.
+- **`agents/cp-reviewer.md`**: an independent reviewer that reads `cp-review --package ID` without the builder's context and
+  returns a verdict in the `cp-review` format. It has no write tools and never records the verdict.
+
+**Not adopted**: the SQL guardrail hook (data-specific, and a plugin hook runs without the user choosing it), the analyst output
+style, visualization and time-series skills, and anything that needs pandas.
+**Open**: SEO and marketing as a product discipline of this family (decide with `cp-discover`); the landing page does not show the
+plugin install yet.
+

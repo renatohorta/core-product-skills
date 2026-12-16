@@ -89,3 +89,11 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Missing one `## <Artifact>` heading (`## Development Case`, `## Project-Specific Guidelines` or `## Templates`): `--record` exits 1 and nothing is written.
+- Writing a Development Case that describes the ideal process. It should tailor the process the team actually uses, with each deviation from the RUP standard and the reason.
+- Setting `"required": true` in the verify profile before the team can produce `## Runtime` proof: `cp-review` then cannot approve any card. Start with `false` and turn it on when the team is ready.
+- Putting a token, password or key value in the profile passed to `--record-profile`: it is refused. Write the name of an environment variable.
+- Expecting `--executable` or `--record-profile` to start the app or run the profile's commands. They print the steps and validate the JSON, and starting the app is your job.

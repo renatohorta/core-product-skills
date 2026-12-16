@@ -1,0 +1,18 @@
+{
+  "name": "core-product",
+  "owner": {
+    "name": "Renato Sacramento Horta",
+    "url": "https://github.com/renatohorta"
+  },
+  "metadata": {
+    "description": "Core Product Skills: product management and engineering process for your coding agent."
+  },
+  "plugins": [
+    {
+      "name": "core-product-skills",
+      "source": "./",
+      "description": "20 skills from idea to delivery: discovery, requirements, backlog, test-first build, evidence-based review, security and UI audits, analytics. Standard library only.",
+      "category": "development"
+    }
+  ]
+}

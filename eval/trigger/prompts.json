@@ -358,5 +358,33 @@
  {
   "prompt": "review the delivery against the running app and attach the proof",
   "skill": "cp-review"
+ },
+ {
+  "prompt": "quantos usuários preciso para testar essa mudança no checkout?",
+  "skill": "cp-analytics"
+ },
+ {
+  "prompt": "o teste A/B terminou, a variante ganhou?",
+  "skill": "cp-analytics"
+ },
+ {
+  "prompt": "why did our conversion rate drop last month?",
+  "skill": "cp-analytics"
+ },
+ {
+  "prompt": "where does the signup funnel lose people?",
+  "skill": "cp-analytics"
+ },
+ {
+  "prompt": "a métrica de ativação caiu, explique por segmento",
+  "skill": "cp-analytics"
+ },
+ {
+  "prompt": "o financeiro mandou: 'dá pra puxar rapidinho os números de churn?'",
+  "skill": "cp-discover"
+ },
+ {
+  "prompt": "triage this vague request: can you look into why people cancel?",
+  "skill": "cp-discover"
  }
 ]

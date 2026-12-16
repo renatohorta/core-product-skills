@@ -74,3 +74,10 @@ not writable. Standard library only — no LLM key, no `crewai`.
 ## Reference
 
 Agent → artifact mapping and missions: `references/agents.md`.
+
+## Common traps
+
+- Leaving out one `## <Artifact>` heading (for example `## Data Model` or `## Capsules`) when the briefing seems not to need it: `--record` exits 1 and writes nothing. Keep the heading and state "not applicable, because ...".
+- Inventing class, subsystem or entity names in the Design Model instead of reusing the names and IDs from the requirements and domain artifacts in the packet. The design then does not trace to a use case.
+- Recording a partial document to "add the database design later": each run regenerates `.context/docs/<NN-phase>/cp-analysis-design.md`, so the new file replaces the old one. Record every role's sections each time.
+- Running `--record` before the user authorized `.context/` (exit 5). Run `cp-context` first and do not create the directory by hand.

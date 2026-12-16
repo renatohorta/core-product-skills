@@ -70,3 +70,11 @@ mais os pais de que depende (útil antes de espelhar no GitHub: milhares de iten
 
 Copia para `DIR/.github/` os formulários de Issue (ideia, bug, tarefa), o template de PR no formato da entrega e o
 CODEOWNERS (precisa de `--owners @login[,@org/time]`). Nunca sobrescreve o que já existe; sem `--yes` só lista.
+
+## Common traps
+
+- Choosing a card ID yourself (`ST-004`, `TK-010`) in the document or in a title: the skill assigns IDs and prints the new one. Read it from the output.
+- Writing `## History` in the card document, or editing `docs/06-roadmap.md` and `docs/06-board.md` by hand. The skill owns the history and regenerates both views after every change.
+- Creating a task whose `## Covers` lists criteria that are not `ST-NNN/AC-n` of its parent story: the card is rejected. Create the story first and copy its criterion IDs.
+- Creating every card `--derive` suggests without asking the user: the chain waits for the user to confirm the cards. Create only the pending ones you confirmed, with `--source "cp-requirements#<heading>"`.
+- Running `--github sync` without `--yes` and expecting changes: without it only the plan is shown, and the card stays the source of truth.

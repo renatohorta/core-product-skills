@@ -21,10 +21,10 @@ export const Route = createFileRoute("/")({
 const GITHUB = "https://github.com/renatohorta/core-product-skills";
 
 const stats = [
-  ["19", "skills"],
+  ["20", "skills"],
   ["9", "disciplinas RUP"],
   ["21", "papéis"],
-  ["700+", "testes automatizados"],
+  ["990+", "testes automatizados"],
   ["0", "dependências e API keys"],
 ] as const;
 
@@ -51,10 +51,11 @@ const evidence = [
   ["Nenhum módulo sem veredicto", "Cada módulo é auditado, dispensado com motivo, bloqueado ou mostrado como nunca auditado."],
 ] as const;
 
-const execution = ["cp-context", "cp-discover", "cp-backlog", "cp-build", "cp-debug", "cp-review", "cp-operation-pentest", "cp-ui", "cp-writing", "cp-operation-devreview"];
+const execution = ["cp-context", "cp-discover", "cp-backlog", "cp-build", "cp-debug", "cp-review", "cp-operation-pentest", "cp-ui", "cp-writing", "cp-operation-devreview", "cp-analytics"];
 const rup = ["cp-orchestrator", "cp-environment", "cp-business-modeling", "cp-requirements", "cp-analysis-design", "cp-implementation", "cp-test", "cp-ccm", "cp-deployment"];
 
 const changelog = [
+  ["2026-12-15", "15 dez 2026", "Medir o resultado e verificar com o app rodando", "Nova skill de análise: calcula o tamanho de um teste A/B, lê o resultado e explica por que uma métrica mudou, separando o que veio de mudança de público do que veio de desempenho de cada segmento. A revisão passa a poder exigir prova do app funcionando (print, vídeo ou log) antes de aprovar. Pedidos avulsos ganham triagem com prioridade, e dá para auditar o contexto que os agentes leem do projeto."],
   ["2026-12-14", "14 dez 2026", "Entregas com menos retrabalho", "As skills de construção, correção e revisão passaram a reaproveitar o que o projeto já tem antes de criar algo novo. Elas também registram os atalhos tomados e o que ficou de fora, então quem revisa vê o que foi deixado de lado. O conjunto agora também é testado no Windows."],
   ["2026-12-11", "9 a 11 dez 2026", "Do Jira para o GitHub", "Os cards do backlog podem virar tarefas no GitHub, com a coluna do quadro no Projects, e voltar de lá. Também dá para importar um export do Jira, só com os cards em aberto se preferir: milhares de cards em segundos. O time acompanha o trabalho no GitHub, sem outra ferramenta."],
   ["2026-12-10", "10 dez 2026", "Textos claros e conjunto sob controle", "Nova skill de escrita: descrições de card, relatórios de bug, resumos de entrega e comunicados com o ponto principal primeiro, responsável e prazo, e uma checagem de texto com cara de máquina. Cada skill passa por validação automática antes de entrar, e o conjunto chegou a 19 skills."],
@@ -185,7 +186,7 @@ function Index() {
 
         <section id="skills" className="mx-auto max-w-6xl px-6 py-24">
           <Eyebrow>Catálogo</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">19 skills, uma instalação.</h2>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">20 skills, uma instalação.</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[["Execução", execution], ["Documentos RUP", rup]].map(([t, list]) => (
               <div key={t as string} className="rounded-xl border border-border bg-card p-6">

@@ -156,6 +156,17 @@ def routes(cmd):
          "Read-only GitHub collection, automatic metrics, deep read of a sample, per-dev reports "
          "(cp-operation-* family)",
          cmd("cp-operation-devreview", "<request>")),
+        ("triage", "sends a request that just arrived and is vague or ad hoc (\"can you look into X?\", \"quick question\", "
+         "\"can you pull...\")",
+         "Classify it, ask the five questions, score it, choose a path; the reply is ready to send",
+         cmd(DISCOVER_SKILL, "--triage", "<request as received>")),
+        ("analytics", "asks whether a change worked, how big an experiment must be, why a metric moved, or where a funnel "
+         "loses people",
+         "Calculate (plan, read, explain, funnel), explain in decision words, record the analysis",
+         cmd("cp-analytics", "--explain", "--input", "<csv>", "--before", "<A>", "--after", "<B>")),
+        ("context-audit", "wants the context the agents read (CLAUDE.md, AGENTS.md, skills) audited",
+         "Inventory and mechanical findings, then the agent's report; nothing changes until the user approves fixes",
+         cmd("cp-context", "--audit")),
         ("writing", "wants a card, bug report, PR or delivery text, decision, status, request or message written or "
          "rewritten clearly (or checked for filler)",
          "Point first, owner and date on every ask, then check the draft for filler (English and PT-BR)",
@@ -187,6 +198,12 @@ CHAINS = [
      "devreview --collect (org or repo, --dry-run first) → devreview --report → devreview --sample → "
      "[agent reads the sample, verifies the serious findings] → devreview --record → devreview --report; "
      "the user sees the org summary, never individual reports pasted in chat"),
+    ("Request that just arrived",
+     "triage → [answer-now: reply] · [scope-first: send the questions and wait] · "
+     "[schedule: discover or backlog --new task → build → review]"),
+    ("Did it work? / why did it move?",
+     "analytics (--plan before launch → --read at the planned sample, or --explain / --funnel) → "
+     "[agent explains in decision words] → analytics --record → a card for what to do next"),
     ("Product with a UI",
      "discover \u2192 ui-design [operator picks a direction] \u2192 requirements \u2192 backlog "
      "\u2192 build (UI section) \u2192 ui-audit \u2192 one BUG per confirmed finding "

@@ -56,3 +56,11 @@ that points to docs loaded on demand. The pointer note that `--init` adds follow
 
 Exit codes: 0 ok · 1 usage (e.g. `--init` without `--authorized-by`, or project root missing) · 4 not writable · 5 not authorized.
 The standard tree is listed in `references/standard.md`.
+
+## Common traps
+
+- Running `--init` before the user approved it, or with no `--authorized-by`: it exits 1. Run `--status`, show the `missing:` list and ask first.
+- Importing other doc directories by moving or deleting the originals. `--import` never changes them, and `--record-import` needs a `## <target path>` section and a `Source:` line for each target, otherwise it exits 1 with nothing written.
+- Reporting an `--audit` mechanical finding (an overlong file, a "missing" path, a repeated line) without opening the file. Verify each one first, since the scan reads text and cannot judge it.
+- Editing `CLAUDE.md`, `AGENTS.md` or a `SKILL.md` straight after `--audit`. The report goes through `--record-audit`, and the project changes only after the user approves specific fixes.
+- Making the root file a manual of NEVER/ALWAYS rules. Keep it as a map: a short overview, the few costly rules and a table of where to look.

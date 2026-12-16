@@ -120,3 +120,11 @@ writable · `5` `.context/` not authorized. Standard library only — no LLM key
 
 Agent → artifact mapping and missions: `references/agents.md`. Audit:
 `references/audit.md`, `references/triage.md`.
+
+## Common traps
+
+- Writing a number in the Test Log (pass count, coverage, duration) that you did not measure. Run the suite yourself and record the command, commit SHA, duration and result.
+- Reading coverage as proof that the tests catch bugs. Run the `--audit` protocol and mutate the modules chosen by risk.
+- Quoting a mutation score as a statement about the whole project. It covers only the modules mutated, and `--audit-closure` exits 1 while any source module is neither audited nor waived.
+- Leaving survivors unclassified: `--triage-check` fails until each has a class, a reason and an action.
+- Using `--waive` with no real reason, or treating a red test in a delivery as a survivor. A red test is triaged as `bug`, `stale` or `flaky` under `## Red triage` in `cp-build`.

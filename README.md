@@ -2,7 +2,7 @@
 
 ## What this is
 
-Core Product Skills is a set of **19 skills** for **Claude Code** and the
+Core Product Skills is a set of **20 skills** for **Claude Code** and the
 **Hermes Agent**. Together they bring the **Rational Unified Process (RUP)** into
 the agent. It covers the whole path of a piece of software, from the first idea
 to a reviewed delivery:
@@ -80,6 +80,18 @@ Full details are in [`skills/README.md`](skills/README.md) and in each skill's
 - bash (on Windows, use **Git Bash**)
 
 ### Install
+
+**As a Claude Code plugin** (two lines, inside Claude Code):
+
+```text
+/plugin marketplace add renatohorta/core-product-skills
+/plugin install core-product-skills@core-product
+```
+
+You get the 20 skills and the `cp-reviewer` agent (an independent reviewer that reads a card's review package
+without the builder's context). Check the plugin from a clone with `claude plugin validate .`.
+
+**Or from a clone**, for Claude Code, Kiro and Hermes:
 
 ```bash
 git clone https://github.com/renatohorta/core-product-skills.git
@@ -264,7 +276,7 @@ core-product-skills/
     │   └── devreview.py, ghcli.py  # cp-operation-devreview: PR signals, metrics, reports; read-only gh wrapper
     ├── cp-orchestrator/      # front door (--route), governance, iteration protocol, UCP
     ├── cp-<discipline>/      # SKILL.md + scripts/run.py (roles as data) + references/
-    └── cp-{context,discover,backlog,build,debug,review,operation-pentest,ui}/   # execution skills
+    └── cp-{context,discover,backlog,build,debug,review,analytics,operation-pentest,ui}/   # execution skills
 ```
 
 Edit the skills here, in `skills/`, never in the installed copy. Each `run.py`

@@ -29,17 +29,19 @@ and **21 roles** (1 orchestrator + 20 specialists).
 
 ## Execution skills (ADR-0013)
 
-Nine skills conduct the work (they replace the superpowers plugin) and keep its
-state in `.context/`: cards, roadmap, generated board. 19 skills in total.
+Eleven skills conduct the work (they replace the superpowers plugin) and keep its
+state in `.context/`: cards, roadmap, generated board. 20 skills in total.
 
 | Skill | Purpose | Commands |
 |-------|---------|----------|
-| `cp-context` | Detect, ask authorization, adopt the standard, import docs | `--status`, `--init --authorized-by`, `--import`, `--record-import` |
-| `cp-discover` | Discovery conversation, recorded in Inception | packet (`"<idea>"`), `--record` |
+| `cp-context` | Detect, ask authorization, adopt the standard, import docs; audit the context the agents read (ADR-0029) | `--status`, `--init --authorized-by`, `--import`, `--record-import`, `--audit`, `--record-audit` |
+| `cp-discover` | Discovery conversation, recorded in Inception; triage of a request that just arrived (ADR-0030) | packet (`"<idea>"`), `--record`, `--triage`, `--record-triage`, `--triage-queue` |
 | `cp-backlog` | Epics/stories/tasks, moves, roadmap, views | `--new`, `--show`, `--list`, `--move`, `--derive`, `--release-new`, `--iteration-new`, `--plan`, `--roadmap` |
 | `cp-build` | Task/bug execution with TDD and test-value checks | `--start`, `--finish --delivery` |
 | `cp-debug` | Bug card, root cause before fix | `--open`, `--diagnose` |
-| `cp-review` | Review checklist and verdict | `<ID>`, `--record <ID> --doc` |
+| `cp-review` | Review checklist and verdict; proof from the running app in `## Runtime` (ADR-0029) | `<ID>`, `--record <ID> --doc`, `--reject`, `--package` |
+| `cp-analytics` | Did it work, and why did the number move: experiment plan and read, mix and rate by segment, funnel (ADR-0030) | `--plan`, `--read`, `--explain`, `--funnel`, `--record` |
+| `cp-writing` | Write text people act on; check it for filler (ADR-0027) | `--check` |
 | `cp-operation-pentest` | White-box security audit of our own code; one BUG per confirmed finding, coverage ledger and closure gate (ADR-0020); `--infra` surface map (ADR-0021) | `[REQUEST] [--path]`, `--infra SCOPE.json`, `--record`, `--waive --reason` |
 | `cp-operation-devreview` | Evaluate developers from the PRs they open in an org or repo (read-only `gh`); per-dev reports, local, no ranking by default (ADR-0023) | `--collect`, `--report`, `--views`, `--sample`, `--record`, `--contest` |
 | `cp-ui` | Design system (directions, record) and UI audit (static + optional visual + checklist; one BUG per finding group; re-check) | `--design-system [--record]`, `--audit [--visual]`, `--audit --verify`, `--audit --record` |

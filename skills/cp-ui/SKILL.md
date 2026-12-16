@@ -104,3 +104,11 @@ Header (the report's second line is `Visual run at: <time>`): `visual: ran (k vi
 `no visual run for this scope — run the packet first`. A confirmed `visual:` finding opens a
 BUG like any other, grouped by rule and viewport (`visual:<check>::<viewport>`); visual
 candidates you leave unaddressed are listed under `## Not verified`.
+
+## Common traps
+
+- Picking a design direction for the operator. Show the three directions with their previews and let them pick, mix or edit. `--chosen-by` must match the document's `Chosen by:`.
+- Reading `0 files` in the audit header as "clean": it means nothing was scanned, so check the stack and the `exclude` list in `.context/ui/profile.json`.
+- Confirming a regex candidate without reading the code, or dismissing one with no reason. Only `confirmed` opens a BUG, and a dismissal must match a real candidate by line or by snippet.
+- Answering a checklist item as passing without evidence. Answer `not-verified`, and `--audit --verify` fails for a checklist rule with no `--evidence PATH`.
+- Replacing an existing `MASTER.md` with `--force` alone: it exits 1, and `--force` needs `--reason`.

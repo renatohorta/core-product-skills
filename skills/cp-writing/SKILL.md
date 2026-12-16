@@ -53,3 +53,11 @@ filler. It is read-only: it never touches `.context/` and never rewrites your te
 - `--strict` — also look inside quotes and `code`. `--json` — signals as JSON.
 
 Exit codes: 0 no signals · 1 signals found or usage error. Other cp-* skills may print a one-line `✍` hint after they accept a text that has signals; it never blocks.
+
+## Common traps
+
+- Opening with a greeting or context. The first sentence is the point: the answer, the decision, the ask or the goal.
+- Asking a group for something, or asking with no date. An ask names one person, one action and one date.
+- Keeping an adjective such as "significant volume" where a number, a name or a date fits.
+- Treating `--check` as a rewrite or as a gate. It prints hints, never changes the text, and exits 1 on any signal, so read each passage and decide.
+- Sending, posting or publishing the text yourself. That is the user's decision.

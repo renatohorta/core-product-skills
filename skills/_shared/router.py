@@ -160,6 +160,11 @@ def routes(cmd):
          "\"can you pull...\")",
          "Classify it, ask the five questions, score it, choose a path; the reply is ready to send",
          cmd(DISCOVER_SKILL, "--triage", "<request as received>")),
+        ("marketing", "is launching a product or a feature of an existing product, or wants an engagement or activation "
+         "campaign (marketing channels and in-product, PLG)",
+         "Launch or campaign plan (positioning, audience, messages, metrics with targets), then the in-product work "
+         "(notifications, walkthroughs, banners, changelog) becomes cards; nothing is sent",
+         cmd("cp-product-marketing", "<request>", "--mode", "launch|campaign")),
         ("analytics", "asks whether a change worked, how big an experiment must be, why a metric moved, or where a funnel "
          "loses people",
          "Calculate (plan, read, explain, funnel), explain in decision words, record the analysis",
@@ -201,6 +206,9 @@ CHAINS = [
     ("Request that just arrived",
      "triage → [answer-now: reply] · [scope-first: send the questions and wait] · "
      "[schedule: discover or backlog --new task → build → review]"),
+    ("Launch a product or feature / activate users",
+     "discover (if new) → marketing (--mode) → marketing --record → marketing --cards → backlog --plan → build → review → "
+     "after release: analytics (--read / --explain / --funnel) → analytics --record"),
     ("Did it work? / why did it move?",
      "analytics (--plan before launch → --read at the planned sample, or --explain / --funnel) → "
      "[agent explains in decision words] → analytics --record → a card for what to do next"),

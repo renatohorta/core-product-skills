@@ -1,7 +1,7 @@
 {
   "name": "core-product-skills",
   "version": "1.0.0",
-  "description": "Product management and engineering process for your coding agent: discovery, requirements, backlog, test-first build, evidence-based review, security and UI audits, and analytics. 20 skills, standard library only, everything recorded in .context/.",
+  "description": "Product management and engineering process for your coding agent: discovery, requirements, backlog, test-first build, evidence-based review, security and UI audits, and analytics. 21 skills, standard library only, everything recorded in .context/.",
   "author": {
     "name": "Renato Sacramento Horta",
     "url": "https://github.com/renatohorta"

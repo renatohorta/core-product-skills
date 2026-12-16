@@ -11,7 +11,7 @@
     {
       "name": "core-product-skills",
       "source": "./",
-      "description": "20 skills from idea to delivery: discovery, requirements, backlog, test-first build, evidence-based review, security and UI audits, analytics. Standard library only.",
+      "description": "21 skills from idea to delivery: discovery, requirements, backlog, test-first build, evidence-based review, security and UI audits, analytics. Standard library only.",
       "category": "development"
     }
   ]

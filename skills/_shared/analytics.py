@@ -197,9 +197,33 @@ def validate_record(text: str) -> list:
         first = next((l.strip().strip("`*").lower() for l in body["Decision"].splitlines() if l.strip()), "")
         if first not in DECISIONS:
             problems.append(f"the first line of `## Decision` must be one of {', '.join(DECISIONS)}, got {first!r}")
+    if body.get("Next"):
+        nxt = next((l.strip().strip("`*").lower() for l in body["Next"].splitlines() if l.strip()), "")
+        if nxt not in NEXT:
+            problems.append(f"the first line of `## Next` must be one of {', '.join(NEXT)}, got {nxt!r}")
     if body.get("Result") and not re.search(r"\d", body["Result"]):
         problems.append("`## Result` has no number: state the figures, not adjectives")
     return problems
+
+
+NEXT = ("triage", "discover", "none")
+
+
+def next_step(text: str, name: str) -> str:
+    """The command an optional `## Next` section points to ('' when absent): an insight has a way back to discovery."""
+    body = ""
+    current = None
+    for line in text.splitlines():
+        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if m:
+            current = m.group(1)
+        elif current == "Next" and line.strip() and not body:
+            body = line.strip().strip("`*").lower()
+    if body == "triage":
+        return f"Next: triage it as a request: `python cp-discover/scripts/run.py --triage \"{name}\"`"
+    if body == "discover":
+        return f"Next: start a discovery with this insight: `python cp-discover/scripts/run.py \"{name}\"`"
+    return ""
 
 
 def record(context_dir, text: str, name: str) -> Path:

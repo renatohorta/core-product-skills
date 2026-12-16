@@ -1,7 +1,7 @@
 # AGENT.md — Project Context
 
 **Project**: Core Product Skills — canonical repository of the **RUP skills**
-(`skills/cp-*`: 9 document skills + 11 execution skills, ADR-0013, ADR-0020, ADR-0022, ADR-0023, ADR-0029, ADR-0030) propagated to the Hermes Agent and Claude Code. **The agent
+(`skills/cp-*`: 9 document skills + 12 execution skills, ADR-0013, ADR-0020, ADR-0022, ADR-0023, ADR-0029, ADR-0030, ADR-0031) propagated to the Hermes Agent and Claude Code. **The agent
 running a skill is the LLM** (ADR-0012): the skills never call a model and are
 pure standard library. The legacy Software Factory family (removed in ADR-0010) also used the `cp-` prefix; the current `cp-*` skills are the RUP skills, renamed from `rup-*` in ADR-0014. The CrewAI
 execution (ADR-0012) only exists in the git history.
@@ -25,7 +25,7 @@ source of truth and the only place agents read/write project context.
 2. **`_shared` is not a skill** — helpers (`rup.py`, `discipline.py`,
    `context.py`, `consent.py`, `frontmatter.py`, `cards.py`, `roadmap.py`,
    `testcheck*.py`, `testaudit.py`, `mutation.py`, `auditclosure.py`, `router.py`,
-   `pentest.py`, `uikit.py`, `uicheck.py`, `devreview.py`, `ghcli.py`, `verifyprofile.py`, `contextaudit.py`, `triage.py`, `analytics.py`); it goes to the agent's skills root, not to the category.
+   `pentest.py`, `uikit.py`, `uicheck.py`, `devreview.py`, `ghcli.py`, `verifyprofile.py`, `contextaudit.py`, `triage.py`, `analytics.py`, `marketing.py`, `datasources.py`); it goes to the agent's skills root, not to the category.
    Every `run.py` looks for it next to the skill and one level up (Hermes).
 3. **Skill protocol** — `run.py "<briefing>" [--input F] [--phase P]
    [--context-dir D]` prints the work packet; the agent writes one document with
@@ -36,7 +36,7 @@ source of truth and the only place agents read/write project context.
    4 `.context/` not writable · 5 needs authorization (no `.context/.rup-standard`
    marker; the agent asks the user, then runs `cp-context --init`).
    The execution skills (`cp-context`, `cp-discover`, `cp-backlog`,
-   `cp-build`, `cp-debug`, `cp-review`, `cp-ui`, `cp-analytics`, `cp-operation-pentest`, `cp-operation-devreview`) add their own commands; see each
+   `cp-build`, `cp-debug`, `cp-review`, `cp-ui`, `cp-analytics`, `cp-product-marketing`, `cp-operation-pentest`, `cp-operation-devreview`) add their own commands; see each
    `SKILL.md`.
 4. **A discipline's roles/artifacts are data** — the `SPEC` dict in its
    `run.py`; the behavior is in `_shared/discipline.py`. Never reintroduce an
@@ -52,7 +52,7 @@ source of truth and the only place agents read/write project context.
    `.context/tests/profile.json` in disposable copies of the project (ADR-0016),
    and `cp-ui --audit --visual` (and `--verify --visual`), which runs the single
    command declared as `visual_audit.command` in `.context/ui/profile.json`, opt-in
-   per call, with a timeout; it never starts or stops servers (ADR-0022). The verify profile (`.context/verify/profile.json`, `cp-environment --record-profile`) only records how the app
+   per call, with a timeout; it never starts or stops servers (ADR-0022). `cp-analytics --fetch` reads Google Sheets and Metabase, read-only, from sources the owner approved (`--source-add`): HTTPS, host allowlist, size/row/time limits, the key only in an environment variable whose NAME is stored, and every fetch leaves a receipt (ADR-0031); `cp-product-marketing` never sends or publishes anything. The verify profile (`.context/verify/profile.json`, `cp-environment --record-profile`) only records how the app
    is started and exercised; `cp-review` prints those commands and checks the proof files, it never runs them (ADR-0029). `cp-operation-devreview`
    calls the GitHub CLI (`gh`) by subprocess, read-only: `_shared/ghcli.py` refuses any write (ADR-0023).
    Its tests use a fake `gh` (`DEVREVIEW_GH`); never point them at the real one.

@@ -10,8 +10,11 @@ Usage:
                 [--variants 2] [--daily-traffic 800]
   python run.py --read --control-n N --control-conv C --treatment-n N --treatment-conv C
                 [--alpha 0.05] [--planned-n N]
-  python run.py --explain --input FILE.csv --before LABEL --after LABEL [--metric NAME]
-  python run.py --funnel --input FILE.csv
+  python run.py --explain (--input FILE.csv | --source NAME) --before LABEL --after LABEL [--metric NAME]
+  python run.py --funnel (--input FILE.csv | --source NAME)
+  python run.py --source-add NAME --source-type sheets|metabase --approved-by WHO [...]   # register an external source
+  python run.py --sources                 # list the registered sources and their last receipt
+  python run.py --fetch NAME [--max-rows N]   # read the source (read-only) into .context/analytics/data/NAME.csv
   python run.py --record FILE|- --name "short title" [--context-dir D]
 """
 
@@ -28,7 +31,7 @@ for _root in (_SKILL_DIR.parent, _SKILL_DIR.parent.parent):
             sys.path.insert(0, str(_root))
         break
 
-from _shared import analytics as an, context  # noqa: E402
+from _shared import analytics as an, context, datasources as ds  # noqa: E402
 from _shared.discipline import fail, read_document  # noqa: E402
 from _shared.rup import EXIT_OK, setup_console  # noqa: E402
 
@@ -88,10 +91,24 @@ def cmd_read(a) -> None:
           "(segments chosen after seeing the data are hypotheses, not findings).")
 
 
+def data_input(a, columns):
+    """Rows from --input FILE or from a fetched source; prints the receipt of a source."""
+    if a.source:
+        context_dir = context.resolve_context_dir(a.context_dir)
+        path = ds.data_path(context_dir, a.source)
+        if not path.is_file():
+            fail(f"no data for source {a.source!r}: run `--fetch {a.source}` first")
+        rc = ds.receipt(context_dir, a.source)
+        if rc:
+            print(ds.receipt_line(rc) + "\n")
+        return an.read_rows(path, columns)
+    return an.read_rows(a.input, columns)
+
+
 def cmd_explain(a) -> None:
-    if not a.input or not a.before or not a.after:
-        fail("--explain needs --input FILE.csv, --before LABEL and --after LABEL (the values of the `period` column)")
-    rows = an.read_rows(a.input, ("segment", "period", "numerator", "denominator"))
+    if (not a.input and not a.source) or not a.before or not a.after:
+        fail("--explain needs --input FILE.csv (or --source NAME), --before LABEL and --after LABEL (the values of the `period` column)")
+    rows = data_input(a, ("segment", "period", "numerator", "denominator"))
     d = an.decompose(rows, a.before, a.after)
     name = a.metric or "metric"
     print(f"# Why did {name} move?\n")
@@ -130,9 +147,9 @@ def cmd_explain(a) -> None:
 
 
 def cmd_funnel(a) -> None:
-    if not a.input:
-        fail("--funnel needs --input FILE.csv with the columns step,count in funnel order")
-    f = an.funnel(an.read_rows(a.input, ("step", "count")))
+    if not a.input and not a.source:
+        fail("--funnel needs --input FILE.csv (or --source NAME) with the columns step,count in funnel order")
+    f = an.funnel(data_input(a, ("step", "count")))
     print("# Funnel\n")
     print(f"{'step':<28}{'users':>12}{'from previous':>15}{'overall':>10}{'lost':>12}")
     for s in f["steps"]:
@@ -142,6 +159,53 @@ def cmd_funnel(a) -> None:
     for warning in f["warnings"]:
         print(f"⚠ {warning}")
     print("\nA drop is where to look, not why it happens: split it by segment (--explain) and read the sessions.")
+
+
+def cmd_source_add(a) -> None:
+    context_dir = context.resolve_context_dir(a.context_dir)
+    context.ensure_writable(context_dir)
+    if not a.source_type or not a.approved_by:
+        fail("--source-add needs --source-type sheets|metabase and --approved-by \"<who approved it>\" (ask the owner first)")
+    entry = {"type": a.source_type, "approved_by": a.approved_by}
+    if a.source_type == "sheets":
+        entry.update({"spreadsheet_id": a.spreadsheet_id, "auth": a.auth or "link"})
+        if a.gid is not None:
+            entry["gid"] = a.gid
+        if a.range:
+            entry["range"] = a.range
+        if a.token_env:
+            entry["token_env"] = a.token_env
+    else:
+        entry.update({"base_url": a.base_url, "card_id": a.card_id, "api_key_env": a.api_key_env})
+    try:
+        path = ds.add(context_dir, a.source_add, entry)
+    except ds.SourceError as e:
+        fail("the source is invalid, nothing was written:\n" + str(e))
+    context.append_event(context_dir, skill="cp-analytics", what=f"source registered: {a.source_add} ({a.source_type})")
+    print(f"source {a.source_add} registered in {path}\nNo key was stored: only the name of the environment variable. Read it with `--fetch {a.source_add}`.")
+
+
+def cmd_sources(a) -> None:
+    context_dir = context.resolve_context_dir(a.context_dir)
+    sources = ds.load(context_dir)
+    if not sources:
+        print("No sources registered. Add one with --source-add (the owner approves it first).")
+    for name, e in sorted(sources.items()):
+        rc = ds.receipt(context_dir, name)
+        last = f"last read {rc['fetched_at']}, {rc['rows']} rows" if rc else "not read yet"
+        print(f"{name:<24}{e['type']:<10}approved by {e.get('approved_by')}; {last}")
+
+
+def cmd_fetch(a) -> None:
+    context_dir = context.resolve_context_dir(a.context_dir)
+    context.ensure_writable(context_dir)
+    try:
+        rc = ds.fetch(context_dir, a.fetch, a.max_rows or ds.DEFAULT_MAX_ROWS)
+    except ds.SourceError as e:
+        fail(str(e))
+    context.append_event(context_dir, skill="cp-analytics", what=f"source read: {a.fetch} ({rc['rows']} rows)")
+    print(ds.receipt_line(rc))
+    print(f"CSV: {ds.data_path(context_dir, a.fetch)}\nUse it with `--explain --source {a.fetch}` or `--funnel --source {a.fetch}`.")
 
 
 def cmd_record(a) -> None:
@@ -156,6 +220,9 @@ def cmd_record(a) -> None:
     path = an.record(context_dir, text, a.name)
     context.append_event(context_dir, skill="cp-analytics", what=f"analysis recorded: {path.name}")
     print(f"analysis written: {path}")
+    hint = an.next_step(text, a.name)
+    if hint:
+        print(hint)
 
 
 def main(argv=None) -> int:
@@ -166,6 +233,21 @@ def main(argv=None) -> int:
     mode.add_argument("--explain", action="store_true", help="split a metric movement into mix and rate by segment (CSV)")
     mode.add_argument("--funnel", action="store_true", help="step-to-step conversion of an ordered funnel (CSV)")
     mode.add_argument("--record", metavar="FILE|-", help="validate an analysis document and write .context/analytics/")
+    mode.add_argument("--source-add", metavar="NAME", help="register an external source (Google Sheets or Metabase), approved by the owner")
+    mode.add_argument("--sources", action="store_true", help="list the registered sources and their last receipt")
+    mode.add_argument("--fetch", metavar="NAME", help="read a registered source (read-only) into .context/analytics/data/NAME.csv")
+    p.add_argument("--source", metavar="NAME", help="use the fetched data of a source instead of --input (with --explain or --funnel)")
+    p.add_argument("--source-type", choices=ds.TYPES, help="sheets or metabase (with --source-add)")
+    p.add_argument("--approved-by", help="who approved the source (with --source-add)")
+    p.add_argument("--spreadsheet-id", help="the id in the sheet's address (sheets)")
+    p.add_argument("--gid", help="the tab number, after gid= in the address (sheets, default 0)")
+    p.add_argument("--range", help="A1 range, for example Sheet1!A1:F500 (sheets with a token)")
+    p.add_argument("--auth", choices=("link", "token"), help="sheets: anyone-with-the-link, or a token in an environment variable")
+    p.add_argument("--token-env", help="NAME of the environment variable that holds the Google token (sheets)")
+    p.add_argument("--base-url", help="address of your Metabase (metabase)")
+    p.add_argument("--card-id", help="number of the saved question (metabase)")
+    p.add_argument("--api-key-env", help="NAME of the environment variable that holds the Metabase API key (metabase)")
+    p.add_argument("--max-rows", type=int, help="row limit of a fetch (default 100000)")
     p.add_argument("--baseline", type=float, help="current conversion rate, 0-1 (with --plan)")
     p.add_argument("--mde", type=float, help="smallest change worth detecting (with --plan)")
     p.add_argument("--relative", action="store_true", help="--mde is a relative lift (0.1 = +10%%), not points")
@@ -196,6 +278,12 @@ def main(argv=None) -> int:
             cmd_funnel(a)
         elif a.record:
             cmd_record(a)
+        elif a.source_add:
+            cmd_source_add(a)
+        elif a.sources:
+            cmd_sources(a)
+        elif a.fetch:
+            cmd_fetch(a)
         else:
             p.print_help()
     except an.AnalyticsError as e:

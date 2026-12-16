@@ -29,8 +29,8 @@ and **21 roles** (1 orchestrator + 20 specialists).
 
 ## Execution skills (ADR-0013)
 
-Eleven skills conduct the work (they replace the superpowers plugin) and keep its
-state in `.context/`: cards, roadmap, generated board. 20 skills in total.
+Twelve skills conduct the work (they replace the superpowers plugin) and keep its
+state in `.context/`: cards, roadmap, generated board. 21 skills in total.
 
 | Skill | Purpose | Commands |
 |-------|---------|----------|
@@ -40,7 +40,8 @@ state in `.context/`: cards, roadmap, generated board. 20 skills in total.
 | `cp-build` | Task/bug execution with TDD and test-value checks | `--start`, `--finish --delivery` |
 | `cp-debug` | Bug card, root cause before fix | `--open`, `--diagnose` |
 | `cp-review` | Review checklist and verdict; proof from the running app in `## Runtime` (ADR-0029) | `<ID>`, `--record <ID> --doc`, `--reject`, `--package` |
-| `cp-analytics` | Did it work, and why did the number move: experiment plan and read, mix and rate by segment, funnel (ADR-0030) | `--plan`, `--read`, `--explain`, `--funnel`, `--record` |
+| `cp-analytics` | Did it work, and why did the number move: experiment plan and read, mix and rate by segment, funnel; reads Google Sheets and Metabase read-only with a receipt (ADR-0030, ADR-0031) | `--plan`, `--read`, `--explain`, `--funnel`, `--source-add`, `--fetch`, `--record` |
+| `cp-product-marketing` | Launch or engagement-campaign plan (positioning, audience, messages, metrics with targets); the in-product work becomes cards; nothing is sent (ADR-0031) | `"<briefing>" --mode`, `--record`, `--cards` |
 | `cp-writing` | Write text people act on; check it for filler (ADR-0027) | `--check` |
 | `cp-operation-pentest` | White-box security audit of our own code; one BUG per confirmed finding, coverage ledger and closure gate (ADR-0020); `--infra` surface map (ADR-0021) | `[REQUEST] [--path]`, `--infra SCOPE.json`, `--record`, `--waive --reason` |
 | `cp-operation-devreview` | Evaluate developers from the PRs they open in an org or repo (read-only `gh`); per-dev reports, local, no ranking by default (ADR-0023) | `--collect`, `--report`, `--views`, `--sample`, `--record`, `--contest` |

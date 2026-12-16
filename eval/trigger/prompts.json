@@ -386,5 +386,25 @@
  {
   "prompt": "triage this vague request: can you look into why people cancel?",
   "skill": "cp-discover"
+ },
+ {
+  "prompt": "vamos lançar a nova feature de exportação, monta o plano de lançamento",
+  "skill": "cp-product-marketing"
+ },
+ {
+  "prompt": "plan the go-to-market for our new product",
+  "skill": "cp-product-marketing"
+ },
+ {
+  "prompt": "preciso de uma campanha para ativar os usuários que se cadastraram e não voltaram",
+  "skill": "cp-product-marketing"
+ },
+ {
+  "prompt": "write the positioning and messaging for this launch, and the in-product banner and changelog work",
+  "skill": "cp-product-marketing"
+ },
+ {
+  "prompt": "crie um walkthrough e uma notificação para engajar novos admins",
+  "skill": "cp-product-marketing"
  }
 ]

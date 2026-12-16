@@ -1079,3 +1079,35 @@ style, visualization and time-series skills, and anything that needs pandas.
 **Open**: SEO and marketing as a product discipline of this family (decide with `cp-discover`); the landing page does not show the
 plugin install yet.
 
+## ADR-0031: product marketing, and external read-only data for cp-analytics (from a discovery with the owner)
+
+**Discovery**: held with the owner, one question per message, recorded in `.context/inbox/initiatives/product-marketing-and-analytics.md`
+(it replaces the earlier "provisional" status of `cp-analytics`: the scope below was confirmed step by step). It was not recorded
+with `cp-discover --record`, which would overwrite the project's single Inception artifact.
+**Decision**
+- **`cp-product-marketing`** (the 21st skill, an execution skill, not a RUP discipline: the discipline count stays 9). One skill,
+  two modes, chosen over two skills because a launch and a campaign share audience, messages and metrics. `launch`: a product, or a
+  feature of an existing product (Positioning, Audience and Segments, Launch Plan, Messaging, Success Metrics, Risks and
+  Dependencies, In-Product Work). `campaign`: engagement and activation, outside the product and in it (PLG) (Engagement Goal,
+  Segments and Triggers, Campaign Brief, Messaging, Measurement Plan, In-Product Work). Each mode is recorded in its own file
+  (`cp-product-marketing-launch.md`, `-campaign.md`). Success Metrics and Measurement Plan must contain a number. `--cards` turns the
+  `## In-Product Work` blocks (notification, walkthrough, banner, changelog, other) into one epic and one story per item, in
+  `1-backlog`. **No integration with marketing channels**: nothing is sent, published or configured outside the machine.
+- **`cp-analytics` reads external data, read-only** (option C of three: the agent exports a CSV; native connectors; both). A source is
+  registered by `--source-add` only with `--approved-by` (the owner approves before the first read) in `.context/analytics/sources.json`;
+  `--fetch` writes `data/<name>.csv` and a receipt (source, time, rows, sha256, approver); the calculators take `--source NAME`.
+  Google Sheets: a sheet shared by link, or a token in an environment variable (Sheets API). Metabase: a **saved question by id**
+  (`/api/card/<id>/query/json`), never free SQL, so Metabase's own permissions apply. Any other source lands in the same CSV folder
+  by the agent exporting it.
+- **Guards**: HTTPS only (plain HTTP to localhost only), an allowlist of hosts that redirects cannot leave, a 30 s timeout, a 50 MB cap
+  and a row cap (100,000, `--max-rows`). The key is read from an environment variable; only its NAME is stored; the value is never
+  written, printed or logged (a test greps the project files after a fetch).
+- **Insight to discovery**: a recorded analysis may end with `## Next` (`triage`, `discover`, `none`); the command that sends it back
+  to `cp-discover` is printed.
+- Routes `marketing` in `cp-orchestrator --route`, and a chain "launch a product or feature / activate users".
+
+**Changes a rule**: "nothing leaves the machine" becomes "reads from outside, never writes, only from sources the owner approved".
+`cp-operation-devreview` already reads GitHub the same way (ADR-0023).
+**Not done**: SEO as a mode or a skill (decide with a new discovery); a permanent product dashboard with fixed metrics; writing to any
+external source; any channel integration.
+

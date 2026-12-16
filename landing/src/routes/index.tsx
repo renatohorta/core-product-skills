@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 const GITHUB = "https://github.com/renatohorta/core-product-skills";
 
 const stats = [
-  ["20", "skills"],
+  ["21", "skills"],
   ["9", "disciplinas RUP"],
   ["21", "papéis"],
   ["990+", "testes automatizados"],
@@ -51,10 +51,11 @@ const evidence = [
   ["Nenhum módulo sem veredicto", "Cada módulo é auditado, dispensado com motivo, bloqueado ou mostrado como nunca auditado."],
 ] as const;
 
-const execution = ["cp-context", "cp-discover", "cp-backlog", "cp-build", "cp-debug", "cp-review", "cp-operation-pentest", "cp-ui", "cp-writing", "cp-operation-devreview", "cp-analytics"];
+const execution = ["cp-context", "cp-discover", "cp-backlog", "cp-build", "cp-debug", "cp-review", "cp-operation-pentest", "cp-ui", "cp-writing", "cp-operation-devreview", "cp-analytics", "cp-product-marketing"];
 const rup = ["cp-orchestrator", "cp-environment", "cp-business-modeling", "cp-requirements", "cp-analysis-design", "cp-implementation", "cp-test", "cp-ccm", "cp-deployment"];
 
 const changelog = [
+  ["2026-12-16", "16 dez 2026", "Lançamento, campanhas e dados de onde eles estão", "Nova skill de product marketing: plano de lançamento de um produto ou de uma feature, e de campanhas de engajamento e ativação, dentro e fora do produto. O que precisa existir dentro do produto (aviso, tour, banner, changelog) vira cards no backlog. A análise passa a ler Google Sheets e Metabase, só leitura e com aprovação do dono da fonte, e cada número vem com a origem e a data. Um estudo pode terminar enviando o insight de volta para a descoberta."],
   ["2026-12-15", "15 dez 2026", "Medir o resultado e verificar com o app rodando", "Nova skill de análise: calcula o tamanho de um teste A/B, lê o resultado e explica por que uma métrica mudou, separando o que veio de mudança de público do que veio de desempenho de cada segmento. A revisão passa a poder exigir prova do app funcionando (print, vídeo ou log) antes de aprovar. Pedidos avulsos ganham triagem com prioridade, e dá para auditar o contexto que os agentes leem do projeto."],
   ["2026-12-14", "14 dez 2026", "Entregas com menos retrabalho", "As skills de construção, correção e revisão passaram a reaproveitar o que o projeto já tem antes de criar algo novo. Elas também registram os atalhos tomados e o que ficou de fora, então quem revisa vê o que foi deixado de lado. O conjunto agora também é testado no Windows."],
   ["2026-12-11", "9 a 11 dez 2026", "Do Jira para o GitHub", "Os cards do backlog podem virar tarefas no GitHub, com a coluna do quadro no Projects, e voltar de lá. Também dá para importar um export do Jira, só com os cards em aberto se preferir: milhares de cards em segundos. O time acompanha o trabalho no GitHub, sem outra ferramenta."],
@@ -186,7 +187,7 @@ function Index() {
 
         <section id="skills" className="mx-auto max-w-6xl px-6 py-24">
           <Eyebrow>Catálogo</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">20 skills, uma instalação.</h2>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">21 skills, uma instalação.</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[["Execução", execution], ["Documentos RUP", rup]].map(([t, list]) => (
               <div key={t as string} className="rounded-xl border border-border bg-card p-6">
@@ -224,7 +225,7 @@ function Index() {
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 className="font-display text-4xl font-semibold tracking-tight">Instale em um minuto.</h2>
-              <p className="mt-4 opacity-80">Precisa de Python 3.10+ e git. No Claude Code, são duas linhas e o plugin traz as 20 skills e um revisor independente. Em outro agente, clone o repositório e rode o script. Depois abra uma nova sessão e digite <code className="font-mono">/cp-</code> para ver as skills, ou peça em palavras simples.</p>
+              <p className="mt-4 opacity-80">Precisa de Python 3.10+ e git. No Claude Code, são duas linhas e o plugin traz as 21 skills e um revisor independente. Em outro agente, clone o repositório e rode o script. Depois abra uma nova sessão e digite <code className="font-mono">/cp-</code> para ver as skills, ou peça em palavras simples.</p>
             </div>
             <div className="grid gap-4">
               <div>

@@ -69,7 +69,7 @@
 <span class="c">  ... o agente escreve o teste, vê falhar, implementa, vê passar ...</span>
 <span class="c">$ cp-build --finish TK-012 --delivery entrega.md</span>
 <span class="r">Delivery rejected:</span> tests/test_login.py::test_ok: no red evidence</pre>
-  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 20 skills, mais de 990 testes automatizados. Nada sai da máquina.</p>
+  <p style="margin-top:18px" class="note">Sem chave de API. Sem dependência: só Python padrão. 21 skills, mais de 1.050 testes automatizados. Nada sai da máquina.</p>
 </section>
 
 <!-- 6 -->
@@ -371,8 +371,8 @@ cp-backlog --github sync --repo org/app \
   <p class="kick">Medir sem adivinhar</p>
   <h2>O histórico do GitHub já mostra onde o processo falha.</h2>
   <div class="cols c3" style="margin-top:18px">
-    <div class="card"><div class="big">20</div><p>skills, instaladas de uma vez, para Claude Code, Kiro e Hermes</p></div>
-    <div class="card"><div class="big">990+</div><p>testes automatizados do próprio projeto, sem chamar modelo nem rede</p></div>
+    <div class="card"><div class="big">21</div><p>skills, instaladas de uma vez, para Claude Code, Kiro e Hermes</p></div>
+    <div class="card"><div class="big">1.050+</div><p>testes automatizados do próprio projeto, sem chamar modelo nem rede</p></div>
     <div class="card"><div class="big">96% × 76%</div><p>cobertura de linhas contra mutantes mortos, num projeto real auditado</p></div>
   </div>
   <div class="card" style="margin-top:18px"><h3>cp-operation-devreview</h3><p>Avalia pessoas pelos PRs de uma org ou repo: somente leitura no GitHub, relatórios só na sua máquina, leitura de PRs com o autor oculto, achados graves confirmados por uma segunda leitura, sem ranking por padrão, nota por taxa e com peso pelo volume. É <b>feedback e plano de desenvolvimento</b>, nunca critério único de promoção ou desligamento.</p></div>
@@ -448,7 +448,7 @@ cp-debug --diagnose BUG-001</pre>
 <!-- 23 apêndice -->
 <section class="slide paper">
   <p class="kick">Apêndice · Arquitetura</p>
-  <h2>20 skills e uma pasta <code>.context/</code>.</h2>
+  <h2>21 skills e uma pasta <code>.context/</code>.</h2>
   <div class="cols c2" style="margin-top:12px;grid-template-columns:1fr 1.3fr">
 <pre>.context/
 ├─ docs/01-inception/…   requisitos

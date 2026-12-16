@@ -1,6 +1,6 @@
 # Guia do time: documentos, arquivos e templates
 
-> Atualizado 2026-11-19. Público: pessoas e agentes do time.
+> Atualizado 2026-12-16. Público: pessoas e agentes do time.
 > Objetivo: sair do Jira e padronizar como pessoas e agentes geram os documentos
 > de desenvolvimento, usando o próprio repositório no GitHub.
 
@@ -50,6 +50,10 @@ em português.
     ├── operation/pentest/            # closure.md e ledger de cobertura de segurança
     ├── ui/                           # profile.json, audits/, dismissals.json, verify/
     ├── reviews/                      # <ID>.md: pacote de revisão
+    ├── verify/                       # profile.json (como subir e exercitar o app) e evidence/ (provas)
+    ├── audit/                        # relatórios da auditoria de contexto (CLAUDE.md, AGENTS.md, skills)
+    ├── analytics/                    # sources.json (só o NOME das variáveis de chave), data/ e estudos
+    ├── inbox/requests/               # REQ-NNN.md: pedidos triados (classe, prioridade, caminho)
     └── tracking/
         ├── decisions.md              # ADRs: o porquê de cada decisão
         ├── progress.md               # estado e próximos passos
@@ -321,8 +325,56 @@ none
 ```
 
 `Cannot verify:` é pergunta em aberto, nunca aprovação silenciosa.
+
+**Prova do app rodando (opcional, obrigatória se o perfil exigir).** Com `.context/verify/profile.json`
+(gerado por `cp-environment --executable` e `--record-profile`), o pacote de revisão mostra como subir o app e
+onde guardar a prova. A revisão pode ter:
+
+```markdown
+## Runtime
+pass                # ou: fail, ou: not-applicable: <motivo>
+- Evidence: caminho/para/a/prova.png
+```
+
+`pass` só vale com arquivos que existem e têm conteúdo. `fail` não combina com `approved`. Se o perfil tem
+`required: true`, aprovar sem `## Runtime` é recusado. As skills nunca sobem o app: quem revisa sobe e exercita.
+
+**Teste editado ou vermelho.** A entrega pode trazer `## Red triage`, uma linha por teste:
+`- tests/test_login.py: stale — a rota mudou de propósito para /session`. As classes são `bug` (o produto
+quebrou, o código foi consertado), `stale` (o contrato mudou de propósito) e `flaky` (ambiente, tempo ou dado).
+Afrouxar ou apagar uma asserção só para passar é devolvido na revisão.
 `cp-review --package ID` gera `.context/reviews/ID.md` para entregar ao revisor
 em vez da sessão.
+
+### 5.6a Pedido que acabou de chegar (`inbox/requests/REQ-NNN.md`, via `cp-discover --record-triage`)
+
+- **Para que serve:** pedido vago ou avulso ("dá pra puxar o churn?") é classificado antes de virar trabalho.
+- **Seções:** `## Request`, `## Class` (lookup, recurring, diagnostic, decision, exploration, validation),
+  `## Questions` (decision, audience, definition, precision, deadline; `unknown` é resposta, chute não),
+  `## Score` (value, urgency, effort de 1 a 5; a prioridade é calculada), `## Path` (answer-now, schedule,
+  scope-first, redirect) e `## Reply` (a mensagem pronta para enviar).
+- **Regra:** sem decisão por trás, a classe é `exploration` e o caminho é `scope-first`; o gravador recusa o resto.
+- `--triage-queue` lista os abertos por prioridade. `schedule` vira descoberta ou cartão.
+
+### 5.6b Lançamento e campanha (`docs/04-transition/cp-product-marketing-<modo>.md`)
+
+- **Quem usa:** produto e growth. Modo `launch` (um produto ou uma feature de um produto existente) e `campaign`
+  (engajamento e ativação, fora e dentro do produto).
+- **Launch:** Positioning, Audience and Segments, Launch Plan, Messaging, Success Metrics, Risks and Dependencies,
+  In-Product Work. **Campaign:** Engagement Goal, Segments and Triggers, Campaign Brief, Messaging, Measurement Plan,
+  In-Product Work.
+- **Regras:** `Success Metrics` e `Measurement Plan` precisam de número (meta e data). `In-Product Work` lista blocos
+  `### [notification|walkthrough|banner|changelog|other] título` com `- Story:` e `- Criteria:`, ou `none — <motivo>`.
+- `cp-product-marketing --cards` cria um épico e uma história por item, em `1-backlog`. **Nada é enviado nem
+  publicado**: o texto de e-mail e de anúncio fica no documento para uma pessoa publicar.
+
+### 5.6c Análise (`analytics/<data>-<título>.md`, via `cp-analytics --record`)
+
+- **Seções:** `## Question`, `## Method`, `## Result` (com os números), `## Decision` (primeira linha `ship`, `iterate`,
+  `stop` ou `inconclusive`), `## Caveats` e, opcional, `## Next` (`triage`, `discover` ou `none`) para o insight voltar
+  à descoberta.
+- **Dados externos:** Google Sheets e Metabase, só leitura. O dono aprova a fonte (`--source-add --approved-by`),
+  a chave fica numa variável de ambiente (só o nome é gravado) e cada leitura deixa um recibo (fonte, hora, linhas, hash).
 
 ### 5.6 Bugs vindos de auditorias
 
@@ -446,6 +498,7 @@ Commit:
 6. Decisão relevante vira ADR em `tracking/decisions.md`, com contexto e consequências.
 7. Antes de commitar: `git status --short` (commit parcial é o erro mais comum) e rodar a suíte.
 8. Nunca edite `docs/06-board.md` nem `docs/06-roadmap.md`.
+   Pedido avulso passa pela triagem antes de virar trabalho. Chave de API nunca vai para o chat nem para o repositório.
 9. `.context/` vai no mesmo commit do código que ele descreve.
 
 ## 8. Limites conhecidos (leia antes de apresentar ao time)
@@ -456,7 +509,7 @@ Commit:
 - **Board e roadmap gerados** (`06-board.md`, `06-roadmap.md`) conflitam em merges. A resolução é
   regenerar com `cp-backlog --roadmap`, não resolver à mão.
 - **Quem não usa o terminal** não vê o board sem uma visão pronta. O GitHub Projects da seção 6
-  resolve isso, mas não existe ainda e precisa de uma sincronização que ninguém escreveu.
+  resolve isso: `cp-backlog --github sync --project` espelha os cartões como Issues e coluna do Project.
 - **Sem notificação, atribuição ou SLA nativos.** Cartões não têm responsável, estimativa em
   campo estruturado nem alerta de prazo. Isso teria que vir do GitHub (Issues, Projects) ou
   ser aceito como perda.
@@ -465,5 +518,5 @@ Commit:
 - **A validação cobre a forma, não o conteúdo.** Os scripts garantem as seções, os links entre
   critérios e testes e a evidência vermelha. A qualidade do que está escrito depende de quem
   escreve e de quem revisa.
-- **Migração do Jira não está coberta.** Não existe importador. Itens abertos teriam que
-  entrar como cartões novos via `cp-backlog --new`.
+- **Migração do Jira.** `cp-backlog --jira-import` importa o CSV (use `--open-only` para só os itens abertos); campos
+  que o Jira tem e o cartão não tem (responsável, estimativa estruturada, SLA) não vêm.

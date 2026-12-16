@@ -1,6 +1,6 @@
 # Architecture — Core Product Skills
 
-> Updated 2026-11-19 (host-LLM model — ADR-0012; execution skills — ADR-0013; pentest — ADR-0020/0021; cp-ui — ADR-0022).
+> Updated 2026-12-16 (host-LLM model — ADR-0012; execution skills — ADR-0013; pentest — ADR-0020/0021; cp-ui — ADR-0022; devreview — ADR-0023; verification, audit, triage, analytics, marketing — ADR-0029/0030/0031).
 
 ## Status
 
@@ -19,7 +19,8 @@ key, proxy or extra dependency.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ HOST AGENT = the LLM (outside this repo)                     │
-│   Claude Code: ~/.claude/skills/       Hermes: <skills>/creative/
+│   Claude Code: ~/.claude/skills/ or the plugin   Kiro: ~/.kiro/skills/
+│   Hermes: <skills>/creative/
 └──────┬─────────────────────────────────────────▲─────────────┘
        │ 1. run.py "<briefing>" --phase P         │ packet (stdout)
        │ 3. run.py --record doc.md --phase P      │ ok / missing artifacts
@@ -29,7 +30,7 @@ key, proxy or extra dependency.
 │                     --status · --estimate (UCP)               │
 │  cp-<discipline>×8 SPEC (roles, missions, artifacts as data) │
 │  _shared/discipline.py  packet rendering + --record validation│
-│  rup-{context,discover,backlog,build,debug,review}  execution │
+│  cp-{context,discover,backlog,build,debug,review,…}  execution │
 │  _shared/context.py     .context/ resolution, writing, marker │
 │  _shared/{consent,cards,roadmap,testcheck*,frontmatter}.py    │
 │  _shared/rup.py         phases, ordered disciplines, exits    │
@@ -51,10 +52,16 @@ key, proxy or extra dependency.
 | **Cards** | `skills/_shared/{frontmatter,cards}.py` | Card model, IDs, criteria, moves, History, roll-up, derivation from requirements |
 | **Roadmap** | `skills/_shared/roadmap.py` | Releases/iterations, generated `06-roadmap.md` / `06-board.md` |
 | **Test checks** | `skills/_shared/testcheck{,_py,_js}.py` | Value checks of declared tests (Python `ast`, JS/TS patterns) |
-| **Execution skills** | `skills/rup-{context,discover,backlog,build,debug,review}/` | Authorization, discovery, cards/roadmap, TDD delivery, bugs, review |
+| **Execution skills** | `skills/cp-{context,discover,backlog,build,debug,review,analytics,product-marketing,writing,ui,operation-pentest,operation-devreview}/` | Authorization and context audit, discovery and request triage, cards/roadmap, TDD delivery, bugs, review with runtime proof, analytics, launch and campaign plans, writing, UI, security, developer evaluation |
+| **Verification** | `skills/_shared/{verifyprofile,contextaudit}.py` | Verify profile and evidence checks; context audit (inventory, stale paths, duplicates) (ADR-0029) |
+| **Triage** | `skills/_shared/triage.py` | Classes, five questions, priority, path, `REQ-NNN` queue (ADR-0030) |
+| **Analytics** | `skills/_shared/{analytics,datasources}.py` | Experiment size and reading, mix/rate split, funnel; read-only Google Sheets and Metabase with guards and receipt (ADR-0030, ADR-0031) |
+| **Marketing** | `skills/_shared/marketing.py` | Launch and campaign specs, `## In-Product Work` parser, epic and stories (ADR-0031) |
+| **Plugin and agent** | `.claude-plugin/`, `agents/cp-reviewer.md` | Claude Code plugin and marketplace manifests; independent reviewer (ADR-0030) |
+| **Published site** | `landing/`, `site/` | Landing page (prerendered), deck, AWS hosting with CSP by script hash (`site/deploy.sh`) |
 | **Discipline skills** | `skills/cp-<discipline>/scripts/run.py` | `SPEC` (roles, missions, artifacts) + `discipline.main()` |
 | **Orchestrator** | `skills/cp-orchestrator/scripts/run.py` | Governance spec, `--discipline`, `--auto` protocol, `--status`, UCP |
-| **Installer** | `scripts/install.sh` | Copies every `skills/*/SKILL.md` dir + `_shared` to Hermes and Claude |
+| **Installer** | `scripts/install.sh` | Copies every `skills/*/SKILL.md` dir + `_shared` to Hermes, Kiro (`CLAUDE_SKILLS_DIR`) and Claude |
 
 ## The protocol
 
@@ -109,6 +116,11 @@ cp-context (authorize) → cp-discover (cp-discover.md) → cp-requirements …
 cp-debug --open/--diagnose → cp-build --finish for BUG cards
 cp-operation-pentest (audit → --record) → one BUG per confirmed finding → cp-debug/cp-build → cp-review
 cp-operation-devreview --collect (read-only gh) → --report → --sample → agent reads + verifies → --record → --report → feedback
+cp-discover --triage (request that just arrived) → answer-now | schedule | scope-first | redirect
+cp-environment --executable → --record-profile (verify profile) → cp-review ## Runtime (proof from the running app)
+cp-context --audit → agent's report → --record-audit (read-only on the project)
+cp-product-marketing --mode launch|campaign → --record → --cards (epic + stories) → cp-backlog --plan → build → review
+cp-analytics --source-add (owner approves) → --fetch (receipt) → --explain|--funnel|--read|--plan → --record → ## Next (triage | discover)
 cp-ui --design-system (operator picks) … cp-ui --audit → one BUG per finding → cp-build --start → cp-debug --diagnose → fix → cp-ui --audit --verify → cp-build --finish
 ```
 
@@ -146,5 +158,9 @@ computing UCP by hand; FPA and COCOMO II are the host's estimates.
 - **ADR-0021** — `cp-operation-pentest --infra`: map-only surface map.
 - **ADR-0022** — `cp-ui`: design system before code, UI audit after code.
 - **ADR-0023** — `cp-operation-devreview`: developers evaluated from their PRs (read-only `gh`).
+- **ADR-0024 … ADR-0028** — The board in GitHub and Jira import; measured quality of the set; `cp-writing`; minimal-change habits.
+- **ADR-0029** — Proof from the running app, executable environment, context audit, red-test triage.
+- **ADR-0030** — `cp-analytics`, request triage, Claude Code plugin, `cp-reviewer`, Common traps, stricter validator.
+- **ADR-0031** — `cp-product-marketing`; read-only external data for analytics (Google Sheets, Metabase).
 
 Full record: `.context/tracking/decisions.md`.

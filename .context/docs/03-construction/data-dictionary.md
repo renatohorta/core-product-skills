@@ -1,6 +1,6 @@
 # Data Dictionary — Core Product Skills
 
-> Updated 2026-11-03 (cards, roadmap, marker — ADR-0013).
+> Updated 2026-12-16 (cards, roadmap, marker — ADR-0013; verify profile, audit, triage, analytics sources — ADR-0029/0030/0031).
 
 ## Status
 
@@ -28,6 +28,14 @@ documents the persistent structures that agents read/write.
 | `.context/kanban/{1-backlog..7-done,blocked}/` | Cards `EP/ST/TK/BUG-NNN` (`.md` + frontmatter) | `cp-backlog`, `cp-build`, `cp-debug`, `cp-review` |
 | `.context/roadmap/R<n>.md`, `R<n>-I<m>.md` | Releases and iterations | `cp-backlog` |
 | `.context/docs/06-roadmap.md`, `06-board.md` | Generated views (never edited) | `cp-backlog` |
+| `.context/inbox/requests/REQ-NNN.md` | Triaged request: frontmatter `id, class, path, priority, value, urgency, effort, created_at, status`; sections Request, Questions, Reply | `cp-discover --record-triage` |
+| `.context/verify/profile.json` | `app` (web\|api\|cli\|other), `start`, `driver`, `url` (web/api), optional `stop`, `checks`, `evidence_dir`, `required` | `cp-environment --record-profile` |
+| `.context/verify/evidence/` | Proof files named by a review's `- Evidence:` lines | the reviewer |
+| `.context/audit/context-<date>[-N].md` | Context-audit report (Summary, Findings, Rewrites, Open questions) | `cp-context --record-audit` |
+| `.context/analytics/sources.json` | `{"sources": {name: {type: sheets\|metabase, approved_by, approved_at, …}}}`; only the NAME of the environment variable that holds a key or token, never its value | `cp-analytics --source-add` |
+| `.context/analytics/data/<name>.csv` and `<name>.meta.json` | Fetched data, and its receipt: `source, type, from, fetched_at, rows, sha256, approved_by` | `cp-analytics --fetch` |
+| `.context/analytics/<date>-<title>.md` | A recorded analysis: Question, Method, Result (with figures), Decision (`ship\|iterate\|stop\|inconclusive`), Caveats, optional Next (`triage\|discover\|none`) | `cp-analytics --record` |
+| `.context/docs/04-transition/cp-product-marketing-{launch,campaign}.md` | Launch or campaign plan; `## In-Product Work` blocks `### [notification\|walkthrough\|banner\|changelog\|other] title` with Story and Criteria | `cp-product-marketing --record` |
 | `.context/tracking/progress.md` | Overall progress | maintainer / coding agent |
 | `.context/tracking/decisions.md` | ADR record | any agent |
 

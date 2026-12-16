@@ -2,8 +2,8 @@
 
 **Project**: Core Product Skills — canonical repository of the `cp-*` skills
 (Rational Unified Process; the agent running a skill is the LLM — ADR-0012),
-propagated to the **Hermes Agent**
-and **Claude Code**: 9 document skills + 9 execution skills (ADR-0013, ADR-0020, ADR-0022, ADR-0023). The
+propagated to the **Hermes Agent**,
+**Kiro** and **Claude Code** (also a Claude Code plugin): 9 document skills + 12 execution skills (ADR-0013, ADR-0020, ADR-0022, ADR-0023, ADR-0029, ADR-0030, ADR-0031). The
 legacy Software Factory family (removed in ADR-0010) also used the `cp-` prefix;
 the current `cp-*` skills are the RUP skills, renamed from `rup-*` (ADR-0014).
 
@@ -55,7 +55,8 @@ apart from the curated docs, which the skills never overwrite.
 ### inbox/ — Work intake
 One `.md` file per item.
 
-- `initiatives/` — Product initiatives
+- `initiatives/` — Product initiatives (discoveries recorded outside the single Inception artifact, e.g. `product-marketing-and-analytics.md`)
+- `requests/` — Requests triaged by `cp-discover --triage` (`REQ-NNN.md`, with class, priority and path)
 - `tasks/` — Tasks
 - `bugs/` — Bugs
 - `tech-debt/` — Technical debt
@@ -64,7 +65,7 @@ One `.md` file per item.
 ### tracking/ — Tracking
 - `progress.md` — Overall progress and next steps
 - `rup-log.md` — One line per artifact written by the `cp-*` skills (created on first run)
-- `decisions.md` — Decision log (ADR-0001 … ADR-0023)
+- `decisions.md` — Decision log (ADR-0001 … ADR-0031)
 
 ### kanban/ — Execution pipeline (cards managed by `cp-backlog`)
 Source of truth for the task flow; Trello, when connected, is only a
@@ -91,6 +92,10 @@ show releases → iterations → epics → story progress.
 - `operation/pentest/` — coverage ledger and closure report (`cp-operation-pentest`)
 - `ui/` — `profile.json`, audits, visual last result (`cp-ui`); the design system itself lives in the product's `design-system/`
 - `reviews/` — review packages (`cp-review --package`)
+- `verify/` — `profile.json` (how the running app is started and exercised) and `evidence/` (`cp-environment --record-profile`, `cp-review ## Runtime`)
+- `audit/` — context-audit reports (`cp-context --record-audit`)
+- `analytics/` — `sources.json` (registered Google Sheets and Metabase sources, names of environment variables only), `data/` (fetched CSVs with `.meta.json` receipts) and dated analyses (`cp-analytics`)
+- `docs/04-transition/cp-product-marketing-launch.md` and `-campaign.md` — launch and campaign plans (`cp-product-marketing`)
 These appear when the skill first runs against a project.
 
 ## Rules

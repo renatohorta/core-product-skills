@@ -2,7 +2,7 @@
 
 ## What this is
 
-Core Product Skills is a set of **21 skills** for **Claude Code** and the
+Core Product Skills is a set of **21 skills** for **Claude Code**, **Kiro** and the
 **Hermes Agent**. Together they bring the **Rational Unified Process (RUP)** into
 the agent. It covers the whole path of a piece of software, from the first idea
 to a reviewed delivery:
@@ -15,7 +15,12 @@ to a reviewed delivery:
 - review;
 - the RUP documentation;
 - an audit that measures whether the tests actually catch bugs;
-- a white-box security audit, a design system plus UI audit, and an evaluation of developers from their PRs.
+- a white-box security audit, a design system plus UI audit, and an evaluation of developers from their PRs;
+- proof from the running app before a review approves a card, and an audit of the context the agents read;
+- triage of a request that just arrived, before any work starts;
+- launch and engagement-campaign plans (outside the product and in it), with the in-product work turned into cards;
+- analytics: size and read an experiment, explain why a metric moved, find where a funnel loses people, with data read
+  (read-only, with a receipt) from Google Sheets and Metabase.
 
 **The agent you already use does the work** (ADR-0012). The skills never call a
 model, need no API key and have no runtime dependency (Python standard library
@@ -38,7 +43,7 @@ is made here and propagated to the agents with `scripts/install.sh`.
 | Skill | Discipline | Roles |
 |-------|------------|-------|
 | `cp-orchestrator` | Front door (routing) + Project Management (governance) | 1 |
-| `cp-environment` | Environment | 1 |
+| `cp-environment` | Environment (+ `--executable`: make the app startable and verifiable, and record the verify profile, ADR-0029) | 1 |
 | `cp-business-modeling` | Business Modeling | 2 |
 | `cp-requirements` | Requirements | 2 |
 | `cp-analysis-design` | Analysis & Design | 5 |
@@ -52,15 +57,17 @@ is made here and propagated to the agents with `scripts/install.sh`.
 
 | Skill | Use it to |
 |-------|-----------|
-| `cp-context` | Check the project's `.context/`, ask the user, adopt the standard (`--init`), import existing docs |
-| `cp-discover` | Talk before building: problem, users, goals, non-goals, anti-goals |
+| `cp-context` | Check the project's `.context/`, ask the user, adopt the standard (`--init`), import existing docs; `--audit` the context the agents read (CLAUDE.md, AGENTS.md, skills) and record the report (ADR-0029) |
+| `cp-discover` | Talk before building: problem, users, goals, non-goals, anti-goals; `--triage` a request that just arrived (class, five questions, priority, path) before any work (ADR-0030) |
 | `cp-backlog` | Create epics/stories/tasks, derive them from requirements, move cards, plan releases/iterations, generate the roadmap and board; mirror the cards as GitHub Issues and a Project v2 column and bring board moves back (`--github plan\|sync\|pull`), import a Jira CSV (`--jira-import`), install Issue/PR templates and CODEOWNERS (`--github-templates`) (ADR-0024, ADR-0025) |
-| `cp-build` | Implement a task test-first, then deliver it with tests checked for value; reuse before writing, list what the change must reach, say what was skipped (`## Skipped`), and `--debt` lists the `shortcut:` comments as a ledger (ADR-0028) |
+| `cp-build` | Implement a task test-first, then deliver it with tests checked for value; reuse before writing, list what the change must reach, say what was skipped (`## Skipped`), and `--debt` lists the `shortcut:` comments as a ledger (ADR-0028); an edited or deleted test needs a `## Red triage` line: bug, stale or flaky, never an assertion loosened to go green (ADR-0029) |
 | `cp-debug` | Open a bug card, pin it with a regression test, record the root cause before the fix |
-| `cp-review` | Review a card in `4-review` and record `approved` / `changes requested`; reads the code the change touches, and `--reject` keeps rejected findings so the next reviewer does not raise them again (ADR-0028) |
+| `cp-review` | Review a card in `4-review` and record `approved` / `changes requested`; reads the code the change touches, and `--reject` keeps rejected findings so the next reviewer does not raise them again (ADR-0028); `## Runtime` records proof from the running app, required when the project's verify profile says so (ADR-0029) |
 | `cp-operation-pentest` | White-box security audit of our own code (and a map-only `--infra` surface map); one BUG per confirmed finding (ADR-0020, ADR-0021) |
 | `cp-operation-devreview` | Evaluation of every developer of a GitHub org or repo from the PRs they open: read-only collection, automatic metrics, deep read of a sample, per-dev reports and development plan, views per dev, team, repository and month (HTML + CSV); local output, no ranking by default (ADR-0023) |
 | `cp-writing` | Text that says who does what (cards, bug reports, PR and delivery summaries, decisions, status, requests): point first, owner and date on every ask, formats by kind of text, and a read-only checker for filler in English and PT-BR (`--check`); `cp-build --finish` prints a one-line hint when the delivery text has signals (ADR-0027) |
+| `cp-analytics` | Did it work, and why did the number move: `--plan` and `--read` an experiment, `--explain` a metric movement (mix and rate by segment), `--funnel`; reads Google Sheets and Metabase read-only after the owner approves the source (`--source-add`, `--fetch`), with a receipt; `--record` the analysis, which can send an insight back to discovery (ADR-0030, ADR-0031) |
+| `cp-product-marketing` | Plan a launch (a product or a feature of an existing product) or an engagement and activation campaign (marketing channels and in-product, PLG): positioning, audience, messages, metrics with targets; `--cards` turns the in-product work (notifications, walkthroughs, banners, changelog) into an epic and stories. Nothing is sent or published (ADR-0031) |
 | `cp-ui` | Design system before code (`--design-system`: three directions, the operator chooses) and UI audit after code (`--audit`: static checks, optional visual audit, evidence checklist; `--verify` closes UI BUGs) (ADR-0022) |
 
 Full details are in [`skills/README.md`](skills/README.md) and in each skill's
@@ -155,6 +162,9 @@ flow on its own (ADR-0017):
 | "review TK-012" | reviews the card and records the verdict |
 | "are our tests worth anything?" | static audit + mutation testing + cards for the gaps |
 | "evaluate the devs by their PRs in org X" | collects the PRs (read-only), computes metrics, the agent reads a sample, writes one report per developer |
+| "we are launching the export feature" / "activate users who signed up and never came back" | launch or campaign plan, then the in-product work as cards |
+| "why did conversion drop?" / "did the A/B test win?" | the split of the movement by segment, or the reading of the test, then a recorded decision |
+| "can you pull the churn numbers real quick?" | triage: class, the five questions, priority, and the reply to send |
 | "what now?" / "continue" | the next step the project state points to |
 | "document the whole project the RUP way" | governance + the 8 disciplines, in order |
 
@@ -178,6 +188,8 @@ Every skill still works on its own:
 | `cp-build TK-001` | Implements test-first (red test first); tests like `assert True` are rejected |
 | `cp-debug` | BUG → reproduction → regression test → root cause **before** the fix |
 | `cp-review TK-001` | Reviews a card in `4-review`: `approved` or `changes requested` |
+| `cp-analytics --explain` | Why a metric moved: mix and rate effect by segment, from a CSV or a registered Google Sheets or Metabase source |
+| `cp-product-marketing --mode launch` | Launch plan of a product or a feature; `--mode campaign` for engagement and activation |
 | `cp-test --audit` | "Do the tests catch bugs?": static audit and mutation testing. In one of our projects, 96% line coverage caught only 76% of the mutants |
 
 ### How a skill runs
@@ -218,11 +230,17 @@ agent ──► run.py --record doc.md --phase P     ─► validates every "## 
   review records two verdicts — `## Spec` (pass/gap) and `## Quality`
   (approved/changes) — and a `- Cannot verify:` line is an open question, never a
   pass (ADR-0019).
+- **Proof from the running app.** With a verify profile (`.context/verify/profile.json`, from
+  `cp-environment --executable`), `cp-review` prints how to start and drive the app, and a review can record `## Runtime`
+  with `- Evidence:` files that exist (ADR-0029). The skills never start the app.
+- **Reading outside data.** `cp-analytics --fetch` reads a Google Sheet or a saved Metabase question, read-only, from a
+  source the owner approved. HTTPS only, an allowlist of hosts, size and time limits, the key only in an environment
+  variable (its name is stored, never its value), and a receipt (source, time, rows, hash) on every read (ADR-0031).
 - **Which `.context/`.** The skills use `--context-dir`, else
   `$RUP_CONTEXT_DIR`, else the nearest `.context/` up to the git root. Curated
   docs are never touched.
 - **What the skills never run.** They never run git; branch, commit and merge
-  stay with you. They never run your tests either, except `cp-test --mutate`,
+  stay with you. They never start or stop a server, and `cp-product-marketing` never sends or publishes anything. They never run your tests either, except `cp-test --mutate`,
   which runs them only in temporary copies of the project.
 
 ### Exit codes
@@ -247,9 +265,11 @@ core-product-skills/
 ├── requirements-dev.txt      # pytest
 ├── .github/workflows/ci.yml  # CI
 ├── .context/                 # Operational context (source of truth for agents)
-├── tests/                    # Suite (no LLM, 868 tests, ~45 s)
+├── .claude-plugin/           # Claude Code plugin and marketplace manifests (`claude plugin validate .`)
+├── agents/                   # cp-reviewer: independent reviewer agent shipped with the plugin
+├── tests/                    # Suite (no LLM, 1,000+ tests, about a minute)
 ├── eval/                     # Harnesses outside skills/ (their live path calls a model): pentest and cp-build with/without the skill, and skill triggering
-├── tools/validate.py         # Validator run in CI: names, links, secrets, banned terms
+├── tools/validate.py         # Validator run in CI: names, links, flags shown in SKILL.md, Common traps, plugin, secrets, banned terms
 ├── ROUTING.md                # Generated block that routes project work to cp-orchestrator (scripts/build_routing.py)
 ├── scripts/install.sh        # Installs/updates the skills in the agents
 ├── landing/                  # Landing page (TanStack Start, prerendered to static files)
@@ -273,10 +293,16 @@ core-product-skills/
     │   ├── pentest.py        # cp-operation-pentest: findings, surface, coverage ledger
     │   ├── memory.py, scope.py   # pentest memory and infra scope
     │   ├── uikit.py, uicheck.py  # cp-ui: design directions, static UI checks
-    │   └── devreview.py, ghcli.py  # cp-operation-devreview: PR signals, metrics, reports; read-only gh wrapper
+    │   ├── devreview.py, ghcli.py  # cp-operation-devreview: PR signals, metrics, reports; read-only gh wrapper
+    │   ├── verifyprofile.py  # verify profile of the running app, evidence checks (ADR-0029)
+    │   ├── contextaudit.py   # audit of the context the agents read (ADR-0029)
+    │   ├── triage.py         # request triage (ADR-0030)
+    │   ├── analytics.py      # experiment size and reading, mix/rate split, funnel (ADR-0030)
+    │   ├── datasources.py    # read-only Google Sheets and Metabase, with a receipt (ADR-0031)
+    │   └── marketing.py      # launch and campaign plans, cards of the in-product work (ADR-0031)
     ├── cp-orchestrator/      # front door (--route), governance, iteration protocol, UCP
     ├── cp-<discipline>/      # SKILL.md + scripts/run.py (roles as data) + references/
-    └── cp-{context,discover,backlog,build,debug,review,analytics,product-marketing,operation-pentest,ui}/   # execution skills
+    └── cp-{context,discover,backlog,build,debug,review,analytics,product-marketing,writing,operation-pentest,operation-devreview,ui}/   # execution skills
 ```
 
 Edit the skills here, in `skills/`, never in the installed copy. Each `run.py`
@@ -307,6 +333,9 @@ uv pip install --python .venv -r requirements-dev.txt
 | `tests/test_build_review_habits.py` | reuse-first rules in the skill bodies, `shortcut:` ledger, `## Skipped` warning, `--reject` decisions, routing block asset |
 | `tests/test_quality_gates.py` | validator, trigger scoring and prompt coverage, refusal rules in the skill body, routing block in sync |
 | `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview with a fake `gh`: collection (incremental, dry-run, rate limit, read-only guard), post-merge signals, metrics and scores, reports and secret redaction, sample, record, contest |
+| `tests/test_verify_runtime.py`, `tests/test_context_audit.py`, `tests/test_red_triage.py` | Verify profile and `## Runtime` in reviews, `cp-environment --executable`, context audit (stale paths, duplicates, manual-not-map), red-test triage (ADR-0029) |
+| `tests/test_triage.py`, `tests/test_analytics.py`, `tests/test_datasources.py`, `tests/test_product_marketing.py` | Request triage; sample size checked against the textbook value, p-value against an independent calculation, mix + rate = exact change on random data; Sheets and Metabase against a local server (guards, receipt, the key never written); launch and campaign plans and their cards (ADR-0030, ADR-0031) |
+| `tests/test_plugin.py` | Plugin manifests, the reviewer agent's format and the commands it names |
 | `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths in code |
 

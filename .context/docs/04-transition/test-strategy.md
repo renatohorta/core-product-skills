@@ -1,17 +1,17 @@
 # Quality and QA — Core Product Skills
 
-> Updated 2026-11-03 (host-LLM model — ADR-0012; execution skills — ADR-0013).
+> Updated 2026-12-16 (host-LLM model — ADR-0012; execution skills — ADR-0013; … ADR-0029/0030/0031).
 
 ## Status
 
-- [x] Done — suite green: **868 passed**, ~75 s, no LLM, no third-party runtime
+- [x] Done — suite green: **1,067 passed** (CI on `main`), about a minute, no LLM, no third-party runtime
 
 ## Current state
 
 | Metric | Value |
 |--------|-------|
-| `cp-*` skills | 18: 9 document (orchestrator + 8 disciplines, 21 roles) + 9 execution |
-| Automated tests | 868 |
+| `cp-*` skills | 21: 9 document (orchestrator + 8 disciplines, 21 roles) + 12 execution |
+| Automated tests | 1,067 |
 | CI pipeline | ✅ GitHub Actions on `main` + PRs (Linux 3.12/3.13 blocking, Windows informative) |
 | Dependencies | runtime: none · dev: `pytest` |
 | Linter/formatter | ❌ None |
@@ -33,6 +33,13 @@
 | `tests/test_devreview_*.py`, `tests/fake_gh.py` | cp-operation-devreview (ADR-0023) against a fake `gh` (`DEVREVIEW_GH`): incremental collection, `--dry-run`, retry on rate limit, refusal of any write, revert/rushed-fix/bug signals, metrics and anchored scores, reports, secret redaction, anonymisation, sample, `--record` validation, contestation, views (month, repository, dev, team, anonymisation) |
 | `tests/test_eval_oracle.py`, `tests/test_eval_run_mock.py` | `eval/` oracle scoring and deterministic mock run (no model) |
 | `tests/test_ui_*.py`, `tests/test_uikit.py`, `tests/test_uicheck_static.py` | cp-ui (ADR-0022): design directions and record (`--chosen-by`, `--force --reason`), static checks, visual audit (opt-in command), verify, hooks in build/debug/review/router, vendored UUPM data |
+| `tests/test_verify_runtime.py`, `tests/test_context_audit.py`, `tests/test_red_triage.py` | Verify profile (valid and invalid), `cp-environment --executable` and `--record-profile`, `## Runtime` in reviews (evidence must exist and have content, `fail` blocks an approval, `required` blocks one without it), context audit (stale paths, duplicates, manual-not-map, read-only), red-test triage (ADR-0029) |
+| `tests/test_triage.py` | Request triage: classes, five questions, score, the no-decision rule, queue order, nothing written on an invalid record (ADR-0030) |
+| `tests/test_analytics.py` | Sample size against the textbook value (10% to 12% is about 3,841 per variant), p-value against an independent `erfc` calculation, mix + rate equal the exact change on random data, funnel warnings, the CLI and the recorded analysis (ADR-0030) |
+| `tests/test_datasources.py` | Google Sheets and Metabase against a local HTTP server: the receipt, only saved questions are run, a redirect to another host is refused, 401/403/404 hints, the row and size limits, plain HTTP to a remote host never used, and **the key is never written to a project file** (ADR-0031) |
+| `tests/test_product_marketing.py` | Launch and campaign packets and records (numbers required, item format), `--cards` creates an epic and stories, the skill imports nothing that reaches the network (ADR-0031) |
+| `tests/test_plugin.py`, `tests/test_site.py` | Plugin manifests, the reviewer agent's format; the landing page numbers, skill lists and install lines match the repository, no external resource, CSP by script hash |
+| `tests/test_quality_gates.py` | Validator (names, links, flags shown in a SKILL.md, `## Common traps`, plugin), trigger prompt coverage, refusal rules in the skill bodies, routing block in sync |
 | `tests/test_e2e_flow.py` | The whole pipeline end to end |
 | `tests/test_higiene.py` | No committed secrets, no machine paths, `.env` never tracked |
 
@@ -56,12 +63,13 @@ Every test runs with `RUP_CONTEXT_DIR` pointing to a temp dir (`clean_env`).
 
 ## Quality checklist per change
 
-- [ ] `.venv/bin/python -m pytest` green (~5 s)
+- [ ] `.venv/bin/python -m pytest` green (about a minute), `python tools/validate.py` 0 errors, `python scripts/build_routing.py --check`, and `claude plugin validate .` when the plugin changed
 - [ ] A role/artifact change is made in the skill's `SPEC` (not in the engine)
 - [ ] A new execution skill: `SKILL.md` <= ~60 lines, `run.py` with the `_shared` bootstrap and `setup_console()`, writing commands behind the marker gate, tests with `python -S`
 - [ ] A new discipline: entry in `_shared/rup.py` `DISCIPLINES` + skill dir + `SKILL.md`
 - [ ] No third-party import in `skills/` (the `python -S` test enforces it)
 - [ ] `./scripts/install.sh --dry-run` lists the skill
+- [ ] A new skill: `## Common traps` at the end of its SKILL.md, at least four trigger prompts in `eval/trigger/prompts.json`, a route in `_shared/router.py`, and the count in the README, landing, deck and plugin description (the tests catch a stale one)
 - [ ] `git status --short` before committing; `.context/docs/` updated
 
 ## Durable pitfalls (recorded lessons)

@@ -1,6 +1,24 @@
 # Project Progress — Core Product Skills
 
-> Last update: 2026-11-19.
+> Last update: 2026-12-16.
+
+## December 2026 — board in GitHub, quality gates, site, verification, analytics and product marketing (ADR-0024 … ADR-0031)
+
+| Change | Status | Date |
+|--------|--------|------|
+| The board in GitHub (Issues and Project v2: `--github plan\|sync\|pull`), Jira CSV import, Issue/PR templates and CODEOWNERS (ADR-0024, ADR-0025) | ✅ Done | 2026-12-09 |
+| Measured quality of the set: validator in CI, trigger eval, refusal rules in the skill body, generated routing block (ADR-0026) | ✅ Done | 2026-12-10 |
+| `cp-writing`, a generic writing skill; every employer reference removed from the project and its history (ADR-0027) | ✅ Done | 2026-12-10/11 |
+| Minimal-change habits: reuse first, `shortcut:` ledger, `## Skipped`, decided findings (ADR-0028) | ✅ Done | 2026-12-14 |
+| Published site: landing page (TanStack Start, prerendered, fonts self-hosted), deck, CloudFront hosting with the CSP by script hash, coreproduct.io | ✅ Done | 2026-12-15 |
+| Proof from the running app (`## Runtime`), verify profile, `cp-environment --executable`, `cp-context --audit`, `## Red triage` (ADR-0029) | ✅ Done | 2026-12-15 |
+| `cp-analytics` (plan, read, explain, funnel), request triage in `cp-discover`, Claude Code plugin, `cp-reviewer` agent, `## Common traps`, stricter validator (ADR-0030) | ✅ Done | 2026-12-15 |
+| `cp-product-marketing` (launch, campaign, cards of the in-product work); read-only Google Sheets and Metabase for `cp-analytics`, with a receipt (ADR-0031); discovery in `inbox/initiatives/product-marketing-and-analytics.md` | ✅ Done | 2026-12-16 |
+| README, `skills/README.md`, CLAUDE.md/AGENT.md, deck, landing and every `.context/docs` file brought up to date: 21 skills | ✅ Done | 2026-12-16 |
+| Suite | ✅ 1,067 passed | 2026-12-16 |
+| **Not verified**: the Sheets and Metabase connectors were tested only against a local server, never against a real Metabase or a real Google Sheet | ⏳ Pending | — |
+| **Not tracked as cards**: ADR-0029 … ADR-0031 were built from a conversation and recorded as ADRs and tests; no EP/ST/TK cards exist for them | ℹ️ Known | — |
+| Not done: SEO (a skill or a mode of product marketing), a permanent product dashboard with fixed metrics, writing to an external source, channel integrations | ⏳ Deferred | — |
 
 ## cp-operation-devreview — developers evaluated from their PRs (ADR-0023, 2026-12-03)
 
@@ -177,15 +195,15 @@ ADR: `.context/tracking/decisions.md` (ADR-0007).
 
 | Area | State |
 |------|-------|
-| `cp-*` skills | ✅ 19 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 10 execution (adds `cp-operation-pentest`, `cp-ui`, `cp-operation-devreview`) |
+| `cp-*` skills | ✅ 21 skills: 9 document (orchestrator + 8 disciplines, 21 agents) + 12 execution (adds `cp-operation-pentest`, `cp-ui`, `cp-operation-devreview`, `cp-writing`, `cp-analytics`, `cp-product-marketing`) |
 | Authorization | ✅ Marker `.rup-standard` gates every write (exit 5); this repo's `.context/` is authorized |
 | Cards / roadmap | ✅ `EP/ST/TK/BUG-NNN`, `.context/roadmap/`, generated views |
 | Execution model | ✅ The host agent is the LLM: work packet → document → `--record` |
 | Orchestration | ✅ Front door `--route` (ADR-0017), governance packet, `--discipline`, `--auto` protocol, `--status` |
 | Sizing | ✅ UCP deterministic (`--estimate`); FPA/COCOMO II estimated by the agent |
 | Dependencies | ✅ None at runtime (stdlib only) |
-| Distribution | ✅ `install.sh` (Hermes + Claude), tested in both layouts |
-| Automated tests | ✅ 868 tests, ~45 s, end to end through `.context/` |
+| Distribution | ✅ `install.sh` (Hermes, Claude, Kiro through `CLAUDE_SKILLS_DIR`) and a Claude Code plugin (`.claude-plugin/`, validated with `claude plugin validate .`) |
+| Automated tests | ✅ 1,067 tests, about a minute, end to end through `.context/` |
 | Persistence | ✅ Every artifact written to `.context/` (ADR-0011) |
 | CI/CD | ✅ GitHub Actions on `main` + PRs: Linux 3.12/3.13 + Windows informative |
 
@@ -193,4 +211,7 @@ ADR: `.context/tracking/decisions.md` (ADR-0007).
 
 1. **Deterministic FPA / COCOMO II** — same pattern as UCP (code + agent tool).
 2. **`.gitattributes`** (`* text=auto eol=lf`) — avoids whole-file CRLF diffs on Windows.
-3. **Skill versioning** — no way to know which version is installed in an agent.
+3. **Skill versioning** — no way to know which version is installed in an agent (the plugin carries a version; the copied skills do not).
+4. **Try the connectors for real** — one Metabase saved question and one Google Sheet, with the owner's approval; fix what a real server shows.
+5. **Discovery for the next areas** — SEO, and a permanent product dashboard with fixed metrics (`cp-discover`).
+6. **Cards for new work** — put EP/ST/TK cards in `kanban/` before building, so the board shows the work.

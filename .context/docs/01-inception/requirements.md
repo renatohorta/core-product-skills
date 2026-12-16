@@ -1,6 +1,6 @@
 # Requirements — Core Product Skills
 
-> Updated 2026-11-19 (RUP family — ADR-0008/0009/0010; execution skills — ADR-0013, ADR-0020, ADR-0022).
+> Updated 2026-12-16 (RUP family — ADR-0008/0009/0010; execution skills — ADR-0013, ADR-0020, ADR-0022, ADR-0023, ADR-0029, ADR-0030, ADR-0031).
 
 ## Status
 
@@ -15,7 +15,7 @@ New requirements must enter through `.context/inbox/initiatives/`.
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
 | RF-01 | Keep the canonical source code of all `cp-*` skills in `skills/` | Must | ✅ Implemented |
-| RF-02 | Propagate the skills to Hermes and Claude via `scripts/install.sh` | Must | ✅ Implemented |
+| RF-02 | Propagate the skills to Hermes, Kiro and Claude via `scripts/install.sh`, and as a Claude Code plugin (`.claude-plugin/`) | Must | ✅ Implemented |
 | RF-03 | Allow selective install (`--hermes`, `--claude`, `--skill`, `--dry-run`) | Must | ✅ Implemented |
 | RF-04 | The agent running the skill is the LLM — no model call, key or proxy in the skills | Must | ✅ Implemented (ADR-0012) |
 | RF-05 | Expose a single entry point (`cp-orchestrator`) that governs the RUP lifecycle | Must | ✅ Implemented |
@@ -40,6 +40,15 @@ New requirements must enter through `.context/inbox/initiatives/`.
 | RF-25 | White-box security audit of the project's own code; each confirmed finding becomes a BUG; coverage per module x class must close or be waived with a reason | Should | ✅ Implemented (ADR-0020, ADR-0021) |
 | RF-26 | Design system chosen by the operator before UI code, and a UI audit (static, optional visual, checklist) that opens one BUG per confirmed finding | Should | ✅ Implemented (ADR-0022) |
 | RF-27 | Evaluate every developer of a GitHub org or repo from the PRs they open: read-only collection, post-merge signals, six scored dimensions with evidence, deep read of a sample, per-dev reports, contestation; no ranking by default, local output, secrets redacted | Should | ✅ Implemented (ADR-0023) |
+| RF-28 | A review can require proof from the running app: a verify profile (`.context/verify/profile.json`) says how to start and drive it, `## Runtime` records `pass` with existing evidence files, `fail` or `not-applicable: <why>`; with `required: true` an approval without it is refused. The skills never start the app | Should | ✅ Implemented (ADR-0029) |
+| RF-29 | `cp-environment --executable` makes the app startable and verifiable; `--record-profile` validates and writes the profile (no secret accepted) | Should | ✅ Implemented (ADR-0029) |
+| RF-30 | Audit the context the agents read (CLAUDE.md, AGENTS.md, skills): inventory, stale paths, duplicates, a root file over 150 lines, then the agent's report, recorded in `.context/audit/`; read-only on the project | Should | ✅ Implemented (ADR-0029) |
+| RF-31 | A delivery's `## Red triage` classifies each edited or red test as bug, stale or flaky with a reason; loosening an assertion to go green is sent back | Should | ✅ Implemented (ADR-0029) |
+| RF-32 | Triage a request that just arrived: class, the five questions, priority score, path; no decision means exploration and scope-first; queue in `.context/inbox/requests/` | Should | ✅ Implemented (ADR-0030) |
+| RF-33 | Analytics by script, not by the model: experiment size and reading, mix and rate split of a metric movement (exact), funnel; a recorded analysis needs figures and a decision | Should | ✅ Implemented (ADR-0030) |
+| RF-34 | Read Google Sheets and Metabase (saved questions) read-only, after the owner approves the source; HTTPS, host allowlist, size/row/time limits, key only in an environment variable, a receipt on every read | Should | ✅ Implemented (ADR-0031) |
+| RF-35 | Launch and engagement-campaign plans (marketing channels and in-product) with metrics that carry numbers; the in-product work becomes an epic and stories; nothing is sent or published | Should | ✅ Implemented (ADR-0031) |
+| RF-36 | Ship the set as a Claude Code plugin with an independent reviewer agent; the validator checks the manifests, the flags shown in each SKILL.md and a `## Common traps` section in every skill | Could | ✅ Implemented (ADR-0030) |
 | RF-14 | Compute FPA (IFPUG/NESMA) and COCOMO II deterministically | Could | ❌ Open — estimated by the agent today |
 
 ## Non-functional requirements
